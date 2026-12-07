@@ -948,13 +948,14 @@
   /* What the learner asked for, in words, for a message about it. */
   function filterName() {
     const bits = [pick && pick.kind === "topic" ? pick.name : null,
-                  posName() === "all" ? null : posGroup(posName()).name.toLowerCase()];
+                  posLabel() ? posLabel().toLowerCase() : null];
     return bits.filter(Boolean).join(", ") || "the bank";
   }
 
   function wordPool() {
     const base = pick && pick.kind === "topic" ? wordsInTopic(pick.id) : words();
-    return base.filter(posGroup(posName()).has);
+    const set = posSet();
+    return set ? base.filter((w) => set.some((id) => posGroup(id).has(w))) : base;
   }
 
   const subjectLabel = (id) => {
@@ -1032,7 +1033,7 @@
       return;
     }
     if (mode() === "verbs") {
-      const built = pick && pick.kind === "drill" ? pick : starterDrill(tenseName());
+      const built = pick && pick.kind === "drill" ? pick : starterDrill();
       $("start-picked").hidden = !(pick && pick.kind === "drill");
       if (pick && pick.kind === "drill") $("start-picked-name").textContent = pick.name;
       const size = built.starter
@@ -1057,7 +1058,7 @@
     const allowance = Engine.newWordAllowance(words(), (id) => prog(id));
 
     const named = [pick && pick.kind === "topic" ? pick.name : null,
-                   posName() === "all" ? null : posGroup(posName()).name.toLowerCase()]
+                   posLabel() ? posLabel().toLowerCase() : null]
       .filter(Boolean).join(", ");
     const where = named ? `${named}: ` : "";
     $("start-blurb").textContent = where
@@ -1146,15 +1147,14 @@
     let narrowed = null;
     if (mode() === "verbs") {
       narrowed = pick && pick.kind === "drill" ? pick.name
-        : tenseName() === "mixed" ? "mixed tenses"
-        : (Verbs.VERBS.tenses.find((t) => t.id === tenseName()) || {}).name;
+        : tenseLabel() || "mixed tenses";
     } else if (mode() === "grammar") {
       narrowed = grammarLesson() ? grammarLesson().title : grammarName() === "weak" ? "Weak spots" : null;
     } else if (mode() === "write") {
       narrowed = (writeLevels().find((l) => l.id === writeLevelName()) || { name: "Mixed" }).name;
     } else if (mode() === "words") {
       narrowed = [pick && pick.kind === "topic" ? pick.name : null,
-                  posName() === "all" ? null : posGroup(posName()).name].filter(Boolean).join(", ");
+                  posLabel()].filter(Boolean).join(", ");
     } else {
       narrowed = subjectName() === "all" ? null : subjectLabel(subjectName());
     }
@@ -1187,6 +1187,25 @@
      "all", which is why nothing here needs a null check downstream. */
   const tenseName = () => state.settings.tense || "present";
   const posName = () => state.settings.pos || "all";
+  /* Tense and kind of word can each be several at once: Present and
+     Preterite, or Nouns and Verbs. Kept in the same setting as before, as a
+     comma-separated list, so a save with one tense or with "mixed" reads
+     exactly as it always did. null means all of them. */
+  const pickedSet = (value, allId, valid) => {
+    if (!value || value === allId) return null;
+    const set = String(value).split(",").filter((x) => valid.includes(x));
+    return set.length ? set : null;
+  };
+  const tenseSet = () => pickedSet(tenseName(), "mixed", Verbs.VERBS.tenses.map((t) => t.id));
+  const posSet = () => pickedSet(posName(), "all", POS_GROUPS.map((g) => g.id));
+  const tenseLabel = () => {
+    const set = tenseSet();
+    return set ? set.map((id) => Verbs.VERBS.tenses.find((t) => t.id === id).name).join(" + ") : null;
+  };
+  const posLabel = () => {
+    const set = posSet();
+    return set ? set.map((id) => posGroup(id).name).join(" + ") : null;
+  };
   const subjectName = () => state.settings.subject || "all";
   /* Which grammar topic a round drills. Not set in a state saved before there
      was any grammar, which reads as mixed, so old progress needs nothing done
@@ -1283,13 +1302,13 @@
     if (showTense) {
       label = "Tense";
       attr = "tense";
-      current = tenseName();
+      current = tenseSet() || ["mixed"];
       options = [{ id: "mixed", name: "Mixed" }]
         .concat(Verbs.VERBS.tenses.map((t) => ({ id: t.id, name: t.name })));
     } else if (showPos) {
       label = "Kind of word";
       attr = "pos";
-      current = posName();
+      current = posSet() || ["all"];
       const pool = pick ? wordsInTopic(pick.id) : words();
       options = POS_GROUPS
         .map((g) => ({ id: g.id, name: g.name, n: pool.filter(g.has).length }))
@@ -1326,14 +1345,19 @@
     let shown = options;
     if (long && !filtersOpen) {
       shown = options.slice(0, LIMIT);
-      if (!shown.some((o) => o.id === current)) {
-        shown = shown.slice(0, LIMIT - 1).concat(options.find((o) => o.id === current) || []);
+      if (!shown.some((o) => (Array.isArray(current) ? current.includes(o.id) : o.id === current))) {
+        const firstOn = options.find((o) => (Array.isArray(current) ? current.includes(o.id) : o.id === current));
+        shown = shown.slice(0, LIMIT - 1).concat(firstOn || []);
       }
     }
 
     $("filter-label").textContent = label;
+    // Several can be picked here; everywhere else the row is one choice.
+    const multi = Array.isArray(current);
+    $("filter-hint").hidden = !multi;
+    const isOn = (id) => (multi ? current.includes(id) : id === current);
     $("filter-pills").innerHTML = shown.map((o) =>
-      `<button class="pill${o.id === current ? " on" : ""}" data-filter="${esc(attr)}" data-value="${esc(o.id)}">`
+      `<button class="pill${isOn(o.id) ? " on" : ""}" data-filter="${esc(attr)}" data-value="${esc(o.id)}"${multi ? ` aria-pressed="${isOn(o.id)}"` : ""}>`
       + `${esc(o.name)}${o.n && o.id !== "all" ? `<i>${o.n}</i>` : ""}</button>`
     ).join("")
       + (long
@@ -1347,7 +1371,18 @@
     const pill = e.target.closest(".pill");
     if (!pill) return;
     if (pill.dataset.more) { filtersOpen = !filtersOpen; drawFilters(); return; }
-    state.settings[pill.dataset.filter] = pill.dataset.value;
+    const attr = pill.dataset.filter, value = pill.dataset.value;
+    if (attr === "tense" || attr === "pos") {
+      /* Tap to add, tap again to take away; Mixed or All is everything.
+         Taking away the last one leaves everything, not nothing. */
+      const allId = attr === "tense" ? "mixed" : "all";
+      let set = (attr === "tense" ? tenseSet() : posSet()) || [];
+      if (value === allId) set = [];
+      else set = set.includes(value) ? set.filter((x) => x !== value) : set.concat(value);
+      state.settings[attr] = set.length ? set.join(",") : allId;
+    } else {
+      state.settings[attr] = value;
+    }
     commit();
     // The round in progress was drawn from the old pool.
     round = null; card = null;
@@ -1391,7 +1426,7 @@
        every round, because stashing it would mean changing the tense had no
        effect until something cleared the stash. */
     const drill = (pick && pick.kind === "drill") ? pick
-      : mode() === "verbs" ? starterDrill(tenseName())
+      : mode() === "verbs" ? starterDrill()
       : null;
 
     if (drill) {
@@ -1929,6 +1964,14 @@
       ? card.promptHint
       : (card.promptHint ? card.promptHint : "");
     $("card-hint").hidden = !$("card-hint").textContent;
+    // On a verb card the hint is the English to answer, so it is not a hint;
+    // the dictionary meaning stays small beside it.
+    const sayThis = !!(card.drill && card.english);
+    $("card-hint").classList.toggle("say-this", sayThis);
+    if (sayThis) {
+      $("card-hint").innerHTML = `Say \u201c${esc(card.english)}\u201d (${esc(card.tenseShown)})`
+        + `<span class="hint-gloss"> \u00b7 ${esc(card.gloss)}</span>`;
+    }
     // Write it: the words you may not have yet, before you try.
     drawHelp();
     const t = card.target;
@@ -2127,6 +2170,7 @@
     const english = item.english && item.personLabel.startsWith("él")
       ? item.english.replace(/^he /, "he / she ")
       : item.english;
+    const tense = String(item.tenseName || "").toLowerCase();
     return {
       drill: true,
       word: { id: null, es: item.answer, note: item.note || "" },
@@ -2137,11 +2181,14 @@
       target: { person: item.personLabel, personEn: item.personShort, tense: item.tenseName },
       fellBack: false,
       prompt: item.infinitive,
-      promptHint: english ? `${item.gloss} \u00b7 say "${english}"` : item.gloss,
+      // What to say, in English, first: "he / she lived (preterite)".
+      promptHint: english ? `Say \u201c${english}\u201d (${tense}) \u00b7 ${item.gloss}` : item.gloss,
       accepted: [item.answer],
       reveal: item.answer,
       revealContext: "",
       english: english || "",
+      gloss: item.gloss,
+      tenseShown: tense,
     };
   }
 
@@ -3553,10 +3600,9 @@
      there for anyone who wants a particular table. */
   const STARTER_VERBS = ["ser", "estar", "tener", "ir", "hacer"];
 
-  function starterDrill(tenseId) {
-    const wanted = tenseId && tenseId !== "mixed"
-      ? Verbs.VERBS.tenses.filter((t) => t.id === tenseId)
-      : Verbs.VERBS.tenses;
+  function starterDrill() {
+    const set = tenseSet();
+    const wanted = set ? Verbs.VERBS.tenses.filter((t) => set.includes(t.id)) : Verbs.VERBS.tenses;
     const items = [];
     const add = (infinitive, gloss, note, tense) => {
       // Only forms the tables can vouch for; the rest would be invented.
@@ -3576,9 +3622,8 @@
         if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
       }
     }
-    const name = wanted.length === 1
-      ? `${wanted[0].name}, the verbs you need first`
-      : "Every tense mixed together, the verbs you need first";
+    const name = !set ? "Every tense mixed together, the verbs you need first"
+      : `${wanted.map((t) => t.name).join(" and ")}, the verbs you need first`;
     return { name, items, starter: true };
   }
 

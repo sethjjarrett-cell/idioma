@@ -1339,6 +1339,26 @@ Not for a conjugation drill, which has no word behind it, and not for a
 sentence, where remembering one answer would accept a whole sentence for ever
 on the strength of one keystroke.
 
+### Several at once
+
+Tense, in Verb endings, and Kind of word, in Words, take several picks: tap
+Present and then Preterite and a round asks both and nothing else; Nouns and
+Verbs together likewise. Tap one again to take it away; Mixed or All is
+everything, and taking away the last pick leaves everything rather than
+nothing. It is the same setting as before holding a comma-separated list, so
+a save with one tense, or with Mixed, opens exactly as it did.
+
+### What a verb card asks, in English
+
+Every verb card says what to say in English, in bold, with the tense:
+Say "he / she lived" (preterite), the dictionary meaning small beside it. The
+preterite used to fall back to "to live", because English past tenses are
+their own irregulars; `verbs.js` now has them (`pastTense`: went, was and
+were, did, said, slept and the rest, and the rules for lived, talked and
+studied), and every verb in the tables has one. The subjunctive still shows
+the meaning only: it has no English of its own outside a sentence, and an
+invented one would teach the wrong thing.
+
 ### The filter row
 
 One row of pills sits under the modes and means something different in each:

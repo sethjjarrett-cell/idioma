@@ -168,8 +168,19 @@ const phrases = [
 for (const [g, person, t, want] of phrases) {
   ok(`${g} / ${person} / ${t} is "${want}"`, eng(g, person, t) === want, eng(g, person, t));
 }
-ok('the preterite is left alone: English past tenses are their own irregulars',
-  eng('to talk', 'yo', 'preterite') === null);
+for (const [g, person, want] of [
+  ['to talk', 'yo', 'I talked'], ['to live', 'el', 'he lived'], ['to go', 'nosotros', 'we went'],
+  ['to be', 'yo', 'I was'], ['to be', 'ellos', 'they were'], ['to be able to', 'tu', 'you were able to'],
+  ['to do, to make', 'el', 'he did'], ['to order, to ask for', 'yo', 'I ordered'], ['to ask for', 'el', 'he asked for'],
+  ['to say', 'yo', 'I said'], ['to sleep', 'ellos', 'they slept'], ['to want', 'nosotros', 'we wanted'],
+  ['to study', 'yo', 'I studied'], ['to stop', 'yo', 'I stopped'], ['to visit', 'yo', 'I visited'],
+]) ok(`the preterite: ${g} / ${person} is "${want}"`, eng(g, person, 'preterite') === want, eng(g, person, 'preterite'));
+{
+  // Every gloss a drill can use has an English past that is a real word.
+  const glosses = [...new Set(VERBS.irregulars.map((v) => v.gloss).concat(VERBS.families.map((f) => f.gloss)))];
+  const odd = glosses.filter((g) => !/^\S+ (\S+)/.test(eng(g, 'yo', 'preterite') || ''));
+  ok(`and every verb in the tables has one (${glosses.length})`, odd.length === 0, odd.join(', '));
+}
 ok('and so is the subjunctive, which has no clean English',
   eng('to talk', 'yo', 'subjunctive') === null);
 ok('a missing gloss is no phrase rather than a broken one',
