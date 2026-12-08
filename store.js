@@ -41,6 +41,8 @@ function defaultState() {
       pos: "all",                    // which kind of word a words round draws
       subject: "all",                // what a sentences round is about
       verbKind: "both",              // regular, irregular or both, for Verb endings
+      wordsAnswer: "both",           // both (by level), es or en: what a words card asks for
+      writeAnswer: "es",             // es or en: which way Write it translates
       writeLevel: "mixed",           // mine, mixed, basic, medium or hard, for Write it
       clock: 0,                      // seconds per word or verb card; 0 is off
       writeHints: true,              // Might help on Write it cards

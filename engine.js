@@ -548,6 +548,13 @@ function buildCard(word, progress, sentencesForWord, options = {}) {
   }
   const band = bandForLevel(progress.level);
 
+  /* Which way round, when the learner has said. "en" is always Spanish shown,
+     English typed; "es" is always the Spanish to produce, so a word that would
+     have been a recognition card is asked the other way instead. Left alone,
+     the level decides, as it always has. */
+  if (options.direction === "en") return recognitionCard(word);
+  if (options.direction === "es" && band.key === BANDS.recognition.key) return productionCard(word);
+
   if (band.key === BANDS.cloze.key) {
     const pool = sentencesForWord(word.id);
     if (pool.length) {
@@ -567,11 +574,14 @@ function buildCard(word, progress, sentencesForWord, options = {}) {
   }
 
   if (band.key === BANDS.production.key) return productionCard(word);
+  return recognitionCard(word);
+}
 
-  /* `en_alt` is accepted but never shown. The prompt on a production card is
-     the gloss list, so putting every synonym in `en` would turn "pretty" into
-     "pretty, nice, lovely, beautiful, good-looking" and give the answer away
-     from the other direction. Accepted and quiet is what is wanted. */
+/* `en_alt` is accepted but never shown. The prompt on a production card is
+   the gloss list, so putting every synonym in `en` would turn "pretty" into
+   "pretty, nice, lovely, beautiful, good-looking" and give the answer away
+   from the other direction. Accepted and quiet is what is wanted. */
+function recognitionCard(word) {
   return {
     word, band: BANDS.recognition, fellBack: false, sentence: null,
     prompt: word.es,

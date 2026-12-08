@@ -1348,6 +1348,22 @@ everything, and taking away the last pick leaves everything rather than
 nothing. It is the same setting as before holding a comma-separated list, so
 a save with one tense, or with Mixed, opens exactly as it did.
 
+### Which way round
+
+A **Translate** row in Words and in Write it (typed). Words: **Both**, the
+default, where the level decides as it always has (shown in Spanish while a
+word is new, asked for in Spanish once it is known); **Into Spanish**, always
+producing it; **Into English**, always shown the Spanish. Write it: **Into
+Spanish** (the default) or **Into English**, where the Spanish sentence is
+shown and the English typed, with Might help glossing the Spanish words not
+met yet.
+
+Into English keeps its own Write it progress (ids marked `|en`): reading a
+sentence and writing it are different skills. An English answer is the same
+with or without contractions (I'm, I am; don't, do not), and a patterned
+sentence about he or she takes either, since "Fue a la playa" does not say
+which. Today's session ignores the row, as it ignores every filter.
+
 ### Regular, irregular or both
 
 Verb endings has a row above the tenses: **Regular**, **Irregular** or
