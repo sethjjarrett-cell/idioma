@@ -499,6 +499,7 @@ const ENGLISH_PAST = {
   leave: "left", make: "made", meet: "met", pay: "paid", put: "put", read: "read",
   run: "ran", say: "said", see: "saw", sit: "sat", sleep: "slept", speak: "spoke",
   take: "took", tell: "told", think: "thought", understand: "understood", write: "wrote",
+  sell: "sold", learn: "learnt", travel: "travelled",
 };
 
 function pastTense(verb, subject) {
@@ -555,4 +556,20 @@ function isVouchedFor(infinitive, tenseId) {
   return !!(tense && tense.base === "infinitive");
 }
 
-window.Verbs = { VERBS, conjugate, isVouchedFor, englishPhrase, pastTense };
+/* Everyday verbs that follow the plain endings in every tense, for drilling
+   the endings without an irregular in the way. Not just "not in the
+   irregular list": none of these changes its stem (no juego, no duermo) or
+   its spelling (no llegué, no busqué), so every form is exactly stem plus
+   ending, and tests/test-data.mjs checks that it is. One English meaning
+   each, the one the English on the card is built from. */
+const REGULARS = [
+  ["hablar", "to talk"], ["trabajar", "to work"], ["estudiar", "to study"], ["tomar", "to drink"],
+  ["caminar", "to walk"], ["comprar", "to buy"], ["necesitar", "to need"], ["escuchar", "to listen to"],
+  ["bailar", "to dance"], ["cocinar", "to cook"], ["viajar", "to travel"], ["llamar", "to call"],
+  ["ayudar", "to help"], ["comer", "to eat"], ["beber", "to drink"], ["aprender", "to learn"],
+  ["vender", "to sell"], ["correr", "to run"], ["comprender", "to understand"], ["vivir", "to live"],
+  ["escribir", "to write"], ["abrir", "to open"], ["recibir", "to receive"], ["subir", "to go up"],
+  ["decidir", "to decide"],
+].map(([infinitive, gloss]) => ({ infinitive, gloss }));
+
+window.Verbs = { VERBS, conjugate, isVouchedFor, englishPhrase, pastTense, REGULARS };

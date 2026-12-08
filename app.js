@@ -1106,6 +1106,28 @@
      given as tiles. Internally it is still its own kind of round, with its own
      progress book, so a saved "sentences" simply shows as Write it, Tap. */
   const shownMode = () => (mode() === "sentences" ? "write" : mode());
+  /* Regular, irregular or both, for Verb endings. Learning the plain
+     endings with an irregular every third card is learning two things at
+     once; this lets them be taken one at a time. Not shown for a table
+     picked from Lessons, which is its own verb already. */
+  const verbKind = () => (["regular", "irregular", "both"].includes(state.settings.verbKind)
+    ? state.settings.verbKind : "both");
+  function drawVerbKinds() {
+    const show = mode() === "verbs" && !(pick && pick.kind === "drill") && !(inRound() && !pickersOpen);
+    $("verbkinds").hidden = !show;
+    document.querySelectorAll("#verbkind-pills .pill").forEach((b) => b.classList.toggle("on", b.dataset.kind === verbKind()));
+  }
+  $("verbkind-pills").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill || pill.dataset.kind === verbKind()) return;
+    state.settings.verbKind = pill.dataset.kind;
+    round = null; card = null;
+    commit();
+    drawFilters();
+    updateStartBlurb();
+    resetPracticeView();
+  });
+
   function drawHows() {
     const show = (mode() === "write" || mode() === "sentences") && !(inRound() && !pickersOpen);
     $("hows").hidden = !show;
@@ -1147,7 +1169,7 @@
     let narrowed = null;
     if (mode() === "verbs") {
       narrowed = pick && pick.kind === "drill" ? pick.name
-        : tenseLabel() || "mixed tenses";
+        : [tenseLabel() || "mixed tenses", verbKind() === "both" ? null : `${verbKind()} verbs`].filter(Boolean).join(", ");
     } else if (mode() === "grammar") {
       narrowed = grammarLesson() ? grammarLesson().title : grammarName() === "weak" ? "Weak spots" : null;
     } else if (mode() === "write") {
@@ -1289,6 +1311,7 @@
 
   function drawFilters() {
     drawHows();
+    drawVerbKinds();
     if (inRound() && !pickersOpen) { $("filters").hidden = true; return; }
     const showTense = mode() === "verbs" && !(pick && pick.kind === "drill");
     const showPos = mode() === "words" && !(pick && pick.kind === "drill");
@@ -3615,15 +3638,27 @@
           english: Verbs.englishPhrase(gloss, p.id, tense.id) });
       }
     };
+    /* Both is the three model verbs and the five irregulars you meet first,
+       as it always was. Regular alone is a proper list of everyday regular
+       verbs, so the endings are drilled on more than three verbs; irregular
+       alone is every irregular the tables have. */
+    const kind = verbKind();
     for (const tense of wanted) {
-      for (const f of FAMILIES) add(f.example, f.gloss, tense.note, tense);
-      for (const id of STARTER_VERBS) {
-        const verb = Verbs.VERBS.irregulars.find((v) => v.infinitive === id);
-        if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
+      if (kind === "regular") {
+        for (const r of Verbs.REGULARS) add(r.infinitive, r.gloss, tense.note, tense);
+      } else if (kind === "irregular") {
+        for (const v of Verbs.VERBS.irregulars) add(v.infinitive, v.gloss, v.note, tense);
+      } else {
+        for (const f of FAMILIES) add(f.example, f.gloss, tense.note, tense);
+        for (const id of STARTER_VERBS) {
+          const verb = Verbs.VERBS.irregulars.find((v) => v.infinitive === id);
+          if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
+        }
       }
     }
-    const name = !set ? "Every tense mixed together, the verbs you need first"
-      : `${wanted.map((t) => t.name).join(" and ")}, the verbs you need first`;
+    const which = kind === "regular" ? "regular verbs" : kind === "irregular" ? "irregular verbs" : "the verbs you need first";
+    const name = !set ? `Every tense mixed together, ${which}`
+      : `${wanted.map((t) => t.name).join(" and ")}, ${which}`;
     return { name, items, starter: true };
   }
 

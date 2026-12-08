@@ -50,6 +50,43 @@ await p.click('#filter-pills [data-value="future"]');
 await p.click('#filter-pills [data-value="mixed"]'); await p.waitForTimeout(100);
 ok('and Mixed clears a selection', JSON.stringify(await on()) === '["mixed"]');
 
+console.log('--- regular, irregular or both ---');
+{
+  await p.click('#filter-pills [data-value="present"]'); await p.waitForTimeout(100);
+  ok('Verb endings offers regular, irregular or both, both to begin with', await p.isVisible('#verbkinds')
+    && (await p.textContent('#verbkind-pills .pill.on')).trim() === 'Both');
+  const infinitives = async () => {
+    await p.click('#btn-start'); await p.waitForTimeout(300);
+    const seen = new Set();
+    for (let i = 0; i < 15 && await p.isVisible('#answer'); i++) {
+      const c = await p.evaluate(() => ({ v: window.__card.prompt, a: window.__card.accepted[0] }));
+      seen.add(c.v);
+      await p.fill('#answer', c.a); await p.click('#btn-submit'); await p.waitForTimeout(30);
+      await p.click('#btn-next'); await p.waitForTimeout(30);
+    }
+    await p.click('#picker-summary').catch(() => {});
+    return [...seen];
+  };
+  const regulars = await p.evaluate(() => window.Verbs.REGULARS.map((r) => r.infinitive));
+  const irregulars = await p.evaluate(() => window.Verbs.VERBS.irregulars.map((v) => v.infinitive));
+  await p.click('#verbkind-pills [data-kind="regular"]'); await p.waitForTimeout(100);
+  ok('the start line says regular verbs', /regular verbs/.test(await p.textContent('#start-blurb')));
+  const reg = await infinitives();
+  ok(`Regular asks only regular verbs, and more than three of them (${reg.join(', ')})`,
+    reg.every((v) => regulars.includes(v)) && reg.length > 3);
+  await p.click('#verbkind-pills [data-kind="irregular"]'); await p.waitForTimeout(100);
+  const irr = await infinitives();
+  ok(`Irregular asks only irregular verbs (${irr.join(', ')})`, irr.length > 0 && irr.every((v) => irregulars.includes(v)));
+  await p.reload(); await p.waitForTimeout(400);
+  ok('the choice survives a reload', (await p.textContent('#verbkind-pills .pill.on')).trim() === 'Irregular');
+  await p.click('#verbkind-pills [data-kind="both"]'); await p.waitForTimeout(100);
+  const both = await infinitives();
+  ok(`Both mixes them, as it always did (${both.join(', ')})`,
+    both.some((v) => irregulars.includes(v)) && both.some((v) => !irregulars.includes(v)));
+  await p.click('[data-mode="words"]'); await p.waitForTimeout(100);
+  ok('and the choice is only shown for Verb endings', await p.isHidden('#verbkinds'));
+}
+
 console.log('--- kinds of word ---');
 await p.evaluate(() => {
   const st = window.Idioma.state, E = window.Idioma.Engine;

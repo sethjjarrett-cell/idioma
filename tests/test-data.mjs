@@ -148,6 +148,30 @@ ok('a regular verb is vouched for everywhere',
 ok('and so is the future of anything, because the stems cover it',
   ctx.window.Verbs.isVouchedFor('tener', 'future') === true);
 
+console.log('--- the regular verbs really are regular ---');
+{
+  const R = ctx.window.Verbs.REGULARS;
+  const wrong = [];
+  for (const { infinitive } of R) {
+    const family = infinitive.slice(-2);
+    for (const tense of VERBS.tenses) {
+      const base = tense.base === 'infinitive' ? infinitive : infinitive.slice(0, -2);
+      for (const person of VERBS.persons) {
+        const want = base + tense.endings[family][person.id];
+        const got = conjugate(infinitive, tense.id, person.id);
+        if (got !== want) wrong.push(`${infinitive} ${tense.id} ${person.id}: ${got}, not ${want}`);
+      }
+    }
+  }
+  ok(`${R.length} regular verbs, every form plain stem plus ending`, R.length >= 20 && wrong.length === 0, wrong.slice(0, 6).join(' | '));
+  ok('none of them is in the irregular list', R.every((r) => !VERBS.irregulars.some((v) => v.infinitive === r.infinitive)));
+  ok('all three families are there', ['ar', 'er', 'ir'].every((f) => R.filter((r) => r.infinitive.endsWith(f)).length >= 5));
+  const eng = ctx.window.Verbs.englishPhrase;
+  ok('each has an English past and present',
+    R.every((r) => /^I \S/.test(eng(r.gloss, 'yo', 'preterite') || '') && /^he \S/.test(eng(r.gloss, 'el', 'present') || '')));
+  ok('British spelling in the English: travelled', eng('to travel', 'yo', 'preterite') === 'I travelled');
+}
+
 console.log('--- the English a drill card asks for ---');
 const eng = ctx.window.Verbs.englishPhrase;
 const phrases = [

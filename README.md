@@ -1348,6 +1348,18 @@ everything, and taking away the last pick leaves everything rather than
 nothing. It is the same setting as before holding a comma-separated list, so
 a save with one tense, or with Mixed, opens exactly as it did.
 
+### Regular, irregular or both
+
+Verb endings has a row above the tenses: **Regular**, **Irregular** or
+**Both**. Learning the plain endings with an irregular every few cards is
+learning two things at once. Regular drills 25 everyday regular verbs
+(`Verbs.REGULARS`: trabajar, estudiar, aprender, escribir and the rest),
+chosen so that none changes its stem or its spelling in any tense; the test
+checks every form of every one is exactly stem plus ending. Irregular drills
+every irregular the tables have. Both is the three model verbs and the five
+irregulars you meet first, as before, and is the default. A table picked from
+Lessons is its own verb and does not show the row.
+
 ### What a verb card asks, in English
 
 Every verb card says what to say in English, in bold, with the tense:
