@@ -378,8 +378,31 @@
       </div>
     </div>
 
+    <!-- Verb endings: the plain endings on their own, the irregulars on
+         their own, or both together. -->
+    <div class="tenses hows" id="verbkinds" hidden>
+      <span class="muted small">Verbs</span>
+      <div class="pills" id="verbkind-pills">
+        <button class="pill" data-kind="regular">Regular</button>
+        <button class="pill" data-kind="irregular">Irregular</button>
+        <button class="pill" data-kind="both">Both</button>
+      </div>
+    </div>
+
+    <!-- Which way round: the Spanish to produce, the English to give, or (for
+         words) whichever the level says. -->
+    <div class="tenses hows" id="answerin" hidden>
+      <span class="muted small">Translate</span>
+      <div class="pills" id="answerin-pills">
+        <button class="pill" data-answer="both">Both</button>
+        <button class="pill" data-answer="es">Into Spanish</button>
+        <button class="pill" data-answer="en">Into English</button>
+      </div>
+    </div>
+
     <div class="tenses" id="filters" hidden>
       <span class="muted small" id="filter-label">Tense</span>
+      <span class="muted small filter-hint" id="filter-hint" hidden>pick one or more</span>
       <div class="pills" id="filter-pills"></div>
     </div>
 

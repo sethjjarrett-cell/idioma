@@ -71,7 +71,7 @@
      progress goes through these two, and nothing else needs to know. */
   /* Which language the answer is in. Recognition shows the Spanish and wants
      the English; everything else wants the Spanish. */
-  const askedFor = (c) => (c && c.band.key === "recognition" ? "en" : "es");
+  const askedFor = (c) => (c && (c.band.key === "recognition" || c.toEnglish) ? "en" : "es");
 
   const bookPeek = (c) => (c && c.isSentence ? Store.peekPhrase
     : c && c.isWrite ? Store.peekWriting : Store.peekProgress);
@@ -230,6 +230,7 @@
     if (!c) return "";
     if (c.band.key === "cloze") return c.revealContext;
     if (c.intro || c.band.key === "recognition") return c.word.es;
+    if (c.toEnglish) return c.prompt;
     return c.reveal;
   }
 
@@ -239,7 +240,7 @@
   function spanishPrompt(c) {
     if (c.listen || c.grammar) return "";
     if (c.intro || c.band.key === "recognition") return c.word.es;
-    if (c.drill) return c.prompt;
+    if (c.drill || c.toEnglish) return c.prompt;
     return "";
   }
 
@@ -948,13 +949,14 @@
   /* What the learner asked for, in words, for a message about it. */
   function filterName() {
     const bits = [pick && pick.kind === "topic" ? pick.name : null,
-                  posName() === "all" ? null : posGroup(posName()).name.toLowerCase()];
+                  posLabel() ? posLabel().toLowerCase() : null];
     return bits.filter(Boolean).join(", ") || "the bank";
   }
 
   function wordPool() {
     const base = pick && pick.kind === "topic" ? wordsInTopic(pick.id) : words();
-    return base.filter(posGroup(posName()).has);
+    const set = posSet();
+    return set ? base.filter((w) => set.some((id) => posGroup(id).has(w))) : base;
   }
 
   const subjectLabel = (id) => {
@@ -989,13 +991,15 @@
     if (mode() === "write") {
       const lvl = writeLevels().find((l) => l.id === writeLevelName());
       const pool = writeItems(writeLevelName());
-      const started = pool.filter((x) => Store.peekWriting(state, x.id).timesSeen > 0);
+      const en = writeAnswer() === "en";
+      const started = pool.filter((x) => Store.peekWriting(state, en ? `${x.id}|en` : x.id).timesSeen > 0);
       $("start-picked").hidden = true;
       $("start-blurb").textContent = `${lvl ? `${lvl.name}: ${lvl.blurb}` : "Every level mixed together."} `
         + (writeLevelName() === "mine"
           ? `${pool.length} sentences in reach so far, and more with every word you learn. `
+          : en ? `Whole sentences shown in Spanish, to type in English. `
           : `Whole sentences from English, typed out, each with where you are and who you are talking to. `)
-        + `${started.length} of ${pool.length} started.`;
+        + `${started.length} of ${pool.length} started${en ? " this way round" : ""}.`;
       return;
     }
     if (mode() === "listen") {
@@ -1032,7 +1036,7 @@
       return;
     }
     if (mode() === "verbs") {
-      const built = pick && pick.kind === "drill" ? pick : starterDrill(tenseName());
+      const built = pick && pick.kind === "drill" ? pick : starterDrill();
       $("start-picked").hidden = !(pick && pick.kind === "drill");
       if (pick && pick.kind === "drill") $("start-picked-name").textContent = pick.name;
       const size = built.starter
@@ -1057,7 +1061,7 @@
     const allowance = Engine.newWordAllowance(words(), (id) => prog(id));
 
     const named = [pick && pick.kind === "topic" ? pick.name : null,
-                   posName() === "all" ? null : posGroup(posName()).name.toLowerCase()]
+                   posLabel() ? posLabel().toLowerCase() : null]
       .filter(Boolean).join(", ");
     const where = named ? `${named}: ` : "";
     $("start-blurb").textContent = where
@@ -1105,6 +1109,56 @@
      given as tiles. Internally it is still its own kind of round, with its own
      progress book, so a saved "sentences" simply shows as Write it, Tap. */
   const shownMode = () => (mode() === "sentences" ? "write" : mode());
+  /* Regular, irregular or both, for Verb endings. Learning the plain
+     endings with an irregular every third card is learning two things at
+     once; this lets them be taken one at a time. Not shown for a table
+     picked from Lessons, which is its own verb already. */
+  const verbKind = () => (["regular", "irregular", "both"].includes(state.settings.verbKind)
+    ? state.settings.verbKind : "both");
+  function drawVerbKinds() {
+    const show = mode() === "verbs" && !(pick && pick.kind === "drill") && !(inRound() && !pickersOpen);
+    $("verbkinds").hidden = !show;
+    document.querySelectorAll("#verbkind-pills .pill").forEach((b) => b.classList.toggle("on", b.dataset.kind === verbKind()));
+  }
+  $("verbkind-pills").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill || pill.dataset.kind === verbKind()) return;
+    state.settings.verbKind = pill.dataset.kind;
+    round = null; card = null;
+    commit();
+    drawFilters();
+    updateStartBlurb();
+    resetPracticeView();
+  });
+
+  /* Which way round. Words: Both (the level decides, as before), Into
+     Spanish or Into English. Write it, typed: Into Spanish or Into English.
+     Each mode remembers its own; Today's session always runs the ordinary
+     way, like every other filter. */
+  const wordsAnswer = () => (["both", "es", "en"].includes(state.settings.wordsAnswer) ? state.settings.wordsAnswer : "both");
+  const writeAnswer = () => (state.settings.writeAnswer === "en" ? "en" : "es");
+  function drawAnswerIn() {
+    const m = mode();
+    const show = (m === "words" || m === "write") && !(inRound() && !pickersOpen);
+    $("answerin").hidden = !show;
+    if (!show) return;
+    const current = m === "words" ? wordsAnswer() : writeAnswer();
+    document.querySelectorAll("#answerin-pills .pill").forEach((b) => {
+      b.hidden = m === "write" && b.dataset.answer === "both";
+      b.classList.toggle("on", b.dataset.answer === current);
+    });
+  }
+  $("answerin-pills").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    state.settings[mode() === "words" ? "wordsAnswer" : "writeAnswer"] = pill.dataset.answer;
+    round = null; card = null;
+    commit();
+    drawFilters();
+    updateStartBlurb();
+    resetPracticeView();
+  });
+
   function drawHows() {
     const show = (mode() === "write" || mode() === "sentences") && !(inRound() && !pickersOpen);
     $("hows").hidden = !show;
@@ -1146,15 +1200,16 @@
     let narrowed = null;
     if (mode() === "verbs") {
       narrowed = pick && pick.kind === "drill" ? pick.name
-        : tenseName() === "mixed" ? "mixed tenses"
-        : (Verbs.VERBS.tenses.find((t) => t.id === tenseName()) || {}).name;
+        : [tenseLabel() || "mixed tenses", verbKind() === "both" ? null : `${verbKind()} verbs`].filter(Boolean).join(", ");
     } else if (mode() === "grammar") {
       narrowed = grammarLesson() ? grammarLesson().title : grammarName() === "weak" ? "Weak spots" : null;
     } else if (mode() === "write") {
-      narrowed = (writeLevels().find((l) => l.id === writeLevelName()) || { name: "Mixed" }).name;
+      narrowed = (writeLevels().find((l) => l.id === writeLevelName()) || { name: "Mixed" }).name
+        + (writeAnswer() === "en" ? ", into English" : "");
     } else if (mode() === "words") {
-      narrowed = [pick && pick.kind === "topic" ? pick.name : null,
-                  posName() === "all" ? null : posGroup(posName()).name].filter(Boolean).join(", ");
+      narrowed = [pick && pick.kind === "topic" ? pick.name : null, posLabel(),
+                  wordsAnswer() === "both" ? null : wordsAnswer() === "en" ? "into English" : "into Spanish"]
+        .filter(Boolean).join(", ");
     } else {
       narrowed = subjectName() === "all" ? null : subjectLabel(subjectName());
     }
@@ -1166,8 +1221,12 @@
     $("picker-summary").hidden = !folded;
     $("modes").hidden = folded;
     if (folded) {
-      $("filters").hidden = true;
+      // Every row of choices folds with the modes, not just the filter row.
+      for (const id of ["filters", "hows", "verbkinds", "answerin"]) $(id).hidden = true;
       $("picker-summary-text").textContent = pickerSummaryText();
+    } else {
+      // Unfolded again, at the end of a round or on "change": put the rows back.
+      drawFilters();
     }
   }
 
@@ -1187,6 +1246,25 @@
      "all", which is why nothing here needs a null check downstream. */
   const tenseName = () => state.settings.tense || "present";
   const posName = () => state.settings.pos || "all";
+  /* Tense and kind of word can each be several at once: Present and
+     Preterite, or Nouns and Verbs. Kept in the same setting as before, as a
+     comma-separated list, so a save with one tense or with "mixed" reads
+     exactly as it always did. null means all of them. */
+  const pickedSet = (value, allId, valid) => {
+    if (!value || value === allId) return null;
+    const set = String(value).split(",").filter((x) => valid.includes(x));
+    return set.length ? set : null;
+  };
+  const tenseSet = () => pickedSet(tenseName(), "mixed", Verbs.VERBS.tenses.map((t) => t.id));
+  const posSet = () => pickedSet(posName(), "all", POS_GROUPS.map((g) => g.id));
+  const tenseLabel = () => {
+    const set = tenseSet();
+    return set ? set.map((id) => Verbs.VERBS.tenses.find((t) => t.id === id).name).join(" + ") : null;
+  };
+  const posLabel = () => {
+    const set = posSet();
+    return set ? set.map((id) => posGroup(id).name).join(" + ") : null;
+  };
   const subjectName = () => state.settings.subject || "all";
   /* Which grammar topic a round drills. Not set in a state saved before there
      was any grammar, which reads as mixed, so old progress needs nothing done
@@ -1270,6 +1348,8 @@
 
   function drawFilters() {
     drawHows();
+    drawVerbKinds();
+    drawAnswerIn();
     if (inRound() && !pickersOpen) { $("filters").hidden = true; return; }
     const showTense = mode() === "verbs" && !(pick && pick.kind === "drill");
     const showPos = mode() === "words" && !(pick && pick.kind === "drill");
@@ -1283,13 +1363,13 @@
     if (showTense) {
       label = "Tense";
       attr = "tense";
-      current = tenseName();
+      current = tenseSet() || ["mixed"];
       options = [{ id: "mixed", name: "Mixed" }]
         .concat(Verbs.VERBS.tenses.map((t) => ({ id: t.id, name: t.name })));
     } else if (showPos) {
       label = "Kind of word";
       attr = "pos";
-      current = posName();
+      current = posSet() || ["all"];
       const pool = pick ? wordsInTopic(pick.id) : words();
       options = POS_GROUPS
         .map((g) => ({ id: g.id, name: g.name, n: pool.filter(g.has).length }))
@@ -1326,14 +1406,19 @@
     let shown = options;
     if (long && !filtersOpen) {
       shown = options.slice(0, LIMIT);
-      if (!shown.some((o) => o.id === current)) {
-        shown = shown.slice(0, LIMIT - 1).concat(options.find((o) => o.id === current) || []);
+      if (!shown.some((o) => (Array.isArray(current) ? current.includes(o.id) : o.id === current))) {
+        const firstOn = options.find((o) => (Array.isArray(current) ? current.includes(o.id) : o.id === current));
+        shown = shown.slice(0, LIMIT - 1).concat(firstOn || []);
       }
     }
 
     $("filter-label").textContent = label;
+    // Several can be picked here; everywhere else the row is one choice.
+    const multi = Array.isArray(current);
+    $("filter-hint").hidden = !multi;
+    const isOn = (id) => (multi ? current.includes(id) : id === current);
     $("filter-pills").innerHTML = shown.map((o) =>
-      `<button class="pill${o.id === current ? " on" : ""}" data-filter="${esc(attr)}" data-value="${esc(o.id)}">`
+      `<button class="pill${isOn(o.id) ? " on" : ""}" data-filter="${esc(attr)}" data-value="${esc(o.id)}"${multi ? ` aria-pressed="${isOn(o.id)}"` : ""}>`
       + `${esc(o.name)}${o.n && o.id !== "all" ? `<i>${o.n}</i>` : ""}</button>`
     ).join("")
       + (long
@@ -1347,7 +1432,18 @@
     const pill = e.target.closest(".pill");
     if (!pill) return;
     if (pill.dataset.more) { filtersOpen = !filtersOpen; drawFilters(); return; }
-    state.settings[pill.dataset.filter] = pill.dataset.value;
+    const attr = pill.dataset.filter, value = pill.dataset.value;
+    if (attr === "tense" || attr === "pos") {
+      /* Tap to add, tap again to take away; Mixed or All is everything.
+         Taking away the last one leaves everything, not nothing. */
+      const allId = attr === "tense" ? "mixed" : "all";
+      let set = (attr === "tense" ? tenseSet() : posSet()) || [];
+      if (value === allId) set = [];
+      else set = set.includes(value) ? set.filter((x) => x !== value) : set.concat(value);
+      state.settings[attr] = set.length ? set.join(",") : allId;
+    } else {
+      state.settings[attr] = value;
+    }
     commit();
     // The round in progress was drawn from the old pool.
     round = null; card = null;
@@ -1391,7 +1487,7 @@
        every round, because stashing it would mean changing the tense had no
        effect until something cleared the stash. */
     const drill = (pick && pick.kind === "drill") ? pick
-      : mode() === "verbs" ? starterDrill(tenseName())
+      : mode() === "verbs" ? starterDrill()
       : null;
 
     if (drill) {
@@ -1616,7 +1712,12 @@
 
   function startWriteRound() {
     refreshPos();
-    const pool = writeItems(writeLevelName());
+    /* Spanish into English keeps its own progress: reading a sentence and
+       writing it are different skills, and being good at one says little
+       about the other. Same sentences, ids marked |en. */
+    const toEnglish = writeAnswer() === "en";
+    const pool = writeItems(writeLevelName())
+      .map((x) => (toEnglish ? { ...x, id: `${x.id}|en`, baseId: x.id, toEnglish: true } : x));
     if (!pool.length) {
       toast(writeLevelName() === "mine"
         ? "No sentences in reach yet. Meet a few words first, or try Basic."
@@ -1711,6 +1812,24 @@
      right, and so is anything marked right before. */
   function writeCard(item) {
     const lvl = writeLevels().find((l) => l.id === item.level);
+    if (item.toEnglish) {
+      const learnt = ((state.accepted || {})[item.id] || {}).en || [];
+      return {
+        isWrite: true, toEnglish: true, item,
+        word: { id: item.id, es: item.es, note: item.note || "" },
+        band: { key: "translate-en", label: `Write it · ${lvl ? lvl.name : item.level} · into English` },
+        prompt: item.es,
+        promptHint: item.context,
+        accepted: [item.en].concat(englishVariants(item), learnt),
+        reveal: item.en,
+        revealContext: "",
+        note: item.note || "",
+        fellBack: false,
+        // The Spanish words you have not met yet, glossed, so the sentence can
+        // be read; the English still has to be put together.
+        help: writeHelp(item),
+      };
+    }
     const remembered = ((state.accepted || {})[item.id] || {}).es || [];
     return {
       isWrite: true, item,
@@ -1733,6 +1852,27 @@
      useful part of getting a whole sentence wrong. */
   const SUBJECT = /^([¿¡]*)\s*(yo|tú|él|ella|usted|nosotros|nosotras|ellos|ellas|ustedes)\s+/i;
   const dropSubject = (t) => String(t).trim().replace(SUBJECT, "$1");
+
+  /* English answers. Contractions are the same answer written out or not
+     (I'm, I am), so both sides are expanded before comparing. And a Spanish
+     third-person verb does not say who: "Va a la playa" is he, she or you
+     (usted), so a patterned sentence about he or she takes any of them. */
+  const CONTRACTIONS = [
+    [/\bI'm\b/gi, "I am"], [/\b(you|we|they)'re\b/gi, "$1 are"], [/\b(he|she|it|that|what|there|who)'s\b/gi, "$1 is"],
+    [/\b(I|you|we|they)'ve\b/gi, "$1 have"], [/\b(I|you|he|she|we|they|it)'ll\b/gi, "$1 will"],
+    [/\b(I|you|he|she|we|they)'d\b/gi, "$1 would"], [/\bcan't\b/gi, "cannot"], [/\bwon't\b/gi, "will not"],
+    [/\blet's\b/gi, "let us"], [/\b(\w+)n't\b/gi, "$1 not"], [/\bcan not\b/gi, "cannot"],
+  ];
+  const expandEnglish = (t) => CONTRACTIONS.reduce((s, [re, to]) => s.replace(re, to), String(t).replace(/[’‘]/g, "'"));
+  function englishVariants(item) {
+    if (!item.generated || !/^(He|She) /.test(item.en)) return [];
+    const rest = item.en.replace(/^(He|She) /, "");
+    // "you" takes the he/she verb form in English only for the past and the
+    // modal phrases; "you goes" is not English, so present tense swaps the verb.
+    const youForm = /^(goes|works|eats|has|speaks|arrives|buys|studies|watches|cooks|walks|does|sleeps|pays|reads|waits|lives|comes|plays|needs|is|asks|looks)\b/.test(rest)
+      ? null : `You ${rest}`;
+    return ["He", "She"].map((p) => `${p} ${rest}`).concat(youForm ? [youForm] : []);
+  }
   // Every accepted answer, with its greetings swapped for the ones that mean
   // the same (INTERCHANGEABLE, in equivalents.js). The first stays first.
   const withSwaps = (list) => {
@@ -1744,6 +1884,13 @@
   };
 
   function gradeWrite(typed) {
+    if (card.toEnglish) {
+      const res = Engine.checkAnswer(expandEnglish(typed), card.accepted.map(expandEnglish), {
+        typoTolerance: state.settings.typoTolerance,
+      });
+      if (!res.correct && !res.almost && typed.trim()) res.diff = Engine.diffAnswer(typed, card.reveal);
+      return res;
+    }
     const res = Engine.checkAnswer(dropSubject(typed), withSwaps(card.accepted).map(dropSubject), {
       typoTolerance: state.settings.typoTolerance,
     });
@@ -1899,6 +2046,8 @@
              well, two controls for one thing; the old setting is still in
              saved state and simply no longer read. */
           introduce: !round.review,
+          // Today's session runs the ordinary way, like every other filter.
+          direction: todayRun ? "both" : wordsAnswer(),
         });
     lastResult = null;
     cardBefore = practiceOnly() ? null : JSON.parse(JSON.stringify(cardProgress(card)));
@@ -1929,6 +2078,14 @@
       ? card.promptHint
       : (card.promptHint ? card.promptHint : "");
     $("card-hint").hidden = !$("card-hint").textContent;
+    // On a verb card the hint is the English to answer, so it is not a hint;
+    // the dictionary meaning stays small beside it.
+    const sayThis = !!(card.drill && card.english);
+    $("card-hint").classList.toggle("say-this", sayThis);
+    if (sayThis) {
+      $("card-hint").innerHTML = `Say \u201c${esc(card.english)}\u201d (${esc(card.tenseShown)})`
+        + `<span class="hint-gloss"> \u00b7 ${esc(card.gloss)}</span>`;
+    }
     // Write it: the words you may not have yet, before you try.
     drawHelp();
     const t = card.target;
@@ -2127,6 +2284,7 @@
     const english = item.english && item.personLabel.startsWith("él")
       ? item.english.replace(/^he /, "he / she ")
       : item.english;
+    const tense = String(item.tenseName || "").toLowerCase();
     return {
       drill: true,
       word: { id: null, es: item.answer, note: item.note || "" },
@@ -2137,11 +2295,14 @@
       target: { person: item.personLabel, personEn: item.personShort, tense: item.tenseName },
       fellBack: false,
       prompt: item.infinitive,
-      promptHint: english ? `${item.gloss} \u00b7 say "${english}"` : item.gloss,
+      // What to say, in English, first: "he / she lived (preterite)".
+      promptHint: english ? `Say \u201c${english}\u201d (${tense}) \u00b7 ${item.gloss}` : item.gloss,
       accepted: [item.answer],
       reveal: item.answer,
       revealContext: "",
       english: english || "",
+      gloss: item.gloss,
+      tenseShown: tense,
     };
   }
 
@@ -3553,10 +3714,9 @@
      there for anyone who wants a particular table. */
   const STARTER_VERBS = ["ser", "estar", "tener", "ir", "hacer"];
 
-  function starterDrill(tenseId) {
-    const wanted = tenseId && tenseId !== "mixed"
-      ? Verbs.VERBS.tenses.filter((t) => t.id === tenseId)
-      : Verbs.VERBS.tenses;
+  function starterDrill() {
+    const set = tenseSet();
+    const wanted = set ? Verbs.VERBS.tenses.filter((t) => set.includes(t.id)) : Verbs.VERBS.tenses;
     const items = [];
     const add = (infinitive, gloss, note, tense) => {
       // Only forms the tables can vouch for; the rest would be invented.
@@ -3569,16 +3729,27 @@
           english: Verbs.englishPhrase(gloss, p.id, tense.id) });
       }
     };
+    /* Both is the three model verbs and the five irregulars you meet first,
+       as it always was. Regular alone is a proper list of everyday regular
+       verbs, so the endings are drilled on more than three verbs; irregular
+       alone is every irregular the tables have. */
+    const kind = verbKind();
     for (const tense of wanted) {
-      for (const f of FAMILIES) add(f.example, f.gloss, tense.note, tense);
-      for (const id of STARTER_VERBS) {
-        const verb = Verbs.VERBS.irregulars.find((v) => v.infinitive === id);
-        if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
+      if (kind === "regular") {
+        for (const r of Verbs.REGULARS) add(r.infinitive, r.gloss, tense.note, tense);
+      } else if (kind === "irregular") {
+        for (const v of Verbs.VERBS.irregulars) add(v.infinitive, v.gloss, v.note, tense);
+      } else {
+        for (const f of FAMILIES) add(f.example, f.gloss, tense.note, tense);
+        for (const id of STARTER_VERBS) {
+          const verb = Verbs.VERBS.irregulars.find((v) => v.infinitive === id);
+          if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
+        }
       }
     }
-    const name = wanted.length === 1
-      ? `${wanted[0].name}, the verbs you need first`
-      : "Every tense mixed together, the verbs you need first";
+    const which = kind === "regular" ? "regular verbs" : kind === "irregular" ? "irregular verbs" : "the verbs you need first";
+    const name = !set ? `Every tense mixed together, ${which}`
+      : `${wanted.map((t) => t.name).join(" and ")}, ${which}`;
     return { name, items, starter: true };
   }
 

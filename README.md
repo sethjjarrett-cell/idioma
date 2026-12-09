@@ -1339,6 +1339,54 @@ Not for a conjugation drill, which has no word behind it, and not for a
 sentence, where remembering one answer would accept a whole sentence for ever
 on the strength of one keystroke.
 
+### Several at once
+
+Tense, in Verb endings, and Kind of word, in Words, take several picks: tap
+Present and then Preterite and a round asks both and nothing else; Nouns and
+Verbs together likewise. Tap one again to take it away; Mixed or All is
+everything, and taking away the last pick leaves everything rather than
+nothing. It is the same setting as before holding a comma-separated list, so
+a save with one tense, or with Mixed, opens exactly as it did.
+
+### Which way round
+
+A **Translate** row in Words and in Write it (typed). Words: **Both**, the
+default, where the level decides as it always has (shown in Spanish while a
+word is new, asked for in Spanish once it is known); **Into Spanish**, always
+producing it; **Into English**, always shown the Spanish. Write it: **Into
+Spanish** (the default) or **Into English**, where the Spanish sentence is
+shown and the English typed, with Might help glossing the Spanish words not
+met yet.
+
+Into English keeps its own Write it progress (ids marked `|en`): reading a
+sentence and writing it are different skills. An English answer is the same
+with or without contractions (I'm, I am; don't, do not), and a patterned
+sentence about he or she takes either, since "Fue a la playa" does not say
+which. Today's session ignores the row, as it ignores every filter.
+
+### Regular, irregular or both
+
+Verb endings has a row above the tenses: **Regular**, **Irregular** or
+**Both**. Learning the plain endings with an irregular every few cards is
+learning two things at once. Regular drills 25 everyday regular verbs
+(`Verbs.REGULARS`: trabajar, estudiar, aprender, escribir and the rest),
+chosen so that none changes its stem or its spelling in any tense; the test
+checks every form of every one is exactly stem plus ending. Irregular drills
+every irregular the tables have. Both is the three model verbs and the five
+irregulars you meet first, as before, and is the default. A table picked from
+Lessons is its own verb and does not show the row.
+
+### What a verb card asks, in English
+
+Every verb card says what to say in English, in bold, with the tense:
+Say "he / she lived" (preterite), the dictionary meaning small beside it. The
+preterite used to fall back to "to live", because English past tenses are
+their own irregulars; `verbs.js` now has them (`pastTense`: went, was and
+were, did, said, slept and the rest, and the rules for lived, talked and
+studied), and every verb in the tables has one. The subjunctive still shows
+the meaning only: it has no English of its own outside a sentence, and an
+invented one would teach the wrong thing.
+
 ### The filter row
 
 One row of pills sits under the modes and means something different in each:

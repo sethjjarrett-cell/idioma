@@ -52,7 +52,9 @@ const answerWhateverIsThere = async () => {
   if (await p.evaluate(() => window.__card.band.key) === 'build') {
     const tray = await p.$$eval('#build-tray .tile', (ts) => ts.map((x) => x.textContent));
     for (const w of tray.slice(0, 2)) {
-      await p.locator('#build-tray .tile').filter({ hasText: new RegExp(`^${w}$`) }).first().click();
+      // Escaped: a tile like "¿cuántos?" would otherwise read as a pattern.
+      const exact = new RegExp(`^${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+      await p.locator('#build-tray .tile').filter({ hasText: exact }).first().click();
     }
     await p.click('#btn-build-check');
   } else {
