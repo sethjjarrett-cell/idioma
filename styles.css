@@ -323,6 +323,10 @@ details.sync[open] summary.sync-head { margin-bottom: 10px; }
 /* A verb card's English, "Say "he / she lived" (preterite)": what is being
    asked, so it reads as the question rather than as small print. */
 #card-hint.say-this { font-size: 17px; font-weight: 700; color: var(--text); }
+/* Regular in the calm colour, irregular in the warning one: worth noticing
+   before you answer, not just after. */
+.tchip.kind-irr b { color: var(--bad-deep); }
+
 #card-hint .hint-gloss { font-size: 13px; font-weight: 400; color: var(--muted); }
 
 /* Hide hints / Show hints: a quiet link, not a third button on the card. */

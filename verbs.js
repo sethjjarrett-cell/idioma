@@ -500,6 +500,10 @@ const ENGLISH_PAST = {
   run: "ran", say: "said", see: "saw", sit: "sat", sleep: "slept", speak: "spoke",
   take: "took", tell: "told", think: "thought", understand: "understood", write: "wrote",
   sell: "sold", learn: "learnt", travel: "travelled",
+  begin: "began", break: "broke", catch: "caught", choose: "chose", cut: "cut", drive: "drove",
+  fall: "fell", feel: "felt", fight: "fought", fly: "flew", forget: "forgot", forgive: "forgave",
+  grow: "grew", hear: "heard", lend: "lent", lose: "lost", prefer: "preferred", send: "sent",
+  sing: "sang", spend: "spent", swim: "swam", win: "won", lie: "lied", teach: "taught",
 };
 
 function pastTense(verb, subject) {
@@ -556,20 +560,104 @@ function isVouchedFor(infinitive, tenseId) {
   return !!(tense && tense.base === "infinitive");
 }
 
-/* Everyday verbs that follow the plain endings in every tense, for drilling
-   the endings without an irregular in the way. Not just "not in the
-   irregular list": none of these changes its stem (no juego, no duermo) or
-   its spelling (no llegué, no busqué), so every form is exactly stem plus
-   ending, and tests/test-data.mjs checks that it is. One English meaning
-   each, the one the English on the card is built from. */
-const REGULARS = [
-  ["hablar", "to talk"], ["trabajar", "to work"], ["estudiar", "to study"], ["tomar", "to drink"],
-  ["caminar", "to walk"], ["comprar", "to buy"], ["necesitar", "to need"], ["escuchar", "to listen to"],
+/* Every verb the Verb endings drill uses: the bank's verbs, each read form
+   by form in every tense before going in, with one English meaning each, the
+   one the English on the card is built from. Left out: verbs used the gustar
+   way (me gusta, me encanta, me duele), impersonal ones (llover, ocurrir),
+   reflexives, whose pronoun the tables do not add, and a few that make no
+   sense as "I ..." (significar, nacer, funcionar).
+
+   Whether a verb is regular is not written down here; `drillKind` works it
+   out by building every form both ways, so the label can never disagree with
+   the forms the drill actually asks for. */
+const DRILL_VERBS = [
+  // Regular
+  ["hablar", "to talk"], ["trabajar", "to work"], ["estudiar", "to study"], ["tomar", "to take"],
+  ["caminar", "to walk"], ["comprar", "to buy"], ["necesitar", "to need"], ["escuchar", "to listen"],
   ["bailar", "to dance"], ["cocinar", "to cook"], ["viajar", "to travel"], ["llamar", "to call"],
   ["ayudar", "to help"], ["comer", "to eat"], ["beber", "to drink"], ["aprender", "to learn"],
   ["vender", "to sell"], ["correr", "to run"], ["comprender", "to understand"], ["vivir", "to live"],
   ["escribir", "to write"], ["abrir", "to open"], ["recibir", "to receive"], ["subir", "to go up"],
-  ["decidir", "to decide"],
-].map(([infinitive, gloss]) => ({ infinitive, gloss }));
+  ["decidir", "to decide"], ["alquilar", "to rent"], ["usar", "to use"], ["esperar", "to wait"],
+  ["deber", "to have to"], ["prestar", "to lend"], ["terminar", "to finish"], ["llevar", "to carry"],
+  ["dejar", "to leave"], ["pasar", "to pass"], ["quedar", "to stay"], ["mirar", "to look at"],
+  ["olvidar", "to forget"], ["cambiar", "to change"], ["mandar", "to send"], ["preguntar", "to ask"],
+  ["contestar", "to answer"], ["intentar", "to try"], ["ganar", "to win"], ["entrar", "to go in"],
+  ["bajar", "to go down"], ["cuidar", "to look after"], ["limpiar", "to clean"], ["lavar", "to wash"],
+  ["cantar", "to sing"], ["nadar", "to swim"], ["descansar", "to rest"], ["preparar", "to prepare"],
+  ["cortar", "to cut"], ["gastar", "to spend"], ["ahorrar", "to save"], ["parar", "to stop"],
+  ["romper", "to break"], ["arreglar", "to fix"], ["llorar", "to cry"], ["decidir", "to decide"],
+  ["permitir", "to allow"], ["prometer", "to promise"], ["perdonar", "to forgive"], ["amar", "to love"],
+  ["manejar", "to drive"], ["reservar", "to book"], ["llenar", "to fill"], ["prender", "to turn on"],
+  ["lograr", "to manage"], ["quitar", "to take off"], ["regresar", "to come back"], ["depender", "to depend"],
+  ["saludar", "to greet"], ["visitar", "to visit"], ["invitar", "to invite"], ["compartir", "to share"],
+  ["fumar", "to smoke"], ["mejorar", "to improve"], ["doblar", "to turn"], ["celebrar", "to celebrate"],
+  ["pelear", "to fight"], ["desayunar", "to have breakfast"], ["cenar", "to have dinner"],
+  ["cobrar", "to charge"], ["escalar", "to climb"], ["aguardar", "to wait"], ["enseñar", "to teach"],
+  // Irregular, in one way or another
+  ["ser", "to be"], ["estar", "to be"], ["ir", "to go"], ["tener", "to have"], ["hacer", "to do"],
+  ["poder", "to be able to"], ["querer", "to want"], ["venir", "to come"], ["decir", "to say"],
+  ["dar", "to give"], ["saber", "to know"], ["poner", "to put"], ["salir", "to go out"],
+  ["traer", "to bring"], ["dormir", "to sleep"], ["pedir", "to order"], ["encontrar", "to find"],
+  ["conseguir", "to get"], ["ver", "to see"], ["pensar", "to think"], ["creer", "to believe"],
+  ["empezar", "to start"], ["seguir", "to follow"], ["volver", "to return"], ["parecer", "to seem"],
+  ["sentir", "to feel"], ["entender", "to understand"], ["leer", "to read"], ["cerrar", "to close"],
+  ["pagar", "to pay"], ["llegar", "to arrive"], ["buscar", "to look for"], ["tocar", "to touch"],
+  ["coger", "to catch"], ["jugar", "to play"], ["reír", "to laugh"], ["recordar", "to remember"],
+  ["perder", "to lose"], ["conocer", "to know"], ["mostrar", "to show"], ["explicar", "to explain"],
+  ["morir", "to die"], ["crecer", "to grow"], ["caer", "to fall"], ["suponer", "to suppose"],
+  ["elegir", "to choose"], ["confiar", "to trust"], ["mentir", "to lie"], ["agradecer", "to thank"],
+  ["abrazar", "to hug"], ["apagar", "to turn off"], ["cargar", "to charge"], ["contar", "to count"],
+  ["mover", "to move"], ["probar", "to try"], ["sacar", "to take out"], ["devolver", "to give back"],
+  ["oír", "to hear"], ["preferir", "to prefer"], ["volar", "to fly"], ["cruzar", "to cross"],
+  ["servir", "to serve"], ["almorzar", "to have lunch"], ["extender", "to extend"],
+].filter(([inf], i, all) => all.findIndex(([x]) => x === inf) === i)
+  .map(([infinitive, gloss]) => ({ infinitive, gloss }));
 
-window.Verbs = { VERBS, conjugate, isVouchedFor, englishPhrase, pastTense, REGULARS };
+/* Regular or not, and if not, how. Regular means every form in every tense
+   is the plain stem plus ending; anything else is irregular, described by
+   what the tables do to it: a whole verb of its own (ser, ir, tener), a stem
+   change (o to ue), a yo form of its own (conozco), a future on a short stem
+   (tendré), or only a spelling change to keep the sound (llegué, empecé,
+   creyó). */
+function plainForm(infinitive, tense, person) {
+  const inf = infinitive.replace("ír", "ir");
+  const base = tense.base === "infinitive" ? inf : inf.slice(0, -2);
+  return base + tense.endings[inf.slice(-2)][person];
+}
+const kindCache = new Map();
+function drillKind(infinitive) {
+  if (kindCache.has(infinitive)) return kindCache.get(infinitive);
+  const plain = VERBS.tenses.every((t) => VERBS.persons.every((p) => {
+    if (!isVouchedFor(infinitive, t.id)) return false;
+    return conjugate(infinitive, t.id, p.id) === plainForm(infinitive, t, p.id);
+  }));
+  let kind;
+  if (plain) {
+    kind = { regular: true, label: "regular" };
+  } else if (VERBS.irregulars.some((x) => x.infinitive === infinitive)
+      && !Object.values(VERBS.stemChanges).some((list) => list.includes(infinitive))) {
+    kind = { regular: false, label: "irregular" };
+  } else {
+    const how = [];
+    const change = Object.keys(VERBS.stemChanges).find((k) => VERBS.stemChanges[k].includes(infinitive));
+    if (change) how.push(`stem change ${change.replace(">", " to ")}`);
+    if (VERBS.yoForms[infinitive] && infinitive !== "ver") how.push(`yo ${VERBS.yoForms[infinitive]}`);
+    if (VERBS.futureStems[infinitive]) how.push(`future ${VERBS.futureStems[infinitive]}é`);
+    if (VERBS.irregulars.some((x) => x.infinitive === infinitive) && !change) how.push("its own forms");
+    if (!how.length || /(car|gar|zar|eer|aer|oír|uir)$/.test(infinitive)) {
+      if (/(car|gar|zar)$/.test(infinitive)) how.push("spelling change");
+      else if (/(eer|aer|oír)$/.test(infinitive)) how.push("y in the past");
+    }
+    if (VERBS.stressedI.includes(infinitive)) how.push(`accent on the i: ${conjugate(infinitive, "present", "yo")}`);
+    if (VERBS.special[infinitive] && !how.length) how.push("its own forms");
+    kind = { regular: false, label: `irregular: ${[...new Set(how)].join(", ") || "its own forms"}` };
+  }
+  kindCache.set(infinitive, kind);
+  return kind;
+}
+
+// REGULARS is kept as the regular drill verbs, for anything that asked for it.
+const REGULARS = DRILL_VERBS.filter((x) => drillKind(x.infinitive).regular);
+window.Verbs = { VERBS, conjugate, isVouchedFor, englishPhrase, pastTense, DRILL_VERBS, drillKind, REGULARS,
+  plainForm: (infinitive, tenseId, person) => plainForm(infinitive, VERBS.tenses.find((t) => t.id === tenseId), person) };

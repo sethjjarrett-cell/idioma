@@ -68,7 +68,9 @@ console.log('--- regular, irregular or both ---');
     return [...seen];
   };
   const regulars = await p.evaluate(() => window.Verbs.REGULARS.map((r) => r.infinitive));
-  const irregulars = await p.evaluate(() => window.Verbs.VERBS.irregulars.map((v) => v.infinitive));
+  // Irregular in the drill's sense: anything that is not plain stem plus ending.
+  const irregulars = await p.evaluate(() => window.Verbs.DRILL_VERBS
+    .filter((d) => !window.Verbs.drillKind(d.infinitive).regular).map((d) => d.infinitive));
   await p.click('#verbkind-pills [data-kind="regular"]'); await p.waitForTimeout(100);
   ok('the start line says regular verbs', /regular verbs/.test(await p.textContent('#start-blurb')));
   const reg = await infinitives();

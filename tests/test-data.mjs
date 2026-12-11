@@ -172,6 +172,33 @@ console.log('--- the regular verbs really are regular ---');
   ok('British spelling in the English: travelled', eng('to travel', 'yo', 'preterite') === 'I travelled');
 }
 
+console.log('--- the drill verbs ---');
+{
+  const D = ctx.window.Verbs.DRILL_VERBS, kindOf = ctx.window.Verbs.drillKind;
+  ok(`a hundred and more verbs to drill (${D.length})`, D.length >= 140);
+  ok('no verb twice', new Set(D.map((d) => d.infinitive)).size === D.length);
+  const reg = D.filter((d) => kindOf(d.infinitive).regular), irr = D.filter((d) => !kindOf(d.infinitive).regular);
+  ok(`plenty of both (${reg.length} regular, ${irr.length} irregular)`, reg.length >= 60 && irr.length >= 50);
+  // The label is worked out from the forms, so check it against them.
+  const plainEverywhere = (inf) => VERBS.tenses.every((t) => VERBS.persons.every((p) => {
+    const base = t.base === 'infinitive' ? inf.replace('ír', 'ir') : inf.replace('ír', 'ir').slice(0, -2);
+    return ctx.window.Verbs.isVouchedFor(inf, t.id) && conjugate(inf, t.id, p.id) === base + t.endings[inf.replace('ír', 'ir').slice(-2)][p.id];
+  }));
+  ok('every verb called regular is plain in every tense', reg.every((d) => plainEverywhere(d.infinitive)));
+  ok('and every one called irregular is not', irr.every((d) => !plainEverywhere(d.infinitive)));
+  const label = (inf) => kindOf(inf).label;
+  ok('irregulars say how: a stem change', /stem change o to ue/.test(label('volver')) && /stem change e to ie/.test(label('pensar')));
+  ok('a yo form of its own', /yo conozco/.test(label('conocer')));
+  ok('a spelling change', /spelling change/.test(label('llegar')) && /spelling change/.test(label('empezar')));
+  ok('or a whole verb of its own', label('ser') === 'irregular' && label('tener') === 'irregular');
+  ok('and a regular one says so', label('trabajar') === 'regular');
+  const eng = ctx.window.Verbs.englishPhrase;
+  const noEnglish = D.filter((d) => !/^I \S/.test(eng(d.gloss, 'yo', 'preterite') || '') || !/^he \S/.test(eng(d.gloss, 'el', 'present') || ''));
+  ok('every one has English for the card', noEnglish.length === 0, noEnglish.map((d) => d.infinitive).join(', '));
+  const madeUp = D.map((d) => eng(d.gloss, 'yo', 'preterite')).filter((x) => /\b(teached|buyed|thinked|bringed|catched|fighted|sended|spended|swimmed|singed|winned|losed|feeled|flyed|growed|heared|choosed|falled|forgived|forgeted|drived|breaked|cutted|lended|telled|goed|maked|taked)\b/.test(x));
+  ok('and no English past tense is invented', madeUp.length === 0, madeUp.join(', '));
+}
+
 console.log('--- the English a drill card asks for ---');
 const eng = ctx.window.Verbs.englishPhrase;
 const phrases = [

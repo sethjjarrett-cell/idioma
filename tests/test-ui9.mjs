@@ -153,7 +153,7 @@ await p.click('[data-mode="verbs"]');
 await p.waitForTimeout(150);
 const blurb = await p.textContent('#start-blurb');
 console.log('it starts on the present tense, not every tense at once:',
-  /^Present, the verbs you need first/.test(blurb.trim()));
+  /^Present, regular and irregular verbs/.test(blurb.trim()));
 console.log('blurb:', blurb.trim());
 await p.click('#btn-start');
 await p.waitForTimeout(300);
