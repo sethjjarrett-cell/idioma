@@ -183,9 +183,10 @@ console.log('a verb drill');
   ok('reads the infinitive it shows', (await lastSaid(p) || {}).text === c.prompt);
   // Which ending is wanted is spelt out as labelled chips, not left to the hint.
   const chips = await p.$$eval('#card-target .tchip', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-  ok('the card labels the person and the tense it wants', chips.length === 2
+  ok('the card labels the person, the tense, and whether the verb is regular', chips.length === 3
     && chips[0].toLowerCase().startsWith('person ' + c.target.person.toLowerCase())
-    && chips[1].toLowerCase() === 'tense ' + c.target.tense.toLowerCase(), JSON.stringify(chips));
+    && chips[1].toLowerCase() === 'tense ' + c.target.tense.toLowerCase()
+    && /^verb (regular|irregular)/.test(chips[2].toLowerCase()), JSON.stringify(chips));
   await answer(p, 'zzz');
   const rows = Object.fromEntries(await p.$$eval('#verdict-rows dt', (els) => els.map((e) => [e.textContent, e.nextElementSibling.textContent])));
   ok('the verdict spells out person, tense and English as labelled rows',

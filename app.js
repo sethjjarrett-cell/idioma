@@ -1496,8 +1496,7 @@
          Mixed it is two hundred forms, which is not a round by anybody's
          reckoning, so it is shuffled and cut to the length already set under
          Cards per round. */
-      const shuffled = Engine.shuffle(drill.items);
-      picked = drill.starter ? shuffled.slice(0, state.settings.roundSize) : shuffled;
+      picked = drill.starter ? variedDrill(drill.items, state.settings.roundSize) : Engine.shuffle(drill.items);
     } else {
       picked = Engine.pickRound(wordPool(), (id) => prog(id), new Date().toISOString(),
         state.settings.roundSize, {
@@ -2092,6 +2091,7 @@
     $("card-target").innerHTML = t
       ? `<span class="tchip"><i>Person</i><b>${esc(t.person)}</b><em>(${esc(t.personEn)})</em></span>`
         + `<span class="tchip"><i>Tense</i><b>${esc(t.tense.toLowerCase())}</b></span>`
+        + (t.kind ? `<span class="tchip kind-${/^regular|form is regular/.test(t.kind) ? "reg" : "irr"}"><i>Verb</i><b>${esc(t.kind)}</b></span>` : "")
       : "";
     $("card-target").hidden = !t;
 
@@ -2292,7 +2292,8 @@
       // Who and when get their own labelled row under the verb, rather than
       // being squeezed into the corner and the hint where nobody reads them.
       levelLabel: "",
-      target: { person: item.personLabel, personEn: item.personShort, tense: item.tenseName },
+      target: { person: item.personLabel, personEn: item.personShort, tense: item.tenseName,
+        kind: item.kind || Verbs.drillKind(item.infinitive).label },
       fellBack: false,
       prompt: item.infinitive,
       // What to say, in English, first: "he / she lived (preterite)".
@@ -2575,6 +2576,7 @@
     const t = card.target;
     $("verdict-rows").innerHTML = t
       ? [["Person", `${t.person} (${t.personEn})`], ["Tense", t.tense.toLowerCase()]]
+          .concat(t.kind ? [["Verb", t.kind]] : [])
           .concat(card.english ? [["In English", card.english]] : [])
           .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")
       : "";
@@ -3712,7 +3714,34 @@
      sentence without. Deliberately small. Every tense of every irregular is
      sixty-odd cards and a reason to stop, and the Lessons screen is still
      there for anyone who wants a particular table. */
-  const STARTER_VERBS = ["ser", "estar", "tener", "ir", "hacer"];
+
+  /* A round from the big pool: no verb more than twice, so fifteen cards are
+     at least eight verbs, and verbs you have already met in Words come up
+     more often than ones you have not, without shutting the others out. */
+  /* What the card says about the verb: regular, or irregular and how. An
+     irregular verb is not irregular in every form, and saying so on
+     "crecerían" would be teaching something false, so a form that follows
+     the plain rule says that too. */
+  function kindFor(infinitive, tenseId, personId, answer) {
+    const k = Verbs.drillKind(infinitive);
+    if (k.regular) return k.label;
+    return answer === Verbs.plainForm(infinitive, tenseId, personId) ? `${k.label} · this form is regular` : k.label;
+  }
+
+  function variedDrill(items, size) {
+    const met = new Set(words().filter((w) => w.pos === "verb" && prog(w.id).timesSeen > 0).map((w) => w.es));
+    const scored = items.map((x) => ({ x, s: Math.random() + (met.has(x.infinitive) ? 0 : 0.6) }))
+      .sort((a, b) => a.s - b.s).map((r) => r.x);
+    const per = new Map(), out = [];
+    for (const x of scored) {
+      if (out.length >= size) break;
+      const n = per.get(x.infinitive) || 0;
+      if (n >= 2) continue;
+      per.set(x.infinitive, n + 1);
+      out.push(x);
+    }
+    return Engine.shuffle(out);
+  }
 
   function starterDrill() {
     const set = tenseSet();
@@ -3726,28 +3755,22 @@
         if (!answer) continue;
         items.push({ infinitive, gloss, answer, note,
           tenseName: tense.name, personLabel: p.label, personShort: p.short,
-          english: Verbs.englishPhrase(gloss, p.id, tense.id) });
+          english: Verbs.englishPhrase(gloss, p.id, tense.id), kind: kindFor(infinitive, tense.id, p.id, answer) });
       }
     };
-    /* Both is the three model verbs and the five irregulars you meet first,
-       as it always was. Regular alone is a proper list of everyday regular
-       verbs, so the endings are drilled on more than three verbs; irregular
-       alone is every irregular the tables have. */
+    /* A hundred and fifty verbs (Verbs.DRILL_VERBS), the regular ones, the
+       irregular ones, or all of them. It used to be eight, which after a week
+       meant the same forty forms over and over. */
     const kind = verbKind();
+    const list = Verbs.DRILL_VERBS.filter((d) => kind === "both"
+      || (kind === "regular") === Verbs.drillKind(d.infinitive).regular);
     for (const tense of wanted) {
-      if (kind === "regular") {
-        for (const r of Verbs.REGULARS) add(r.infinitive, r.gloss, tense.note, tense);
-      } else if (kind === "irregular") {
-        for (const v of Verbs.VERBS.irregulars) add(v.infinitive, v.gloss, v.note, tense);
-      } else {
-        for (const f of FAMILIES) add(f.example, f.gloss, tense.note, tense);
-        for (const id of STARTER_VERBS) {
-          const verb = Verbs.VERBS.irregulars.find((v) => v.infinitive === id);
-          if (verb) add(verb.infinitive, verb.gloss, verb.note, tense);
-        }
+      for (const d of list) {
+        const listed = Verbs.VERBS.irregulars.find((v) => v.infinitive === d.infinitive);
+        add(d.infinitive, d.gloss, (listed && listed.note) || tense.note, tense);
       }
     }
-    const which = kind === "regular" ? "regular verbs" : kind === "irregular" ? "irregular verbs" : "the verbs you need first";
+    const which = kind === "regular" ? "regular verbs" : kind === "irregular" ? "irregular verbs" : "regular and irregular verbs";
     const name = !set ? `Every tense mixed together, ${which}`
       : `${wanted.map((t) => t.name).join(" and ")}, ${which}`;
     return { name, items, starter: true };
@@ -3762,7 +3785,8 @@
         items.push({ infinitive, gloss, answer, note,
           tenseName: tense.name, personLabel: person.label,
           personShort: person.short,
-          english: Verbs.englishPhrase(gloss, person.id, tense.id) });
+          english: Verbs.englishPhrase(gloss, person.id, tense.id),
+          kind: kindFor(infinitive, tense.id, person.id, answer) });
       }
     };
 

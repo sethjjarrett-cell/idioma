@@ -1364,17 +1364,30 @@ with or without contractions (I'm, I am; don't, do not), and a patterned
 sentence about he or she takes either, since "Fue a la playa" does not say
 which. Today's session ignores the row, as it ignores every filter.
 
-### Regular, irregular or both
+### Regular, irregular or both, on 150 verbs
 
-Verb endings has a row above the tenses: **Regular**, **Irregular** or
-**Both**. Learning the plain endings with an irregular every few cards is
-learning two things at once. Regular drills 25 everyday regular verbs
-(`Verbs.REGULARS`: trabajar, estudiar, aprender, escribir and the rest),
-chosen so that none changes its stem or its spelling in any tense; the test
-checks every form of every one is exactly stem plus ending. Irregular drills
-every irregular the tables have. Both is the three model verbs and the five
-irregulars you meet first, as before, and is the default. A table picked from
-Lessons is its own verb and does not show the row.
+Verb endings drills 150 verbs (`Verbs.DRILL_VERBS`): the bank's verbs, each
+read form by form in every tense before it went in, with one English meaning
+apiece. Left out are verbs used the gustar way (me gusta, me duele),
+impersonal ones (llover), reflexives, whose pronoun the tables do not add,
+and a few that make no sense as "I ..." (significar, nacer). It used to be
+eight verbs, which after a week meant the same forty forms over and over.
+
+A row above the tenses picks **Regular** (86 of them), **Irregular** (64) or
+**Both**, the default. Whether a verb is regular is not written down but
+worked out (`drillKind`): every form in every tense is built both ways, and
+only a verb that matches the plain stem-plus-ending everywhere is regular, so
+the label cannot disagree with what the drill asks. An irregular says how:
+a whole verb of its own (ser, tener), a stem change (o to ue), a yo form of
+its own (conozco), a short future stem (podré), a spelling change (llegué,
+empecé) or a y in the past (creyó). A round takes no verb more than twice,
+and leans towards verbs you have met in Words.
+
+Every verb card carries a third chip, **Verb**: regular, or irregular and
+how, in red so it is noticed before answering. On a form that follows the
+plain rule anyway, an irregular verb says so: "irregular: yo crezco · this
+form is regular" on crecerían. A table picked from Lessons is its own verb
+and does not show the row.
 
 ### What a verb card asks, in English
 
