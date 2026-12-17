@@ -905,7 +905,7 @@ table.bank .row-actions .btn:active { transform: translateY(2px); box-shadow: no
   .brand { font-size: 19px; }
   .tabs {
     order: 5; flex: 0 0 100%; overflow: visible;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
     padding: 2px 0 4px;
   }
   .tab { padding: 6px 2px; font-size: 11px; letter-spacing: 0.02em; text-align: center; }
@@ -1167,3 +1167,38 @@ button, .btn, .pill, .tab, .tile, .key, label { -webkit-tap-highlight-color: tra
 /* Have the conversation, at the foot of a unit's Read and listen step. */
 .talk-start { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .talk-start p { margin: 0 0 4px; }
+
+/* ------------------------------ levels ------------------------------ */
+.level-head h2 { margin: 0 0 4px; }
+.level-head p { margin: 0 0 10px; }
+.level-bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.level-bar i { display: block; height: 100%; background: var(--accent); }
+.level-bar.done i { background: var(--good); }
+details.level { padding: 0; margin-bottom: 12px; }
+details.level > summary {
+  list-style: none; cursor: pointer; padding: 14px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center;
+}
+details.level > summary::-webkit-details-marker { display: none; }
+.level-id { font: 800 22px var(--display); color: var(--accent-deep); }
+.level-title b { display: block; font: 800 15px var(--round); }
+.level-state { font: 800 12px var(--round); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.level.done .level-state { color: var(--good-deep); }
+.level.locked { opacity: 0.7; }
+.level-body { padding: 0 16px 14px; }
+.level-body > p { margin: 0 0 10px; }
+.lsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lstep {
+  display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: start;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.lstep .tick {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line2, var(--line));
+  display: flex; align-items: center; justify-content: center; font: 800 12px var(--round); color: var(--muted);
+}
+.lstep.done .tick { background: var(--good); border-color: var(--good); color: #fff; }
+.lstep h3 { margin: 0; font: 800 14px var(--round); }
+.lstep .about { margin: 2px 0 6px; }
+.lstep .measure { margin: 0 0 4px; font-size: 13px; }
+.lstep .level-bar { height: 6px; }
+.lstep .btn { align-self: center; }

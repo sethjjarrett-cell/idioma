@@ -157,6 +157,7 @@
   </div>
   <nav class="tabs" id="tabs">
     <button class="tab on" data-screen="practice">Practice</button>
+    <button class="tab" data-screen="levels">Levels</button>
     <button class="tab" data-screen="course">Course</button>
     <button class="tab" data-screen="lessons">Lessons</button>
     <button class="tab" data-screen="progress">Progress</button>
@@ -592,6 +593,14 @@
     </div>
   </section>
 
+  <!-- ============================= LEVELS ============================= -->
+  <!-- A1 to B2 as steps: what to get down, how far through it you are, and
+       the next level locked until this one is done. Drawn from levels.js. -->
+  <section class="screen" id="screen-levels">
+    <div class="pane level-head" id="level-head"></div>
+    <div id="level-list"></div>
+  </section>
+
   <!-- ============================= COURSE ============================= -->
   <section class="screen" id="screen-course">
     <!-- The list of units, and one unit open at a time in place of it. Both
@@ -754,6 +763,7 @@
 <script src="phrases.js"></script>
 <script src="chunks.js"></script>
 <script src="units.js"></script>
+<script src="levels.js"></script>
 <script src="writing.js"></script>
 <script src="grammar.js"></script>
 <script src="verbs.js"></script>

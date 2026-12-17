@@ -32,6 +32,7 @@ const SHELL = [
   "phrases.js",
   "chunks.js",
   "units.js",
+  "levels.js",
   "writing.js",
   "grammar.js",
   "verbs.js",
