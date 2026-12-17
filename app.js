@@ -1045,8 +1045,9 @@
     }
     if (mode() === "verbs") {
       const built = pick && pick.kind === "drill" ? pick : starterDrill();
-      $("start-picked").hidden = !(pick && pick.kind === "drill");
-      if (pick && pick.kind === "drill") $("start-picked-name").textContent = pick.name;
+      const named = !!(pick && (pick.kind === "drill" || pick.kind === "verbset"));
+      $("start-picked").hidden = !named;
+      if (named) $("start-picked-name").textContent = pick.name;
       const size = built.starter
         ? Math.min(state.settings.roundSize, built.items.length)
         : built.items.length;
@@ -1090,7 +1091,7 @@
     /* A table picked from the Lessons screen is a verb pick; it has no meaning
        in the other two modes, and leaving it set would silently drill verbs
        when the learner asked for sentences. */
-    if (pick && pick.kind === "drill" && btn.dataset.mode !== "verbs") pick = null;
+    if (pick && (pick.kind === "drill" || pick.kind === "verbset") && btn.dataset.mode !== "verbs") pick = null;
     // Switching mid-round abandons it. Nothing is lost: every card commits as
     // it is answered, so a round is only ever a queue.
     round = null;
@@ -1208,7 +1209,8 @@
     let narrowed = null;
     if (mode() === "verbs") {
       narrowed = pick && pick.kind === "drill" ? pick.name
-        : [tenseLabel() || "mixed tenses", verbKind() === "both" ? null : `${verbKind()} verbs`].filter(Boolean).join(", ");
+        : [pick && pick.kind === "verbset" ? pick.name : null, tenseLabel() || "mixed tenses",
+          verbKind() === "both" ? null : `${verbKind()} verbs`].filter(Boolean).join(", ");
     } else if (mode() === "grammar") {
       narrowed = grammarLesson() ? grammarLesson().title : grammarName() === "weak" ? "Weak spots" : null;
     } else if (mode() === "write") {
@@ -1263,11 +1265,11 @@
     const set = String(value).split(",").filter((x) => valid.includes(x));
     return set.length ? set : null;
   };
-  const tenseSet = () => pickedSet(tenseName(), "mixed", Verbs.VERBS.tenses.map((t) => t.id));
+  const tenseSet = () => pickedSet(tenseName(), "mixed", Verbs.DRILL_TENSES.map((t) => t.id));
   const posSet = () => pickedSet(posName(), "all", POS_GROUPS.map((g) => g.id));
   const tenseLabel = () => {
     const set = tenseSet();
-    return set ? set.map((id) => Verbs.VERBS.tenses.find((t) => t.id === id).name).join(" + ") : null;
+    return set ? set.map((id) => Verbs.DRILL_TENSES.find((t) => t.id === id).name).join(" + ") : null;
   };
   const posLabel = () => {
     const set = posSet();
@@ -1373,7 +1375,7 @@
       attr = "tense";
       current = tenseSet() || ["mixed"];
       options = [{ id: "mixed", name: "Mixed" }]
-        .concat(Verbs.VERBS.tenses.map((t) => ({ id: t.id, name: t.name })));
+        .concat(Verbs.DRILL_TENSES.map((t) => ({ id: t.id, name: t.name })));
     } else if (showPos) {
       label = "Kind of word";
       attr = "pos";
@@ -2475,9 +2477,16 @@
        question, which has its own record. */
     if (card.drill && card.target && card.target.tenseId && !card.grammar && !round.review && !retypes) {
       const kind = Verbs.drillKind(card.target.infinitive).regular ? "regular" : "irregular";
-      const key = `${card.target.tenseId}|${kind}`;
       if (!state.drills) state.drills = {};
-      state.drills[key] = Engine.recordDrill(state.drills[key], outcome === "correct", new Date().toISOString());
+      const at = new Date().toISOString(), right = outcome === "correct";
+      /* Once for the tense overall, and once for each level the verb counts
+         towards: an A1 verb counts for A1 and every level above it, a B1 verb
+         only for B1 and B2. So an A1 step is measured on A1 verbs alone, and
+         a hard verb missed in free practice does not hold it back. */
+      for (const scope of [""].concat(verbScopes(card.target.infinitive))) {
+        const key = `${card.target.tenseId}|${kind}${scope ? `|${scope}` : ""}`;
+        state.drills[key] = Engine.recordDrill(state.drills[key], right, at);
+      }
     }
 
     /* A drill has no word behind it, so there is no level to move. Keeping
@@ -3742,6 +3751,13 @@
      the plain rule says that too. */
   function kindFor(infinitive, tenseId, personId, answer) {
     const k = Verbs.drillKind(infinitive);
+    /* The progressive, perfect and commands have their own irregulars: a
+       regular verb can still have an odd participle (escrito, abierto). */
+    if (Verbs.EXTRA_TENSES.some((t) => t.id === tenseId)) {
+      const odd = Verbs.extraIrregularity(infinitive, tenseId, personId);
+      if (odd) return `irregular: ${odd}`;
+      return k.regular ? "regular" : `${k.label} · this form is regular`;
+    }
     if (k.regular) return k.label;
     return answer === Verbs.plainForm(infinitive, tenseId, personId) ? `${k.label} · this form is regular` : k.label;
   }
@@ -3763,7 +3779,7 @@
 
   function starterDrill() {
     const set = tenseSet();
-    const wanted = set ? Verbs.VERBS.tenses.filter((t) => set.includes(t.id)) : Verbs.VERBS.tenses;
+    const wanted = set ? Verbs.DRILL_TENSES.filter((t) => set.includes(t.id)) : Verbs.DRILL_TENSES;
     const items = [];
     const add = (infinitive, gloss, note, tense) => {
       // Only forms the tables can vouch for; the rest would be invented.
@@ -3771,8 +3787,12 @@
       for (const p of PERSONS) {
         const answer = Verbs.conjugate(infinitive, tense.id, p.id);
         if (!answer) continue;
+        // A command is to tú, usted or ustedes, so the person says that.
+        const [personLabel, personShort] = tense.id === "imperative"
+          ? ({ tu: ["tú", "you"], el: ["usted", "you, polite"], ellos: ["ustedes", "you all"] })[p.id]
+          : [p.label, p.short];
         items.push({ infinitive, gloss, answer, note,
-          tenseName: tense.name, personLabel: p.label, personShort: p.short,
+          tenseName: tense.name, personLabel, personShort,
           english: Verbs.englishPhrase(gloss, p.id, tense.id), kind: kindFor(infinitive, tense.id, p.id, answer),
           tenseId: tense.id });
       }
@@ -3781,8 +3801,11 @@
        irregular ones, or all of them. It used to be eight, which after a week
        meant the same forty forms over and over. */
     const kind = verbKind();
-    const list = Verbs.DRILL_VERBS.filter((d) => kind === "both"
-      || (kind === "regular") === Verbs.drillKind(d.infinitive).regular);
+    // From the Levels tab, only that level's verbs: no B1 verbs in an A1 step.
+    const scoped = pick && pick.kind === "verbset" ? pick.infinitives : null;
+    const list = Verbs.DRILL_VERBS.filter((d) => (kind === "both"
+      || (kind === "regular") === Verbs.drillKind(d.infinitive).regular)
+      && (!scoped || scoped.has(d.infinitive)));
     for (const tense of wanted) {
       for (const d of list) {
         const listed = Verbs.VERBS.irregulars.find((v) => v.infinitive === d.infinitive);
@@ -3790,8 +3813,8 @@
       }
     }
     const which = kind === "regular" ? "regular verbs" : kind === "irregular" ? "irregular verbs" : "regular and irregular verbs";
-    const name = !set ? `Every tense mixed together, ${which}`
-      : `${wanted.map((t) => t.name).join(" and ")}, ${which}`;
+    const name = (scoped ? `${pick.name}: ` : "") + (!set ? `Every tense mixed together, ${which}`
+      : `${wanted.map((t) => t.name).join(" and ")}, ${which}`);
     return { name, items, starter: true };
   }
 
@@ -4061,11 +4084,34 @@
     }
     return orderCache.list;
   }
-  const stepWords = (step) => wordsByOrder().slice(step.from, step.to).filter((w) => prog(w.id).enabled !== false);
-  const ALL_TENSES = () => Verbs.VERBS.tenses.map((t) => t.id);
-  const tenseLabelOf = (id) => (Verbs.VERBS.tenses.find((t) => t.id === id) || { name: id }).name.toLowerCase();
+  const stepWords = (step) => (step.ids
+    ? words().filter((w) => step.ids.includes(w.id))
+    : wordsByOrder().slice(step.from, step.to)).filter((w) => prog(w.id).enabled !== false);
 
-  function stepStatus(step) {
+  /* Which level each word belongs to: the first level with a words step that
+     includes it. A verb's level is its word's, so the A1 verb drills use the
+     verbs A1 teaches, and B1's use all of them up to B1. */
+  let levelIndexCache = null;
+  function levelIndexOf(wordId) {
+    if (!levelIndexCache || levelIndexCache.n !== words().length) {
+      const map = new Map();
+      LEVELS.forEach((lv, i) => lv.steps.filter((s) => s.kind === "words")
+        .forEach((s) => stepWords(s).forEach((w) => { if (!map.has(w.id)) map.set(w.id, i); })));
+      levelIndexCache = { n: words().length, map };
+    }
+    return levelIndexCache.map.has(wordId) ? levelIndexCache.map.get(wordId) : LEVELS.length - 1;
+  }
+  const verbLevelIndex = (infinitive) => {
+    const w = words().find((x) => x.es === infinitive && x.pos === "verb") || words().find((x) => x.es === infinitive);
+    return w ? levelIndexOf(w.id) : LEVELS.length - 1;
+  };
+  const verbScopes = (infinitive) => LEVELS.slice(verbLevelIndex(infinitive)).map((l) => l.id);
+  const levelVerbs = (lv) => new Set(Verbs.DRILL_VERBS.map((d) => d.infinitive)
+    .filter((inf) => verbLevelIndex(inf) <= LEVELS.indexOf(lv)));
+  const ALL_TENSES = () => Verbs.DRILL_TENSES.map((t) => t.id);
+  const tenseLabelOf = (id) => (Verbs.DRILL_TENSES.find((t) => t.id === id) || { name: id }).name.toLowerCase();
+
+  function stepStatus(step, lv) {
     if (step.kind === "words") {
       const list = stepWords(step);
       const have = list.filter((w) => prog(w.id).level >= step.minLevel).length;
@@ -4079,7 +4125,7 @@
       const need = Engine.DRILL_RECENT * 0.9;
       const parts = [];
       for (const t of tenses) for (const k of kinds) {
-        const rec = (state.drills || {})[`${t}|${k}`];
+        const rec = (state.drills || {})[`${t}|${k}|${lv.id}`];
         const recent = rec ? rec.recent : "";
         const right = (recent.match(/1/g) || []).length;
         parts.push({ t, k, right, tried: recent.length, ok: recent.length >= Engine.DRILL_RECENT && right >= need });
@@ -4122,7 +4168,7 @@
   function levelStates() {
     let open = true;
     return LEVELS.map((lv) => {
-      const steps = lv.steps.map((s) => ({ step: s, ...stepStatus(s) }));
+      const steps = lv.steps.map((s) => ({ step: s, ...stepStatus(s, lv) }));
       const done = steps.every((x) => x.done);
       const st = { lv, steps, done, locked: !open, count: steps.filter((x) => x.done).length };
       if (!done) open = false;
@@ -4170,7 +4216,7 @@
   }
 
   /* Practise starts exactly the round a step is measured on. */
-  function practiseStep(step) {
+  function practiseStep(step, lv) {
     todayRun = null;
     round = null; card = null;
     if (step.kind === "grammar") { practiseGrammar(step.lesson); return; }
@@ -4187,7 +4233,7 @@
       state.settings.mode = "words";
       state.settings.pos = "all";
     } else if (step.kind === "verbs") {
-      pick = null;
+      pick = { kind: "verbset", id: lv.id, name: `${lv.id} verbs`, infinitives: levelVerbs(lv) };
       state.settings.mode = "verbs";
       state.settings.tense = step.tense === "all" ? "mixed" : step.tense;
       state.settings.verbKind = step.verbs;
@@ -4211,7 +4257,7 @@
     if (!btn || btn.disabled) return;
     for (const lv of LEVELS) {
       const step = lv.steps.find((s) => s.id === btn.dataset.practise);
-      if (step) { practiseStep(step); return; }
+      if (step) { practiseStep(step, lv); return; }
     }
   });
 

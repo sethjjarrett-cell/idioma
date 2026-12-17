@@ -464,21 +464,36 @@ in the app stays open, as extra practice.
 The levels are in `levels.js`. What a step can ask for:
 
 - **words**: a slice of the bank in teaching order (A1 the first 300, A2 to
-  600, B1 to 1,000, B2 the rest), most of it at level 5 or above, which means
-  asked for in Spanish and got right after the recognition stages. Practise
-  runs a words round on just those words.
+  600, B1 to 1,000, B2 the rest), or a listed set (A1's twenty everyday
+  verbs: trabajar, estudiar, escribir, leer and the rest, which sit just past
+  300), most of it at level 5 or above, which means asked for in Spanish and
+  got right after the recognition stages. Practise runs a words round on just
+  those words.
 - **verbs**: 27 of your last 30 Verb endings answers right in a tense, for
-  regular verbs, irregular ones, or both. Practise sets the tense and the
-  kind. These answers are kept in `state.drills`, per tense and kind, as the
-  last thirty outcomes: first tries only, not second looks, and not grammar
-  questions. They sync, the later answer winning per tense, and a save from
-  before them loads with none.
+  regular verbs, irregular ones, or both, **on that level's own verbs**. A
+  verb belongs to the first level whose words include it: 58 verbs at A1, 81
+  by A2, 149 by B1. Practise sets the tense and the kind and narrows the drill
+  to those verbs (shown as "A1 verbs", cleared with Whole bank), so an A1 step
+  never asks a B1 verb. Answers are kept in `state.drills` as the last thirty
+  outcomes, once per tense and kind and once per level the verb counts
+  towards (an A1 verb for A1 and every level above; a B1 verb only for B1 and
+  B2), so a hard verb missed in free practice does not hold an A1 step back.
+  First tries only, not second looks, not grammar questions. They sync, the
+  later answer winning per key, and a save from before them loads with none.
 - **grammar**: 80% of a Lessons topic's questions right the last time they
   came up. Practise runs that topic.
 - **write**: a number of Write it sentences at a level got right at least
   twice. Practise runs Write it at that level, into Spanish.
 - **course**: Course units with every step finished. Practise opens the
   first one not done.
+
+What sits where follows the Instituto Cervantes curriculum that the DELE
+exams are set against, as far as the app teaches it. **A1**: the present
+(regular and irregular), the present progressive (estoy hablando), ir a,
+ser and estar, gender, tener, hay and está, al and del. **A2**: the preterite
+and the imperfect and when to use which, the present perfect (he hablado,
+used constantly in Spain), affirmative commands, reflexive verbs, gustar, por
+and para. **B1**: the future, the conditional and the present subjunctive.
 
 The top of the tab says which level you are on, how many steps are done, and
 fills its bar with progress inside steps as well, so 79 of 135 words counts
@@ -1262,6 +1277,25 @@ tall.
 The sync panel for your own server is folded until it is set up. The filter
 row under the modes is one line that scrolls sideways on a phone rather than
 three rows of pills, so the whole start screen fits without scrolling.
+
+### The progressive, the perfect and commands
+
+Verb endings drills three forms that are not tables of endings, in
+`verbs.js`: the **present progressive** (estar plus the gerund: estoy
+hablando, está leyendo, están pidiendo), the **present perfect** (haber plus
+the participle: he hablado, ha hecho, hemos vuelto) and **affirmative
+commands** to tú, usted and ustedes (habla, hable, hablen; ten, tenga, tengan).
+Gerunds and participles follow the rules with their exceptions listed (yendo,
+diciendo, pudiendo; hecho, dicho, visto, escrito, puesto, vuelto, abierto,
+roto, muerto), the -ir stem changers narrow (pidiendo, durmiendo) and a vowel
+makes the i a y (leyendo, but siguiendo). Commands to usted and ustedes are
+the present subjunctive, written out for the irregulars whose subjunctive the
+tables do not list. Verbs that do not take the progressive (ser, estar,
+poder, saber, querer and other states) or make no sense as a command
+(poder, querer, saber, deber) are not offered them. Each card says whether
+the form is regular, and names an odd one: "irregular: participle escrito".
+The tense pills run in the order the levels teach: present, progressive,
+preterite, imperfect, perfect, commands, then the B1 ones.
 
 ### Against the clock
 

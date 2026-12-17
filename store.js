@@ -483,24 +483,35 @@ function readyPhrases(state, progressFor) {
    ending, which is the thing being learned. */
 function tileDistractors(state, item, needs, progressFor, count) {
   const inSentence = new Set(Engine.tokenise(item.es));
-  const out = [];
-  const push = (form) => {
+  const seen = new Set();
+  const near = [], rest = [];
+  const push = (list, form) => {
     const t = Engine.wordToken(form);
-    if (!t || inSentence.has(t) || out.some((o) => Engine.wordToken(o) === t)) return;
-    out.push(form);
+    if (!t || inSentence.has(t) || seen.has(t)) return;
+    seen.add(t);
+    list.push(form);
   };
   const byId = new Map(allWords(state).map((w) => [w.id, w]));
   for (const id of needs) {
     const w = byId.get(id);
-    if (w && w.pos === "verb") for (const f of verbForms(w.es, ["present"])) push(f);
+    if (w && w.pos === "verb") for (const f of verbForms(w.es, ["present"])) push(near, f);
   }
   const met = allWords(state)
     .filter((w) => progressFor(w.id).timesSeen > 0 && !String(w.es).includes(" "));
   for (const w of Engine.shuffle(met)) {
-    if (out.length >= count * 3) break;
-    push(w.es);
+    if (rest.length >= count * 3) break;
+    push(rest, w.es);
   }
-  return Engine.shuffle(out).slice(0, count);
+  /* The near misses were going in first and then being shuffled away with
+     everything else, so one round in six had none. Now up to half the decoys
+     (and always at least one, where there is one) are forms of the
+     sentence's own verbs, and the rest are other words you know. */
+  const nearCount = Math.min(near.length, Math.max(1, Math.ceil(count / 2)));
+  const chosen = Engine.shuffle(near).slice(0, nearCount)
+    .concat(Engine.shuffle(rest).slice(0, count - nearCount));
+  // Short of other words: top up with more near misses.
+  for (const f of Engine.shuffle(near)) { if (chosen.length >= count) break; if (!chosen.includes(f)) chosen.push(f); }
+  return Engine.shuffle(chosen).slice(0, count);
 }
 
 /* Remember that an answer was right after all.
