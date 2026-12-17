@@ -32,7 +32,7 @@ console.log('the data');
   const r = await p.evaluate(() => {
     const W = window.WRITING, E = window.Idioma.Engine, st = window.Idioma.state;
     const forms = window.Idioma.Store.sentenceIndex(st).forms;
-    const NAMES = new Set(['sam', 'bogota', 'medellin', 'cali', 'cartagena', 'andres']);
+    const NAMES = new Set(['sam', 'andres', 'madrid', 'sevilla', 'granada', 'barcelona']);
     const levels = new Set(W.levels.map((l) => l.id));
     const ids = new Set(), dup = [], shape = [], loose = [], same = [];
     const per = {}, hand = {};

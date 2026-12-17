@@ -103,12 +103,14 @@ async function untilBand(p, key) {
 console.log('the voice');
 {
   const { ctx, p } = await page(FAKE_VOICE);
-  ok('Mexican is preferred over Spain', await p.evaluate(() => window.Speech.pickVoice().name) === 'Paulina');
-  await p.evaluate(() => { window.__voices.push({ name: 'Ximena', lang: 'es_CO', localService: true }); window.Speech.reload(); });
-  ok('and Colombian over both, even written es_CO', await p.evaluate(() => window.Speech.pickVoice().name) === 'Ximena');
+  ok('Spain is preferred over Mexico', await p.evaluate(() => window.Speech.pickVoice().name) === 'Mónica');
+  await p.evaluate(() => { window.__voices.splice(1, 1, { name: 'Jorge', lang: 'es_ES', localService: true }); window.Speech.reload(); });
+  ok('even written es_ES', await p.evaluate(() => window.Speech.pickVoice().name) === 'Jorge');
+  await p.evaluate(() => { window.__voices.splice(1, 1); window.Speech.reload(); });
+  ok('and with no Spain voice, the Latin American one', await p.evaluate(() => window.Speech.pickVoice().name) === 'Paulina');
   await p.evaluate(() => { window.__voices.splice(0, window.__voices.length, { name: 'Daniel', lang: 'en-GB' }); window.Speech.reload(); });
   ok('with no Spanish voice it still asks for Spanish by language',
-    await p.evaluate(() => { window.Speech.say('hola'); return window.__spoken.pop().lang; }) === 'es-CO');
+    await p.evaluate(() => { window.Speech.say('hola'); return window.__spoken.pop().lang; }) === 'es-ES');
   await p.click('#btn-menu');
   ok('and the menu says how to add one', /Spoken Content/.test(await p.textContent('#audio-blurb')));
   ok('braces and blanks are not read out',
@@ -125,7 +127,7 @@ console.log('a new word, then the same word asked');
   ok('the first card teaches a word', !!c.intro);
   let last = await lastSaid(p);
   ok('and reads it as it arrives', last && last.text === c.word.es, JSON.stringify(last));
-  ok('in the chosen voice, a little under normal speed', last && last.voice === 'Paulina' && last.rate === 0.85);
+  ok('in the chosen voice, a little under normal speed', last && last.voice === 'Mónica' && last.rate === 0.85);
   ok('the word has a speaker beside it', await p.getAttribute('#card-prompt .say-btn', 'data-say') === c.word.es);
   if (await p.isVisible('#btn-say-example')) {
     await p.click('#btn-say-example');

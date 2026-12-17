@@ -2,7 +2,9 @@
 
 A personal Spanish vocabulary trainer, built to the brief in `idioma-brief.md`.
 Single user, runs locally, no accounts, no backend, no external APIs.
-Colombian-leaning Latin American Spanish.
+General Spanish, Spain first: where Spain and Latin America use different
+words, Spain's is the one taught and the Latin American one is accepted and
+noted.
 
 ## Running it
 
@@ -207,10 +209,19 @@ bus stop, the chemist's), became batches 11 to 20 in `tools/bank/`:
 | 19 | weather, outdoors, sport, clothes | 45 |
 | 20 | everyday expressions, as phrases | 93 |
 
-Colombian where Colombia differs: celular, computador, nevera, estufa,
-parqueadero, droguería, cobija, arriendo, trancón, gaseosa, aromática,
-¿me regala...?, a la orden, ¿qué más?, qué pena. Each such word says so in its
-note, along with what Spain says instead.
+Where Spain and Latin America differ, the bank teaches Spain's word and
+accepts the other as a right answer: coche (carro), móvil (celular), ordenador
+(computadora), zumo (jugo), camarero (mesero), farmacia (droguería), alquiler
+(arriendo), conducir (manejar), ¿me pone…? (¿me regala…?). Each such word says
+so in its note. The bank started out Colombian, so the swap was made in place:
+a word keeps its id, and with it its progress, and only the Spanish shown
+changes. seed.js stays as it was given; its corrections are rows in
+`tools/bank/21-seed-fixes.jsonl`, which the build applies as vocab.js loads.
+
+Words that only make sense in Latin America, mostly Colombian (plata for
+money, chévere, parce, ¿qué más?, ahorita, ¡pilas!), stay in the bank,
+labelled as regional, and sit at the very end of the teaching order, after
+everything a level asks for.
 
 The commonest of them are not at the end of the teaching order. tomar,
 llamar, conocer, nombre and vida are in the top two hundred of any count, so
@@ -223,8 +234,8 @@ words the bank already has: papa (potato) is papá, té (tea) is te, and sí
 (yes) is si. A card cannot tell them apart from the typed answer, so they are
 covered in notes and phrases instead.
 
-The ladder in `phrases.js` grew from 98 items to 160 with the same list: a day
-in Colombia, from getting up through ordering, getting about and being ill to
+The ladder in `phrases.js` grew from 98 items to 160 with the same list: an
+ordinary day, from getting up through ordering, getting about and being ill to
 small talk.
 
 `seed.js` is untouched and stays that way. `vocab.js` holds the rest: the
@@ -255,8 +266,9 @@ ten, and read every line.
 
 Tatoeba's Spanish also leans towards Spain — *coche* outnumbers *carro* six to
 one, vosotros forms outnumber *ustedes* two to one — so the importer drops
-vosotros and a list of peninsular words rather than importing them. Its
-English is mildly American; the handful of instances are normalised to British
+vosotros and a list of peninsular words rather than importing them. That
+filter dates from when the bank was Colombian and is now the wrong way round;
+the importer has not been run since. Its English is mildly American; the handful of instances are normalised to British
 spelling on the way in. `tools/tatoeba/README.md` has the counts.
 
 ### What the checks can and cannot tell you
@@ -271,7 +283,7 @@ caught by that and turned into extra sentences on the words that already
 existed, which is where the difference between them actually shows.
 
 None of that can tell you whether a translation is right. The Spanish has been
-written with care, is Colombian-leaning, and has **not** been read by a native
+written with care, teaches Spain's Spanish first, and has **not** been read by a native
 speaker. Treat a surprising word or a stilted sentence as a bug worth fixing
 rather than as gospel; `vocab.js` is as hand-editable as `seed.js`.
 
@@ -359,8 +371,9 @@ has the rules behind it, each with examples from the bank.
 
 It is a respeller, not a phonetician: the rr is written `rr` and left to the
 note, the soft Spanish d between vowels is not marked, and regional habits
-(the coastal aspirated s, the Southern Cone ll) are out of scope. Colombian,
-seseo throughout.
+(the coastal aspirated s, the Southern Cone ll) are out of scope. Spain's
+sounds throughout: c before e or i, and z, are a th, and the lesson says that
+Latin America, the Canaries and much of Andalusia say an s there instead.
 
 ## What you meet, and when
 
@@ -599,15 +612,15 @@ The Course tab holds ten units built round real situations. The first five
 are the basics: meeting people, food and drink, getting around, shopping and
 paying, your day and plans. Six to ten lean towards everyday conversation and
 travel: your weekend (the Monday-morning chat, and the first use of the past
-tense), somewhere to stay, between cities by bus, feeling unwell at the
-chemist's, and likes and family. Every conversation is at least 95% words the
-bank already has; the only words outside it are *primer* (as in *primer
-piso*, which in Colombia is the ground floor), *pesos* and *colombiana*.
+tense), somewhere to stay, between cities by coach, feeling unwell at the
+chemist's, and likes and family. They are set in Spain: a hostel in Madrid, a
+hotel in Seville, the coach to Barcelona. Every conversation is at least 95%
+words the bank already has, names aside.
 Each runs the four kinds of practice the research on language learning keeps
 coming back to:
 
-1. **Learn.** The unit's words, five sentence frames (*¿Me regala ___?*,
-   *¿Dónde queda ___?*) with examples, and one grammar lesson. Practise the
+1. **Learn.** The unit's words, five sentence frames (*¿Me pone ___?*,
+   *¿Dónde está ___?*) with examples, and one grammar lesson. Practise the
    words runs ordinary rounds of just that unit's words, so levels move as
    they always do, and the round ends with a button back to the unit.
 2. **Read and listen.** A short conversation, at least 95% words the bank
@@ -1092,10 +1105,9 @@ iPhone speaks, and the silent switch still silences it.
 
 Everything Spanish can be heard, read by the voice the phone or laptop already
 has. `speak.js` uses the browser's speech synthesis: free, no network, works
-offline. It picks a Colombian voice if there is one, which there rarely is,
-then any Latin American one, then any Spanish, and Spain's last, since a
-Mexican accent is a far better model for Bogotá than a Madrid one. An iPhone
-usually has Paulina (Mexico); more can be added under Settings, Accessibility,
+offline. It picks a voice from Spain if there is one, then a Latin American
+one, then any Spanish at all. An iPhone usually has Mónica (Spain) and
+Paulina (Mexico); more can be added under Settings, Accessibility,
 Spoken Content, Voices, and the menu says so if no Spanish voice is found.
 
 The rule for when: Spanish is read once, when it first appears. A card that
@@ -1329,7 +1341,7 @@ along with the conversation and the Type or Tap choice.
 On a card that wants Spanish, a microphone key sits at the end of the accent
 keys, where the browser can listen (Chrome and Safari; not Firefox). What it
 hears goes into the box and is not submitted, because recognisers mishear:
-read it, fix it, press Check. It asks for Colombian Spanish and falls back to
+read it, fix it, press Check. It asks for Spain's Spanish and falls back to
 the nearest the browser has. The audio goes to whoever makes the browser, not
 to this app, and the menu says so. `tests/test-mic.mjs` checks all of that
 against a stand-in recogniser; no test can say how well a phone hears you.
@@ -1377,8 +1389,8 @@ alternative that matches grades **Correct**, with the card saying *also right,
 this one is ¿qué tal?* so there is still something to learn from it.
 
 Three sources: what the bank's own notes already said and never told the
-grader ("Comenzar is the same thing", "Everyday Colombian is mamá"), the other
-countries' words, which are correct Spanish whatever Colombia says, and the
+grader ("Comenzar is the same thing", "In everyday speech, mamá"), the other
+countries' words, which are correct Spanish wherever they are said, and the
 obvious English synonyms for glosses that picked one of several.
 
 A word with its own bank entry is listed only when the two do not share a

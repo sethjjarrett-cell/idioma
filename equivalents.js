@@ -15,11 +15,12 @@
    Three sources, in order of how sure they are:
 
      - what the bank's own notes already say. "Comenzar is the same thing",
-       "Everyday Colombian is mamá", "Sitio means the same". Those were written
+       "In everyday speech, mamá", "Sitio means the same". Those were written
        as advice and never reached the grader, which was the actual bug.
-     - the other countries. coche and auto are not what anybody says in
-       Colombia, and they are still correct Spanish; being marked wrong for
-       typing one is not teaching anybody anything.
+     - the other countries. The bank teaches Spain's word first, coche and
+       zumo, and carro and jugo are still correct Spanish across Latin
+       America; being marked wrong for typing one is not teaching anybody
+       anything.
      - the obvious English synonyms for glosses that picked one of several.
 
    A word with its own bank entry is deliberately not listed here: dinero and
@@ -57,18 +58,44 @@ window.EQUIVALENTS = {
   intentar: { es: ["tratar de", "tratar"] },
   "tal-vez": { es: ["quizá", "a lo mejor", "puede ser"] },
   solo: { es: ["solamente"], en: ["merely", "simply"] },
-  boleto: { es: ["tiquete"] },
+  boleto: { es: ["tiquete", "entrada"] },
   pequeno: { es: ["chiquito"], en: ["tiny", "wee"] },
-  enojado: { es: ["bravo", "molesto"], en: ["cross", "annoyed", "mad"] },
+  enojado: { es: ["enojado", "molesto", "bravo"], en: ["cross", "annoyed", "mad"] },
   idioma: { es: ["lengua"] },
   necesitar: { en: ["to require"] },
   aprender: { en: ["to learn about"] },
 
   /* --- correct Spanish from other countries --- */
-  carro: { es: ["coche", "auto", "automóvil"] },
-  jugo: { es: ["zumo"] },
-  papa: { es: ["patata"] },
-  caneca: { es: ["basurero", "papelera", "cubo de basura"] },
+  carro: { es: ["carro", "auto", "automóvil"] },
+  jugo: { es: ["jugo"] },
+  celular: { es: ["celular"] },
+  computador: { es: ["computadora", "computador"] },
+  mesero: { es: ["mesero"] },
+  drogueria: { es: ["droguería"] },
+  gripa: { es: ["gripa"] },
+  prender: { es: ["prender"] },
+  manejar: { es: ["manejar"] },
+  arriendo: { es: ["arriendo"] },
+  cobija: { es: ["cobija", "frazada"] },
+  saco: { es: ["suéter", "saco"] },
+  torta: { es: ["pastel", "torta"] },
+  gaseosa: { es: ["gaseosa"] },
+  aromatica: { es: ["aromática"] },
+  trancon: { es: ["trancón"] },
+  parqueadero: { es: ["parking", "estacionamiento", "parqueadero"] },
+  rosado: { es: ["rosado"] },
+  felicitaciones: { es: ["¡felicitaciones!"] },
+  "papas-fritas": { es: ["papas fritas"] },
+  medias: { es: ["medias"] },
+  frijoles: { es: ["judías", "frijoles", "porotos"] },
+  "me-regala": { es: ["¿me da?", "¿me regala?"] },
+  "me-robaron": { es: ["me robaron"] },
+  "siga-derecho": { es: ["siga todo recto", "siga derecho"] },
+  "cuanto-se-demora": { es: ["¿cuánto se demora?"] },
+  platano: { es: ["banana", "banano"] },
+  tinto: { es: ["tinto", "café negro"] },
+  tocineta: { es: ["bacon", "panceta", "tocineta", "tocino"] },
+  caneca: { es: ["caneca", "basurero", "cubo de basura"] },
   tienda: { es: ["almacén"] },
   bus: { es: ["buseta"] },
 

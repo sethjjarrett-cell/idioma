@@ -42,3 +42,17 @@ word, which is how the seeded words that arrived without one got theirs.
 **Hand edits to `vocab.js` are lost on the next rebuild.** Either edit the
 batches and rebuild, or delete this folder and treat `vocab.js` as the source
 from then on, the way `seed.js` already is.
+
+## Correcting the seed
+
+`seed.js` is the bank as it was supplied and is never edited. A seed word or
+sentence that needs changing gets a row in `21-seed-fixes.jsonl` instead:
+
+```
+{"seedWord":"tinto","es":"café solo","note":"..."}
+{"seedSentence":"s048","es":"Un {café solo}, por favor.","en":"A black coffee, please."}
+```
+
+The build writes those into `vocab.js`, which applies them to the seed as it
+loads, and checks the corrected Spanish against everything else for clashes
+like any other row. Keep the id: progress is keyed by it.

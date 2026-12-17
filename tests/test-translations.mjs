@@ -149,17 +149,27 @@ for (const s of sentences) {
 }
 ok('none of them is back', calqued.length === 0, calqued.join(' | '));
 
-console.log('--- Spain and Mexico, in a Colombian bank ---');
+console.log('--- regional words, in a bank that teaches Spain first ---');
+/* The bank teaches Spain's word and accepts the Latin American one, so an
+   example sentence uses Spain's. A regional word's own sentence is the
+   exception: ¡pilas! is Colombian, and so is everything around it. */
+const REGIONAL_WORDS = new Set(['plata', 'parce', 'chevere', 'a-la-orden', 'quiubo', 'que-mas', 'ahorita',
+  'pilas', 'de-una', 'que-pena', 'cuadra', 'boleto', 'pasaje', 'apartamento', 'arepa', 'lindo', 'bus']);
 const REGIONAL = [
-  [/\bcómo de (grande|alto|lejos|grave)\b/i, 'cómo de X', 'qué tan X, in Latin America'],
   [/\b¿a poco\b/i, 'a poco', 'Mexican'],
-  [/\bme pilló\b/i, 'pillar', 'peninsular; Colombia says coger'],
-  [/\bno casa con\b/i, 'casar con', 'peninsular; combinar is what is said here'],
-  // dieciséis ends like a vosotros verb and is not one.
-  [/\bvosotros\b|\b\w+áis\b|\b(?!dieci)\w+éis\b/i, 'vosotros', 'Spain only; this bank uses ustedes'],
+  [/\bcarros?\b/i, 'carro', 'coche in Spain'],
+  [/\bcelular(es)?\b/i, 'celular', 'móvil in Spain'],
+  [/\bjugos?\b/i, 'jugo', 'zumo in Spain'],
+  [/\bmeser[oa]s?\b/i, 'mesero', 'camarero in Spain'],
+  [/\bme regala\b/i, 'me regala', 'me pone in Spain'],
+  [/\b(un|dos|otro|el) tintos?\b/i, 'tinto for coffee', 'red wine in Spain'],
+  [/\bpesos\b/i, 'pesos', 'euros in Spain'],
+  [/\bmanej(o|as|a|ar|é|ó)\b/i, 'manejar', 'conducir in Spain'],
+  [/\b(Colombia|Bogotá|Medellín|Cartagena|Cali)\b/, 'set in Colombia', 'the bank is set in Spain'],
 ];
 const regional = [];
 for (const s of sentences) {
+  if (REGIONAL_WORDS.has(s.wordId)) continue;
   for (const [re, was, why] of REGIONAL) {
     if (re.test(s.es)) regional.push(`${s.id}: ${was} (${why}): ${s.es}`);
   }

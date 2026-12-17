@@ -13,7 +13,8 @@
    It does not try to be a phonetician. The rr is written rr and left to
    the note to explain, the Spanish d between vowels is not softened, and
    regional habits (aspirated s on the coast, ll as zh in the Southern Cone)
-   are out of scope. Colombian, unaspirated, seseo throughout.
+   are out of scope. Spain's standard throughout: c before e or i, and z,
+   are a th. The lesson says that Latin America says an s there instead.
 */
 
 const VOWELS = "aeiouáéíóúü";
@@ -120,9 +121,9 @@ const SOUNDS = [
   // before a and o, and is an ordinary vowel when it ends the syllable.
   ["gu", (n) => (!n ? "goo" : "eéií".includes(n) ? "g" : "aáoó".includes(n) ? "gw" : "goo")],
   ["gü", () => "gw"],                             // the diaeresis puts it back
-  ["c", (n) => (n && "eéií".includes(n) ? "s" : "k")],
+  ["c", (n) => (n && "eéií".includes(n) ? "th" : "k")],
   ["g", (n) => (n && "eéií".includes(n) ? "h" : "g")],
-  ["z", () => "s"],
+  ["z", () => "th"],
   ["j", () => "h"],
   ["ñ", () => "ny"],
   ["h", () => ""],                                     // always silent
@@ -211,16 +212,16 @@ const RULES = [
     note: "The u is only there to protect the g. When it does need saying it gets two dots: güe, güi." },
   { letters: "ll", says: "y",
     examples: [["llegar", "to arrive"], ["calle", "street"], ["lleno", "full"]],
-    note: "In Argentina and Uruguay this is a zh or sh sound. In Colombia it is a plain y." },
+    note: "A plain y for most speakers, in Spain and Latin America alike. In Argentina and Uruguay it is a zh or sh sound." },
   { letters: "ñ", says: "ny, as in canyon",
     examples: [["baño", "bathroom"], ["año", "year"]],
     note: "A different letter from n, not a decorated one. It has its own place in the alphabet." },
   { letters: "h", says: "nothing at all",
     examples: [["hambre", "hunger"], ["hacer", "to do"], ["hay", "there is"]],
     note: "Silent without exception. The only h sound in Spanish is written j or g." },
-  { letters: "c before e or i, and z", says: "s",
+  { letters: "c before e or i, and z", says: "th, as in thin",
     examples: [["cerca", "near"], ["cerrado", "closed"], ["vez", "time"], ["izquierda", "left"]],
-    note: "This is seseo, and it is all of Latin America. In most of Spain these are a th sound instead." },
+    note: "That is most of Spain. All of Latin America, the Canaries and much of Andalusia say an s instead, which is called seseo. Both are correct, and everyone understands both." },
   { letters: "c elsewhere, and qu", says: "k",
     examples: [["cama", "bed"], ["¿qué?", "what"], ["querer", "to want"]],
     note: "The u in qu is silent, always." },
@@ -231,7 +232,7 @@ const RULES = [
     examples: [["cerrado", "closed"], ["arriba", "up"], ["rojo", "red"]],
     note: "A single r between vowels is a quick tap instead, much like the tt in American water." },
   { letters: "the five vowels", says: "ah, eh, ee, oh, oo",
-    examples: [["mesa", "table"], ["tinto", "black coffee"], ["mucho", "a lot"]],
+    examples: [["mesa", "table"], ["vino", "wine"], ["mucho", "a lot"]],
     note: "One sound each, every time, however fast the word goes. This is the single biggest difference from English and the easiest win." },
 ];
 

@@ -97,8 +97,9 @@ ok('something that does not mean it is still wrong', !accepts(quetal, 'buenas no
 console.log('--- both directions ---');
 ok('empezar takes comenzar', accepts(production('empezar'), 'comenzar'));
 ok('madre takes mamá', accepts(production('madre'), 'mama'));
-ok('carro takes coche, which is correct Spanish somewhere else',
-  accepts(production('carro'), 'coche'));
+ok('coche takes carro, which is what Latin America says',
+  accepts(production('carro'), 'carro'));
+ok('and zumo takes jugo', accepts(production('jugo'), 'jugo'));
 ok('bonito takes beautiful on the English side', accepts(recognition('bonito'), 'beautiful'));
 ok('nino takes kid', accepts(recognition('nino'), 'kid'));
 ok('and the reveal still shows only the real glosses',
