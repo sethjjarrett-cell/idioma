@@ -75,11 +75,11 @@ ok('every listed irregular form is a non-empty string',
   VERBS.irregulars.every(v => Object.values(v.forms).every(t => Object.values(t).every(f => typeof f === 'string' && f))));
 ok('every irregular names a family the tables know',
   VERBS.irregulars.every(v => VERBS.tenses[0].endings[v.family]));
-ok('every tense has endings for all three families and all five persons',
+ok('every tense has endings for all three families and all six persons, vosotros included',
   VERBS.tenses.every(t => ['ar', 'er', 'ir'].every(f =>
     VERBS.persons.every(p => typeof t.endings[f][p.id] === 'string'))));
 ok('an unknown tense or person conjugates to nothing rather than nonsense',
-  conjugate('hablar', 'pluperfect', 'yo') === null && conjugate('hablar', 'present', 'vosotros') === null);
+  conjugate('hablar', 'pluperfect', 'yo') === null && conjugate('hablar', 'present', 'vos') === null);
 
 console.log('--- pronunciation ---');
 const said = {
@@ -226,7 +226,7 @@ console.log('--- the progressive, the perfect and commands ---');
   const missing = [];
   for (const d of V.DRILL_VERBS) for (const t of ['progressive', 'perfect', 'imperative']) {
     if (!V.isVouchedFor(d.infinitive, t)) continue;
-    for (const p of t === 'imperative' ? ['tu', 'el', 'ellos'] : ['yo', 'tu', 'el', 'nosotros', 'ellos']) {
+    for (const p of t === 'imperative' ? ['tu', 'el', 'vosotros', 'ellos'] : ['yo', 'tu', 'el', 'nosotros', 'vosotros', 'ellos']) {
       const f = V.conjugate(d.infinitive, t, p);
       if (!f || /undefined|null|iyendo|uyendo/.test(f)) missing.push(`${d.infinitive} ${t} ${p}: ${f}`);
     }
@@ -240,6 +240,32 @@ console.log('--- the progressive, the perfect and commands ---');
     && eng('to have breakfast', 'nosotros', 'perfect') === 'we have had breakfast' && eng('to talk', 'el', 'imperative') === 'talk! (to usted)');
   ok('the drill offers them in the order the levels teach', V.DRILL_TENSES.map((x) => x.id).join() ===
     'present,progressive,preterite,imperfect,perfect,imperative,future,conditional,subjunctive');
+}
+
+console.log('--- vosotros ---');
+{
+  const V = ctx.window.Verbs;
+  const forms = [
+    ['hablar', 'present', 'habláis'], ['comer', 'present', 'coméis'], ['vivir', 'present', 'vivís'],
+    ['ser', 'present', 'sois'], ['ir', 'present', 'vais'], ['dar', 'present', 'dais'], ['ver', 'present', 'veis'],
+    ['pensar', 'present', 'pensáis'], ['volver', 'present', 'volvéis'], ['dormir', 'present', 'dormís'],
+    ['hablar', 'preterite', 'hablasteis'], ['comer', 'preterite', 'comisteis'], ['ser', 'preterite', 'fuisteis'],
+    ['tener', 'preterite', 'tuvisteis'], ['leer', 'preterite', 'leísteis'], ['oír', 'preterite', 'oísteis'],
+    ['hablar', 'imperfect', 'hablabais'], ['ser', 'imperfect', 'erais'], ['ir', 'imperfect', 'ibais'],
+    ['tener', 'future', 'tendréis'], ['hacer', 'conditional', 'haríais'],
+    ['hablar', 'subjunctive', 'habléis'], ['sentir', 'subjunctive', 'sintáis'], ['buscar', 'subjunctive', 'busquéis'],
+    ['conocer', 'subjunctive', 'conozcáis'], ['reír', 'subjunctive', 'riais'],
+    ['hablar', 'progressive', 'estáis hablando'], ['hacer', 'perfect', 'habéis hecho'],
+    ['hablar', 'imperative', 'hablad'], ['ir', 'imperative', 'id'], ['oír', 'imperative', 'oíd'],
+  ];
+  const wrong = forms.filter(([v, t, want]) => V.conjugate(v, t, 'vosotros') !== want)
+    .map(([v, t, want]) => `${v} ${t}: ${V.conjugate(v, t, 'vosotros')}, not ${want}`);
+  ok(`${forms.length} vosotros forms come out right`, wrong.length === 0, wrong.join(' | '));
+  ok('every written-out irregular has its vosotros form', VERBS.irregulars.every((v) =>
+    Object.values(v.forms).every((f) => typeof f.vosotros === 'string')));
+  ok('and the English says you all', V.englishPhrase('to talk', 'vosotros', 'present') === 'you all talk'
+    && V.englishPhrase('to be', 'vosotros', 'preterite') === 'you all were'
+    && V.englishPhrase('to talk', 'vosotros', 'imperative') === 'talk! (to vosotros)');
 }
 
 console.log('--- the English a drill card asks for ---');

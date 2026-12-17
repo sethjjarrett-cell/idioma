@@ -311,8 +311,13 @@ words and the topics together.
 
 The Lessons screen carries the ending tables: three families, six tenses
 (present, preterite, imperfect, future, conditional, present subjunctive),
-five persons. Latin American, so no vosotros; there is a note on vos, which
-you will hear in Medellín. Each tense opens to a table built against real
+six persons, vosotros among them: Spain's you-plural for friends (habláis,
+coméis, vivís), beside ustedes, which is polite in Spain and the only
+you-plural in Latin America. Vosotros is unstressed like nosotros, so a stem
+does not change in the present (pensáis, volvéis) and an -ir verb narrows in
+the subjunctive (sintáis); its commands are the infinitive with d for r
+(hablad, id, oíd). There is a note on vos. In the pattern sentences "you
+all" takes either: Vais a la playa, or Van a la playa. Each tense opens to a table built against real
 verbs rather than shown as bare endings, with the stem greyed and the ending
 in colour, because `-o -as -a` is hard to hold on to and `hablo hablas habla`
 is not. Eighteen irregular verbs are written out in full underneath.

@@ -25,7 +25,9 @@ const VERBS = {
     { id: "tu",       label: "tú",                gloss: "you",                     short: "you",  subject: "you" },
     { id: "el",       label: "él / ella / usted", gloss: "he, she, you (polite)",   short: "he, she", subject: "he" },
     { id: "nosotros", label: "nosotros",          gloss: "we",                      short: "we",   subject: "we" },
-    { id: "ellos",    label: "ellos / ustedes",   gloss: "they, you (plural)",      short: "they", subject: "they" },
+    // Spain's you-plural, for friends and family. Latin America uses ustedes for every you-plural.
+    { id: "vosotros", label: "vosotros / vosotras", gloss: "you all (Spain, informal)", short: "you all", subject: "you all" },
+    { id: "ellos",    label: "ellos / ustedes",   gloss: "they, you all (polite)",  short: "they", subject: "they" },
   ],
 
   /* base: "stem" drops the last two letters of the infinitive, "infinitive"
@@ -39,9 +41,9 @@ const VERBS = {
       blurb: "What is happening now, and what happens generally. Also does the job of the English “I am -ing”.",
       note: "-er and -ir are the same tense apart from one square: comemos against vivimos.",
       endings: {
-        ar: { yo: "o", tu: "as", el: "a", nosotros: "amos", ellos: "an" },
-        er: { yo: "o", tu: "es", el: "e", nosotros: "emos", ellos: "en" },
-        ir: { yo: "o", tu: "es", el: "e", nosotros: "imos", ellos: "en" },
+        ar: { yo: "o", tu: "as", el: "a", nosotros: "amos", vosotros: "áis", ellos: "an" },
+        er: { yo: "o", tu: "es", el: "e", nosotros: "emos", vosotros: "éis", ellos: "en" },
+        ir: { yo: "o", tu: "es", el: "e", nosotros: "imos", vosotros: "ís", ellos: "en" },
       },
     },
     {
@@ -51,9 +53,9 @@ const VERBS = {
       blurb: "A finished action at a point in the past. I ate, I went, I said it once.",
       note: "-er and -ir take identical endings here. The yo and él forms carry the accent, and it is the accent that does the work: hablo is I speak, habló is he spoke.",
       endings: {
-        ar: { yo: "é",  tu: "aste", el: "ó",   nosotros: "amos", ellos: "aron" },
-        er: { yo: "í",  tu: "iste", el: "ió",  nosotros: "imos", ellos: "ieron" },
-        ir: { yo: "í",  tu: "iste", el: "ió",  nosotros: "imos", ellos: "ieron" },
+        ar: { yo: "é",  tu: "aste", el: "ó",   nosotros: "amos", vosotros: "asteis", ellos: "aron" },
+        er: { yo: "í",  tu: "iste", el: "ió",  nosotros: "imos", vosotros: "isteis", ellos: "ieron" },
+        ir: { yo: "í",  tu: "iste", el: "ió",  nosotros: "imos", vosotros: "isteis", ellos: "ieron" },
       },
     },
     {
@@ -63,9 +65,9 @@ const VERBS = {
       blurb: "The past as a background: used to, was doing, kept doing. No end point in view.",
       note: "Only three verbs in the language are irregular here: ser, ir and ver.",
       endings: {
-        ar: { yo: "aba", tu: "abas", el: "aba", nosotros: "ábamos", ellos: "aban" },
-        er: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", ellos: "ían" },
-        ir: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", ellos: "ían" },
+        ar: { yo: "aba", tu: "abas", el: "aba", nosotros: "ábamos", vosotros: "abais", ellos: "aban" },
+        er: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", vosotros: "íais", ellos: "ían" },
+        ir: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", vosotros: "íais", ellos: "ían" },
       },
     },
     {
@@ -75,9 +77,9 @@ const VERBS = {
       blurb: "Will do. Endings go on the whole infinitive, so there is nothing to chop off.",
       note: "One set of endings for all three families. Every form but nosotros carries an accent.",
       endings: {
-        ar: { yo: "é", tu: "ás", el: "á", nosotros: "emos", ellos: "án" },
-        er: { yo: "é", tu: "ás", el: "á", nosotros: "emos", ellos: "án" },
-        ir: { yo: "é", tu: "ás", el: "á", nosotros: "emos", ellos: "án" },
+        ar: { yo: "é", tu: "ás", el: "á", nosotros: "emos", vosotros: "éis", ellos: "án" },
+        er: { yo: "é", tu: "ás", el: "á", nosotros: "emos", vosotros: "éis", ellos: "án" },
+        ir: { yo: "é", tu: "ás", el: "á", nosotros: "emos", vosotros: "éis", ellos: "án" },
       },
     },
     {
@@ -87,9 +89,9 @@ const VERBS = {
       blurb: "Would do. Also the polite one: ¿podrías...? is softer than ¿puedes...?",
       note: "Same endings as the imperfect of -er and -ir, but stuck on the full infinitive.",
       endings: {
-        ar: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", ellos: "ían" },
-        er: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", ellos: "ían" },
-        ir: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", ellos: "ían" },
+        ar: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", vosotros: "íais", ellos: "ían" },
+        er: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", vosotros: "íais", ellos: "ían" },
+        ir: { yo: "ía", tu: "ías", el: "ía", nosotros: "íamos", vosotros: "íais", ellos: "ían" },
       },
     },
     {
@@ -99,9 +101,9 @@ const VERBS = {
       blurb: "For wanting, doubting, hoping and anything after ojalá or para que. Not a tense so much as a mood.",
       note: "The endings swap sides: -ar takes the -er endings and -er/-ir take the -ar ones.",
       endings: {
-        ar: { yo: "e", tu: "es", el: "e", nosotros: "emos", ellos: "en" },
-        er: { yo: "a", tu: "as", el: "a", nosotros: "amos", ellos: "an" },
-        ir: { yo: "a", tu: "as", el: "a", nosotros: "amos", ellos: "an" },
+        ar: { yo: "e", tu: "es", el: "e", nosotros: "emos", vosotros: "éis", ellos: "en" },
+        er: { yo: "a", tu: "as", el: "a", nosotros: "amos", vosotros: "áis", ellos: "an" },
+        ir: { yo: "a", tu: "as", el: "a", nosotros: "amos", vosotros: "áis", ellos: "an" },
       },
     },
   ],
@@ -120,140 +122,140 @@ const VERBS = {
       infinitive: "ser", gloss: "to be", family: "er",
       note: "Permanent: who or what something is. Soy ingeniero. Paired against estar below, and the two are not interchangeable.",
       forms: {
-        present:   { yo: "soy",  tu: "eres",   el: "es",   nosotros: "somos",   ellos: "son" },
-        preterite: { yo: "fui",  tu: "fuiste", el: "fue",  nosotros: "fuimos",  ellos: "fueron" },
-        imperfect: { yo: "era",  tu: "eras",   el: "era",  nosotros: "éramos", ellos: "eran" },
+        present:   { yo: "soy",  tu: "eres",   el: "es",   nosotros: "somos",   vosotros: "sois",   ellos: "son" },
+        preterite: { yo: "fui",  tu: "fuiste", el: "fue",  nosotros: "fuimos",  vosotros: "fuisteis",  ellos: "fueron" },
+        imperfect: { yo: "era",  tu: "eras",   el: "era",  nosotros: "éramos", vosotros: "erais", ellos: "eran" },
       },
     },
     {
       infinitive: "estar", gloss: "to be", family: "ar",
       note: "Temporary, and location. Estoy cansado, and estoy en casa. Where you are is always estar, however permanently you live there.",
       forms: {
-        present:   { yo: "estoy",  tu: "estás",    el: "está",  nosotros: "estamos",    ellos: "están" },
-        preterite: { yo: "estuve", tu: "estuviste", el: "estuvo", nosotros: "estuvimos", ellos: "estuvieron" },
+        present:   { yo: "estoy",  tu: "estás",    el: "está",  nosotros: "estamos",    vosotros: "estáis",    ellos: "están" },
+        preterite: { yo: "estuve", tu: "estuviste", el: "estuvo", nosotros: "estuvimos", vosotros: "estuvisteis", ellos: "estuvieron" },
       },
     },
     {
       infinitive: "ir", gloss: "to go", family: "ir",
       note: "Its preterite is borrowed wholesale from ser, so fui is both I went and I was; context tells them apart. Voy a + infinitive is the everyday future.",
       forms: {
-        present:   { yo: "voy", tu: "vas",    el: "va",  nosotros: "vamos",  ellos: "van" },
-        preterite: { yo: "fui", tu: "fuiste", el: "fue", nosotros: "fuimos", ellos: "fueron" },
-        imperfect: { yo: "iba", tu: "ibas",   el: "iba", nosotros: "íbamos", ellos: "iban" },
+        present:   { yo: "voy", tu: "vas",    el: "va",  nosotros: "vamos",  vosotros: "vais",  ellos: "van" },
+        preterite: { yo: "fui", tu: "fuiste", el: "fue", nosotros: "fuimos", vosotros: "fuisteis", ellos: "fueron" },
+        imperfect: { yo: "iba", tu: "ibas",   el: "iba", nosotros: "íbamos", vosotros: "ibais", ellos: "iban" },
       },
     },
     {
       infinitive: "tener", gloss: "to have", family: "er",
       note: "Also does age and hunger: tengo veinticinco años, tengo hambre. Tener que + infinitive is have to.",
       forms: {
-        present:   { yo: "tengo", tu: "tienes",  el: "tiene", nosotros: "tenemos", ellos: "tienen" },
-        preterite: { yo: "tuve",  tu: "tuviste", el: "tuvo",  nosotros: "tuvimos", ellos: "tuvieron" },
+        present:   { yo: "tengo", tu: "tienes",  el: "tiene", nosotros: "tenemos", vosotros: "tenéis", ellos: "tienen" },
+        preterite: { yo: "tuve",  tu: "tuviste", el: "tuvo",  nosotros: "tuvimos", vosotros: "tuvisteis", ellos: "tuvieron" },
       },
     },
     {
       infinitive: "hacer", gloss: "to do, to make", family: "er",
       note: "Note the c to z in hizo, which keeps the sound rather than changing it.",
       forms: {
-        present:   { yo: "hago", tu: "haces",   el: "hace", nosotros: "hacemos", ellos: "hacen" },
-        preterite: { yo: "hice", tu: "hiciste", el: "hizo", nosotros: "hicimos", ellos: "hicieron" },
+        present:   { yo: "hago", tu: "haces",   el: "hace", nosotros: "hacemos", vosotros: "hacéis", ellos: "hacen" },
+        preterite: { yo: "hice", tu: "hiciste", el: "hizo", nosotros: "hicimos", vosotros: "hicisteis", ellos: "hicieron" },
       },
     },
     {
       infinitive: "poder", gloss: "to be able to", family: "er",
       note: "o to ue in the present, everywhere except nosotros. Draw a boot round the table and the change is inside it.",
       forms: {
-        present:   { yo: "puedo", tu: "puedes",  el: "puede", nosotros: "podemos", ellos: "pueden" },
-        preterite: { yo: "pude",  tu: "pudiste", el: "pudo",  nosotros: "pudimos", ellos: "pudieron" },
+        present:   { yo: "puedo", tu: "puedes",  el: "puede", nosotros: "podemos", vosotros: "podéis", ellos: "pueden" },
+        preterite: { yo: "pude",  tu: "pudiste", el: "pudo",  nosotros: "pudimos", vosotros: "pudisteis", ellos: "pudieron" },
       },
     },
     {
       infinitive: "querer", gloss: "to want", family: "er",
       note: "e to ie, same boot shape. Quise in the preterite leans towards I tried; no quise is I refused.",
       forms: {
-        present:   { yo: "quiero", tu: "quieres", el: "quiere", nosotros: "queremos", ellos: "quieren" },
-        preterite: { yo: "quise",  tu: "quisiste", el: "quiso", nosotros: "quisimos", ellos: "quisieron" },
+        present:   { yo: "quiero", tu: "quieres", el: "quiere", nosotros: "queremos", vosotros: "queréis", ellos: "quieren" },
+        preterite: { yo: "quise",  tu: "quisiste", el: "quiso", nosotros: "quisimos", vosotros: "quisisteis", ellos: "quisieron" },
       },
     },
     {
       infinitive: "venir", gloss: "to come", family: "ir",
       forms: {
-        present:   { yo: "vengo", tu: "vienes",  el: "viene", nosotros: "venimos", ellos: "vienen" },
-        preterite: { yo: "vine",  tu: "viniste", el: "vino",  nosotros: "vinimos", ellos: "vinieron" },
+        present:   { yo: "vengo", tu: "vienes",  el: "viene", nosotros: "venimos", vosotros: "venís", ellos: "vienen" },
+        preterite: { yo: "vine",  tu: "viniste", el: "vino",  nosotros: "vinimos", vosotros: "vinisteis", ellos: "vinieron" },
       },
     },
     {
       infinitive: "decir", gloss: "to say", family: "ir",
       note: "A j stem in the preterite swallows the i of the ellos ending: dijeron, never dijieron. Traer does the same.",
       forms: {
-        present:   { yo: "digo", tu: "dices",   el: "dice", nosotros: "decimos", ellos: "dicen" },
-        preterite: { yo: "dije", tu: "dijiste", el: "dijo", nosotros: "dijimos", ellos: "dijeron" },
+        present:   { yo: "digo", tu: "dices",   el: "dice", nosotros: "decimos", vosotros: "decís", ellos: "dicen" },
+        preterite: { yo: "dije", tu: "dijiste", el: "dijo", nosotros: "dijimos", vosotros: "dijisteis", ellos: "dijeron" },
       },
     },
     {
       infinitive: "dar", gloss: "to give", family: "ar",
       note: "Takes -er endings in the preterite, and takes no accents at all there: di, dio.",
       forms: {
-        present:   { yo: "doy", tu: "das",    el: "da",  nosotros: "damos", ellos: "dan" },
-        preterite: { yo: "di",  tu: "diste",  el: "dio", nosotros: "dimos", ellos: "dieron" },
+        present:   { yo: "doy", tu: "das",    el: "da",  nosotros: "damos", vosotros: "dais", ellos: "dan" },
+        preterite: { yo: "di",  tu: "diste",  el: "dio", nosotros: "dimos", vosotros: "disteis", ellos: "dieron" },
       },
     },
     {
       infinitive: "saber", gloss: "to know", family: "er",
       note: "Facts, not people. Knowing a person is conocer. Sé carries an accent to keep it apart from se.",
       forms: {
-        present:   { yo: "sé", tu: "sabes",   el: "sabe", nosotros: "sabemos", ellos: "saben" },
-        preterite: { yo: "supe",    tu: "supiste", el: "supo", nosotros: "supimos", ellos: "supieron" },
+        present:   { yo: "sé", tu: "sabes",   el: "sabe", nosotros: "sabemos", vosotros: "sabéis", ellos: "saben" },
+        preterite: { yo: "supe",    tu: "supiste", el: "supo", nosotros: "supimos", vosotros: "supisteis", ellos: "supieron" },
       },
     },
     {
       infinitive: "poner", gloss: "to put", family: "er",
       forms: {
-        present:   { yo: "pongo", tu: "pones",   el: "pone", nosotros: "ponemos", ellos: "ponen" },
-        preterite: { yo: "puse",  tu: "pusiste", el: "puso", nosotros: "pusimos", ellos: "pusieron" },
+        present:   { yo: "pongo", tu: "pones",   el: "pone", nosotros: "ponemos", vosotros: "ponéis", ellos: "ponen" },
+        preterite: { yo: "puse",  tu: "pusiste", el: "puso", nosotros: "pusimos", vosotros: "pusisteis", ellos: "pusieron" },
       },
     },
     {
       infinitive: "salir", gloss: "to leave", family: "ir",
       note: "Irregular in the yo only; the preterite is entirely regular.",
       forms: {
-        present:   { yo: "salgo", tu: "sales", el: "sale", nosotros: "salimos", ellos: "salen" },
+        present:   { yo: "salgo", tu: "sales", el: "sale", nosotros: "salimos", vosotros: "salís", ellos: "salen" },
       },
     },
     {
       infinitive: "traer", gloss: "to bring", family: "er",
       forms: {
-        present:   { yo: "traigo", tu: "traes",    el: "trae", nosotros: "traemos", ellos: "traen" },
-        preterite: { yo: "traje",  tu: "trajiste", el: "trajo", nosotros: "trajimos", ellos: "trajeron" },
+        present:   { yo: "traigo", tu: "traes",    el: "trae", nosotros: "traemos", vosotros: "traéis", ellos: "traen" },
+        preterite: { yo: "traje",  tu: "trajiste", el: "trajo", nosotros: "trajimos", vosotros: "trajisteis", ellos: "trajeron" },
       },
     },
     {
       infinitive: "dormir", gloss: "to sleep", family: "ir",
       note: "o to ue in the present, and o to u in the third persons of the preterite: durmió, durmieron.",
       forms: {
-        present:   { yo: "duermo", tu: "duermes",  el: "duerme",  nosotros: "dormimos", ellos: "duermen" },
-        preterite: { yo: "dormí", tu: "dormiste", el: "durmió", nosotros: "dormimos", ellos: "durmieron" },
+        present:   { yo: "duermo", tu: "duermes",  el: "duerme",  nosotros: "dormimos", vosotros: "dormís", ellos: "duermen" },
+        preterite: { yo: "dormí", tu: "dormiste", el: "durmió", nosotros: "dormimos", vosotros: "dormisteis", ellos: "durmieron" },
       },
     },
     {
       infinitive: "pedir", gloss: "to order, to ask for", family: "ir",
       note: "e to i. The one you want in a restaurant.",
       forms: {
-        present:   { yo: "pido", tu: "pides",    el: "pide",   nosotros: "pedimos", ellos: "piden" },
-        preterite: { yo: "pedí", tu: "pediste", el: "pidió", nosotros: "pedimos", ellos: "pidieron" },
+        present:   { yo: "pido", tu: "pides",    el: "pide",   nosotros: "pedimos", vosotros: "pedís", ellos: "piden" },
+        preterite: { yo: "pedí", tu: "pediste", el: "pidió", nosotros: "pedimos", vosotros: "pedisteis", ellos: "pidieron" },
       },
     },
     {
       infinitive: "encontrar", gloss: "to find", family: "ar",
       note: "o to ue in the present. The preterite is regular.",
       forms: {
-        present: { yo: "encuentro", tu: "encuentras", el: "encuentra", nosotros: "encontramos", ellos: "encuentran" },
+        present: { yo: "encuentro", tu: "encuentras", el: "encuentra", nosotros: "encontramos", vosotros: "encontráis", ellos: "encuentran" },
       },
     },
     {
       infinitive: "conseguir", gloss: "to get", family: "ir",
       note: "e to i, and the u of gu is dropped before o or a, because it was only there to keep the g hard before e.",
       forms: {
-        present: { yo: "consigo", tu: "consigues", el: "consigue", nosotros: "conseguimos", ellos: "consiguen" },
+        present: { yo: "consigo", tu: "consigues", el: "consigue", nosotros: "conseguimos", vosotros: "conseguís", ellos: "consiguen" },
       },
     },
   ],
@@ -313,16 +315,18 @@ const VERBS = {
      form wins over every rule. */
   special: {
     ver: {
-      preterite: { yo: "vi", tu: "viste", el: "vio", nosotros: "vimos", ellos: "vieron" },
-      imperfect: { yo: "veía", tu: "veías", el: "veía", nosotros: "veíamos", ellos: "veían" },
+      // Veis, one syllable, so no accent: the rule alone would write véis.
+      present: { vosotros: "veis" },
+      preterite: { yo: "vi", tu: "viste", el: "vio", nosotros: "vimos", vosotros: "visteis", ellos: "vieron" },
+      imperfect: { yo: "veía", tu: "veías", el: "veía", nosotros: "veíamos", vosotros: "veíais", ellos: "veían" },
     },
     oír: {
-      present: { yo: "oigo", tu: "oyes", el: "oye", nosotros: "oímos", ellos: "oyen" },
+      present: { yo: "oigo", tu: "oyes", el: "oye", nosotros: "oímos", vosotros: "oís", ellos: "oyen" },
     },
     reír: {
-      present: { yo: "río", tu: "ríes", el: "ríe", nosotros: "reímos", ellos: "ríen" },
-      preterite: { yo: "reí", tu: "reíste", el: "rio", nosotros: "reímos", ellos: "rieron" },
-      subjunctive: { yo: "ría", tu: "rías", el: "ría", nosotros: "riamos", ellos: "rían" },
+      present: { yo: "río", tu: "ríes", el: "ríe", nosotros: "reímos", vosotros: "reís", ellos: "ríen" },
+      preterite: { yo: "reí", tu: "reíste", el: "rio", nosotros: "reímos", vosotros: "reísteis", ellos: "rieron" },
+      subjunctive: { yo: "ría", tu: "rías", el: "ría", nosotros: "riamos", vosotros: "riais", ellos: "rían" },
     },
   },
 
@@ -341,8 +345,8 @@ const VERBS = {
       body: "The -ing form is -ando for -ar verbs and -iendo for -er and -ir: hablando, comiendo, viviendo. The been-done form is -ado and -ido: hablado, comido, vivido. Estoy hablando is I am talking; he hablado is I have talked.",
     },
     {
-      title: "No vosotros, and vos",
-      body: "Vosotros is Spain only. Latin America uses ustedes for every you-plural, polite or not, so these tables leave vosotros out. In Medellín and much of Antioquia you will hear vos instead of tú, with its own present forms (vos tenés, vos podés, vos sos). Understanding it matters more than using it; tú and usted are both understood everywhere.",
+      title: "Vosotros and ustedes",
+      body: "Spain has two you-plurals: vosotros for friends and family (habláis, coméis, vivís) and ustedes for people you would call usted. Latin America uses ustedes for both, so it is understood everywhere, and in Spain it simply sounds polite. These tables give both. In parts of Latin America, Argentina and Uruguay above all, and parts of Colombia and Central America, you will also hear vos instead of tú, with its own present forms (vos tenés, vos podés, vos sos). Understanding it matters more than using it."
     },
     {
       title: "The accent pairs",
@@ -406,7 +410,8 @@ function conjugate(infinitive, tenseId, personId) {
 
   let stem = infinitive.slice(0, -2);
   const change = Object.keys(VERBS.stemChanges).find((k) => VERBS.stemChanges[k].includes(infinitive));
-  const stressed = personId !== "nosotros";
+  // The stem carries the stress everywhere but nosotros and vosotros.
+  const stressed = personId !== "nosotros" && personId !== "vosotros";
   const yo = VERBS.yoForms[infinitive];
 
   if (tenseId === "present") {
@@ -435,7 +440,7 @@ function conjugate(infinitive, tenseId, personId) {
     }
     // A stem ending in a vowel: leyó, cayeron, creíste.
     if (family !== "ar" && /[aeo]$/.test(stem)) {
-      const y = { yo: "í", tu: "íste", el: "yó", nosotros: "ímos", ellos: "yeron" };
+      const y = { yo: "í", tu: "íste", el: "yó", nosotros: "ímos", vosotros: "ísteis", ellos: "yeron" };
       return stem + y[personId];
     }
     return personId === "yo" && family === "ar" ? spell(stem, ending, family) : stem + ending;
@@ -481,7 +486,7 @@ function spell(stem, ending, family) {
    second table, and the subjunctive has no clean English at all, so both
    return null and the card falls back to naming the person. */
 const ENGLISH_IRREGULAR = {
-  be: { I: "am", you: "are", he: "is", we: "are", they: "are" },
+  be: { I: "am", you: "are", he: "is", we: "are", "you all": "are", they: "are" },
   have: { he: "has" },
 };
 
@@ -511,7 +516,7 @@ const DRILL_TENSES = ["present", "progressive", "preterite", "imperfect", "perfe
   "future", "conditional", "subjunctive"]
   .map((id) => VERBS.tenses.concat(EXTRA_TENSES).find((t) => t.id === id));
 
-const HABER = { yo: "he", tu: "has", el: "ha", nosotros: "hemos", ellos: "han" };
+const HABER = { yo: "he", tu: "has", el: "ha", nosotros: "hemos", vosotros: "habéis", ellos: "han" };
 
 /* Verbs that do not take the progressive in ordinary Spanish: states, not
    things in progress. "Estoy pudiendo" and "estoy sabiendo" are not said. */
@@ -589,6 +594,8 @@ function imperative(infinitive, personId) {
     if (VERBS.irregulars.some((v) => v.infinitive === infinitive) && !VERBS.irregulars.find((v) => v.infinitive === infinitive).forms.subjunctive) return null;
     return conjugate(infinitive, "subjunctive", personId);
   }
+  // Vosotros: the infinitive with d for r, with no exceptions at all: hablad, tened, id, oíd.
+  if (personId === "vosotros") return infinitive.slice(0, -1) + "d";
   return null;                                   // no command to yo, and nosotros is "let's", left out
 }
 function plainImperative(infinitive, personId) {
@@ -597,6 +604,7 @@ function plainImperative(infinitive, personId) {
   if (personId === "tu") return stem + (ar ? "a" : "e");
   if (personId === "el") return stem + (ar ? "e" : "a");
   if (personId === "ellos") return stem + (ar ? "en" : "an");
+  if (personId === "vosotros") return infinitive.slice(0, -1) + "d";
   return null;
 }
 // Whether a form of one of the three is not what the plain rule makes, and if so what to call it.
@@ -615,7 +623,7 @@ function extraIrregularity(infinitive, tenseId, personId) {
    few more common ones so a verb added later is likely covered too. To be is
    the one that changes with the person. */
 const ENGLISH_PAST = {
-  be: { I: "was", you: "were", he: "was", we: "were", they: "were" },
+  be: { I: "was", you: "were", he: "was", we: "were", "you all": "were", they: "were" },
   bring: "brought", buy: "bought", come: "came", do: "did", drink: "drank", eat: "ate",
   find: "found", get: "got", give: "gave", go: "went", have: "had", know: "knew",
   leave: "left", make: "made", meet: "met", pay: "paid", put: "put", read: "read",
@@ -653,7 +661,7 @@ function ingForm(verb) {
   if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(verb) && verb.length <= 4) return verb + verb.slice(-1) + "ing"; // running
   return verb + "ing";
 }
-const BE_NOW = { I: "am", you: "are", he: "is", we: "are", they: "are" };
+const BE_NOW = { I: "am", you: "are", he: "is", we: "are", "you all": "are", they: "are" };
 
 function englishPhrase(gloss, personId, tenseId) {
   const person = VERBS.persons.find((p) => p.id === personId);
@@ -679,6 +687,7 @@ function englishPhrase(gloss, personId, tenseId) {
     if (personId === "tu") return `${first}! (to tú)`;
     if (personId === "el") return `${first}! (to usted)`;
     if (personId === "ellos") return `${first}! (to ustedes)`;
+    if (personId === "vosotros") return `${first}! (to vosotros)`;
     return null;
   }
   if (tenseId !== "present") return null;

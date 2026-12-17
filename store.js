@@ -408,7 +408,7 @@ function verbForms(infinitive, tenses) {
     /* Only the forms the tables can vouch for. Asking for every tense of
        every verb is how you end up claiming "tenería" is Spanish. */
     if (!window.Verbs.isVouchedFor(infinitive, t.id)) continue;
-    for (const person of ["yo", "tu", "el", "nosotros", "ellos"]) {
+    for (const person of window.Verbs.VERBS.persons.map((p) => p.id)) {
       const f = window.Verbs.conjugate(infinitive, t.id, person);
       if (f) out.push(f);
     }

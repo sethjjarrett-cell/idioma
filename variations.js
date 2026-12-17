@@ -137,6 +137,8 @@
     { id: "tu", en: "you", be: "are", have: "have" },
     { id: "el", en: null, be: "is", have: "has", third: true },
     { id: "nosotros", en: "we", be: "are", have: "have" },
+    // "You all" is vosotros in Spain and ustedes everywhere; both are right.
+    { id: "vosotros", en: "you all", be: "are", have: "have" },
     { id: "ellos", en: "they", be: "are", have: "have" },
   ];
 
@@ -179,7 +181,8 @@
         const [es, ...orders] = sentences(verbEs);
         const en = cap(join(subject, englishVerb(pat.en, tense, who), pat.enRest, whenEn)) + ".";
         // "You" in English is tú or usted: the usted form is just as right.
-        const alt = orders.concat(who.id === "tu" ? sentences(spanishVerb(pat.verb, tense, "el")) : []);
+        const alt = orders.concat(who.id === "tu" ? sentences(spanishVerb(pat.verb, tense, "el"))
+          : who.id === "vosotros" ? sentences(spanishVerb(pat.verb, tense, "ellos")) : []);
         items.push({
           id: `v:${pat.id}:${tense}:${who.id}`, level: TENSES[tense].level,
           context: `${pat.context} Watch the ending: who, and when.`,

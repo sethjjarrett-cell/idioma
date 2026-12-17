@@ -103,7 +103,7 @@ console.log('--- finishing A1 opens A2 ---');
     for (const id of a1Words) st.progress[id] = { ...E.freshProgress(), level: 6, timesSeen: 5, lastSeen: now };
     const full = (r) => ({ n: 30, r, recent: '1'.repeat(r) + '0'.repeat(30 - r), at: now });
     st.drills = { 'present|regular|A1': full(30), 'present|irregular|A1': full(28),
-      'progressive|regular|A1': full(27), 'progressive|irregular|A1': full(29) };
+      'progressive|both|A1': full(28) };
     st.grammar = {};
     for (const id of ['ser-estar', 'gender', 'tener', 'hay-esta', 'ir-a', 'little-words']) {
       for (const it of window.GRAMMAR.lessons.find((l) => l.id === id).items) {
