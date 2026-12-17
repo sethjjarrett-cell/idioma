@@ -1859,7 +1859,7 @@
      sentence is right with or without one at the start: Hablo inglés, Yo
      hablo inglés. On a miss the word diff comes back as well, which is the
      useful part of getting a whole sentence wrong. */
-  const SUBJECT = /^([¿¡]*)\s*(yo|tú|él|ella|usted|nosotros|nosotras|ellos|ellas|ustedes)\s+/i;
+  const SUBJECT = /^([¿¡]*)\s*(yo|tú|él|ella|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes)\s+/i;
   const dropSubject = (t) => String(t).trim().replace(SUBJECT, "$1");
 
   /* English answers. Contractions are the same answer written out or not
@@ -2483,9 +2483,14 @@
          towards: an A1 verb counts for A1 and every level above it, a B1 verb
          only for B1 and B2. So an A1 step is measured on A1 verbs alone, and
          a hard verb missed in free practice does not hold it back. */
+      /* And once more under "both", whatever the kind: a step that asks for
+         both regular and irregular is measured on one record of thirty, not
+         thirty of each, which would be twice the work to prove the same. */
       for (const scope of [""].concat(verbScopes(card.target.infinitive))) {
-        const key = `${card.target.tenseId}|${kind}${scope ? `|${scope}` : ""}`;
-        state.drills[key] = Engine.recordDrill(state.drills[key], right, at);
+        for (const k of [kind, "both"]) {
+          const key = `${card.target.tenseId}|${k}${scope ? `|${scope}` : ""}`;
+          state.drills[key] = Engine.recordDrill(state.drills[key], right, at);
+        }
       }
     }
 
@@ -3789,7 +3794,8 @@
         if (!answer) continue;
         // A command is to tú, usted or ustedes, so the person says that.
         const [personLabel, personShort] = tense.id === "imperative"
-          ? ({ tu: ["tú", "you"], el: ["usted", "you, polite"], ellos: ["ustedes", "you all"] })[p.id]
+          ? ({ tu: ["tú", "you"], el: ["usted", "you, polite"], vosotros: ["vosotros", "you all, Spain"],
+            ellos: ["ustedes", "you all, polite"] })[p.id]
           : [p.label, p.short];
         items.push({ infinitive, gloss, answer, note,
           tenseName: tense.name, personLabel, personShort,
@@ -4121,7 +4127,7 @@
     }
     if (step.kind === "verbs") {
       const tenses = step.tense === "all" ? ALL_TENSES() : [step.tense];
-      const kinds = step.verbs === "both" ? ["regular", "irregular"] : [step.verbs];
+      const kinds = [step.verbs];
       const need = Engine.DRILL_RECENT * 0.9;
       const parts = [];
       for (const t of tenses) for (const k of kinds) {

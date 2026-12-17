@@ -13,8 +13,8 @@
               them at `minLevel` or above (5: asked for in Spanish and got
               right at least once, after the recognition stages)
      verbs    the last 30 Verb endings answers in `tense` (or every tense,
-              "all") for `verbs` (regular, irregular or both), 27 of them
-              right, so 90%, in each; only answers on the verbs this level and
+              "all") for `verbs` (regular, irregular, or both together as one
+              record), 27 of them right, so 90%; only answers on the verbs this level and
               the ones before it teach, so an A1 step never needs a B1 verb
      grammar  the Lessons topic `lesson`: 80% of its questions right the last
               time they came up
