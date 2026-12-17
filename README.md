@@ -451,6 +451,42 @@ shows on every verdict and teaching card for that word until you clear it.
 Hooks are kept in the saved state under `hooks`, sync like everything else,
 and an emptied hook keeps its row so the deletion reaches the other device.
 
+## Levels
+
+The Levels tab is the path from A1 to B2 as steps, so it is clear what to
+learn next and nothing gets ahead of itself. Each level is a short list of
+steps, each with a target the app measures on what it already keeps, a bar,
+and a **Practise** button that starts exactly the round the step is measured
+on. A level is done when every step is; the next is locked until then, and
+shown so you can see what is coming. Only the path is locked: everything else
+in the app stays open, as extra practice.
+
+The levels are in `levels.js`. What a step can ask for:
+
+- **words**: a slice of the bank in teaching order (A1 the first 300, A2 to
+  600, B1 to 1,000, B2 the rest), most of it at level 5 or above, which means
+  asked for in Spanish and got right after the recognition stages. Practise
+  runs a words round on just those words.
+- **verbs**: 27 of your last 30 Verb endings answers right in a tense, for
+  regular verbs, irregular ones, or both. Practise sets the tense and the
+  kind. These answers are kept in `state.drills`, per tense and kind, as the
+  last thirty outcomes: first tries only, not second looks, and not grammar
+  questions. They sync, the later answer winning per tense, and a save from
+  before them loads with none.
+- **grammar**: 80% of a Lessons topic's questions right the last time they
+  came up. Practise runs that topic.
+- **write**: a number of Write it sentences at a level got right at least
+  twice. Practise runs Write it at that level, into Spanish.
+- **course**: Course units with every step finished. Practise opens the
+  first one not done.
+
+The top of the tab says which level you are on, how many steps are done, and
+fills its bar with progress inside steps as well, so 79 of 135 words counts
+for something before the step is finished. B1 and B2 carry a note that past
+B1 the app is the smaller part: those are conversation levels, and speaking
+with people is what gets you there. `tests/test-levels.mjs` checks the
+locking, each kind of Practise, the verb record, its merge and an old save.
+
 ## Today's session
 
 The first button on the start screen runs the day's work in one go: a

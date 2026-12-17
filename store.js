@@ -67,6 +67,9 @@ function defaultState() {
        { key: { es, en, where, at, done? } }. `done` rather than deleting, so
        taking one off the list on the phone takes it off the laptop too. */
     flags: {},
+    /* Verb endings answers, per tense and per regular or irregular: the
+       last thirty outcomes, which the Levels tab measures. */
+    drills: {},
     customWords: [],
     customSentences: [],
     editedWords: {},
@@ -183,6 +186,7 @@ function load() {
     merged.units = cleanUnits(parsed.units);
     merged.writing = cleanBook(parsed.writing);
     merged.flags = cleanFlags(parsed.flags);
+    merged.drills = cleanDrills(parsed.drills);
     return { state: merged, warning: null };
   } catch (e) {
     try { window.localStorage.setItem(STORAGE_KEY + ".broken", raw); } catch (e2) { /* nothing more to do */ }
@@ -618,7 +622,19 @@ function parseImport(text) {
   merged.units = cleanUnits(parsed.units);
   merged.writing = cleanBook(parsed.writing);
   merged.flags = cleanFlags(parsed.flags);
+  merged.drills = cleanDrills(parsed.drills);
   return merged;
+}
+
+function cleanDrills(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (v && typeof v === "object" && Number.isFinite(v.n) && typeof v.recent === "string") {
+      out[k] = { n: v.n, r: Number.isFinite(v.r) ? v.r : 0, recent: v.recent.replace(/[^01]/g, "").slice(-30), at: v.at || null };
+    }
+  }
+  return out;
 }
 
 /* Only rows with the parts the list shows. Anything else in there is from a
@@ -645,7 +661,7 @@ function unflag(state, key) {
 const openFlags = (state) => Object.entries(state.flags || {})
   .filter(([, r]) => !r.done).sort((a, b) => (a[1].at < b[1].at ? -1 : 1));
 
-window.Store = { flagCard, unflag, openFlags, cleanFlags,
+window.Store = { cleanDrills, flagCard, unflag, openFlags, cleanFlags,
   STORAGE_KEY, STATE_VERSION, defaultState, load, save, saveNow, hookFor, setHook, unitRecord, peekUnit,
   allWords, allSentences, siblingsOf, peekProgress, progressFor, alternatives, rememberAccepted,
   allPhrases, sentenceIndex, readyPhrases, tileDistractors, verbForms, topicOf,

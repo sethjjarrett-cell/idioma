@@ -122,6 +122,7 @@
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.screen === name));
     if (name === "manage") renderBank();
     if (name === "progress") renderProgress();
+    if (name === "levels") renderLevels();
     if (name === "lessons") renderLessons();
     if (name === "course") renderCourse(); else stopRetell();
   }
@@ -929,6 +930,13 @@
     return t ? t.id : null;
   };
   const wordsInTopic = (topicId) => words().filter((w) => topicOf(w) === topicId);
+  /* What a pick narrows Words to: a topic, or a set of words from a Levels
+     step. Either way it is named in the start line and the folded summary. */
+  const isWordPick = () => !!(pick && (pick.kind === "topic" || pick.kind === "set"));
+  const pickedWords = () => (!pick ? words()
+    : pick.kind === "topic" ? wordsInTopic(pick.id)
+    : pick.kind === "set" ? words().filter((w) => pick.ids.has(w.id))
+    : words());
 
   /* The sentences that can be attempted right now, and where each one sits.
      Worked out from progress, so it answers itself as words are met. */
@@ -948,13 +956,13 @@
      reason picking Food and picking Nouns should be an either-or. */
   /* What the learner asked for, in words, for a message about it. */
   function filterName() {
-    const bits = [pick && pick.kind === "topic" ? pick.name : null,
+    const bits = [isWordPick() ? pick.name : null,
                   posLabel() ? posLabel().toLowerCase() : null];
     return bits.filter(Boolean).join(", ") || "the bank";
   }
 
   function wordPool() {
-    const base = pick && pick.kind === "topic" ? wordsInTopic(pick.id) : words();
+    const base = pickedWords();
     const set = posSet();
     return set ? base.filter((w) => set.some((id) => posGroup(id).has(w))) : base;
   }
@@ -1060,7 +1068,7 @@
     const settling = Engine.stillSettling(words(), (id) => prog(id));
     const allowance = Engine.newWordAllowance(words(), (id) => prog(id));
 
-    const named = [pick && pick.kind === "topic" ? pick.name : null,
+    const named = [isWordPick() ? pick.name : null,
                    posLabel() ? posLabel().toLowerCase() : null]
       .filter(Boolean).join(", ");
     const where = named ? `${named}: ` : "";
@@ -1207,7 +1215,7 @@
       narrowed = (writeLevels().find((l) => l.id === writeLevelName()) || { name: "Mixed" }).name
         + (writeAnswer() === "en" ? ", into English" : "");
     } else if (mode() === "words") {
-      narrowed = [pick && pick.kind === "topic" ? pick.name : null, posLabel(),
+      narrowed = [isWordPick() ? pick.name : null, posLabel(),
                   wordsAnswer() === "both" ? null : wordsAnswer() === "en" ? "into English" : "into Spanish"]
         .filter(Boolean).join(", ");
     } else {
@@ -1370,7 +1378,7 @@
       label = "Kind of word";
       attr = "pos";
       current = posSet() || ["all"];
-      const pool = pick ? wordsInTopic(pick.id) : words();
+      const pool = isWordPick() ? pickedWords() : words();
       options = POS_GROUPS
         .map((g) => ({ id: g.id, name: g.name, n: pool.filter(g.has).length }))
         .filter((o) => o.id === "all" || o.n > 0);
@@ -2293,7 +2301,8 @@
       // being squeezed into the corner and the hint where nobody reads them.
       levelLabel: "",
       target: { person: item.personLabel, personEn: item.personShort, tense: item.tenseName,
-        kind: item.kind || Verbs.drillKind(item.infinitive).label },
+        kind: item.kind || Verbs.drillKind(item.infinitive).label,
+        tenseId: item.tenseId || null, infinitive: item.infinitive },
       fellBack: false,
       prompt: item.infinitive,
       // What to say, in English, first: "he / she lived (preterite)".
@@ -2461,6 +2470,15 @@
     // A second go can only improve the card. Someone who stops to fix a
     // near miss should never end up worse off for having bothered.
     if (retypes && outcome === "wrong") outcome = "almost";
+    /* A Verb endings answer counts towards the Levels tab: first tries only,
+       not a second look at what was missed a minute ago, and not a grammar
+       question, which has its own record. */
+    if (card.drill && card.target && card.target.tenseId && !card.grammar && !round.review && !retypes) {
+      const kind = Verbs.drillKind(card.target.infinitive).regular ? "regular" : "irregular";
+      const key = `${card.target.tenseId}|${kind}`;
+      if (!state.drills) state.drills = {};
+      state.drills[key] = Engine.recordDrill(state.drills[key], outcome === "correct", new Date().toISOString());
+    }
 
     /* A drill has no word behind it, so there is no level to move. Keeping
        conjugations out of the mastery model is deliberate: a word's level
@@ -3755,7 +3773,8 @@
         if (!answer) continue;
         items.push({ infinitive, gloss, answer, note,
           tenseName: tense.name, personLabel: p.label, personShort: p.short,
-          english: Verbs.englishPhrase(gloss, p.id, tense.id), kind: kindFor(infinitive, tense.id, p.id, answer) });
+          english: Verbs.englishPhrase(gloss, p.id, tense.id), kind: kindFor(infinitive, tense.id, p.id, answer),
+          tenseId: tense.id });
       }
     };
     /* A hundred and fifty verbs (Verbs.DRILL_VERBS), the regular ones, the
@@ -3786,7 +3805,7 @@
           tenseName: tense.name, personLabel: person.label,
           personShort: person.short,
           english: Verbs.englishPhrase(gloss, person.id, tense.id),
-          kind: kindFor(infinitive, tense.id, person.id, answer) });
+          kind: kindFor(infinitive, tense.id, person.id, answer), tenseId: tense.id });
       }
     };
 
@@ -4025,20 +4044,201 @@
      Progress
      ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------
+     Levels
+
+     A1 to B2 from levels.js, each step measured on what is already kept:
+     word levels, the Verb endings record, grammar answers, Write it levels
+     and Course units. A level is done when every step is; the next is locked
+     until then. Only the path is locked: the rest of the app stays open.
+     ------------------------------------------------------------------ */
+  const LEVELS = window.LEVELS || [];
+  let orderCache = null;
+  function wordsByOrder() {
+    const all = words();
+    if (!orderCache || orderCache.n !== all.length) {
+      orderCache = { n: all.length, list: all.slice().sort((x, y) => TeachingOrder.rankOf(x.id) - TeachingOrder.rankOf(y.id)) };
+    }
+    return orderCache.list;
+  }
+  const stepWords = (step) => wordsByOrder().slice(step.from, step.to).filter((w) => prog(w.id).enabled !== false);
+  const ALL_TENSES = () => Verbs.VERBS.tenses.map((t) => t.id);
+  const tenseLabelOf = (id) => (Verbs.VERBS.tenses.find((t) => t.id === id) || { name: id }).name.toLowerCase();
+
+  function stepStatus(step) {
+    if (step.kind === "words") {
+      const list = stepWords(step);
+      const have = list.filter((w) => prog(w.id).level >= step.minLevel).length;
+      const need = Math.ceil(list.length * step.share);
+      return { done: list.length > 0 && have >= need, frac: need ? Math.min(1, have / need) : 1,
+        text: `${have} of ${list.length} words at level ${step.minLevel} or above; ${need} needed` };
+    }
+    if (step.kind === "verbs") {
+      const tenses = step.tense === "all" ? ALL_TENSES() : [step.tense];
+      const kinds = step.verbs === "both" ? ["regular", "irregular"] : [step.verbs];
+      const need = Engine.DRILL_RECENT * 0.9;
+      const parts = [];
+      for (const t of tenses) for (const k of kinds) {
+        const rec = (state.drills || {})[`${t}|${k}`];
+        const recent = rec ? rec.recent : "";
+        const right = (recent.match(/1/g) || []).length;
+        parts.push({ t, k, right, tried: recent.length, ok: recent.length >= Engine.DRILL_RECENT && right >= need });
+      }
+      const okCount = parts.filter((x) => x.ok).length;
+      const frac = parts.reduce((n, x) => n + Math.min(1, x.right / need), 0) / parts.length;
+      const text = parts.length === 1
+        ? (parts[0].tried
+          ? `${parts[0].right} of your last ${parts[0].tried} right; ${need} of 30 needed`
+          : `Not started: ${need} of your last 30 answers right needed`)
+        : `${okCount} of ${parts.length} at 27 of the last 30 right`
+          + (parts.length > 2 ? "" : `: ${parts.map((x) => `${x.k} ${x.right}/${x.tried || 0}`).join(", ")}`);
+      return { done: okCount === parts.length, frac, text };
+    }
+    if (step.kind === "grammar") {
+      const lesson = GRAMMAR.lessons.find((l) => l.id === step.lesson);
+      if (!lesson) return { done: true, frac: 1, text: "" };
+      const right = lesson.items.filter((it) => { const r = grammarRec(lesson.id, it); return r && r.n && r.last !== "w"; }).length;
+      const need = Math.ceil(lesson.items.length * 0.8);
+      return { done: right >= need, frac: Math.min(1, right / need),
+        text: `${right} of ${lesson.items.length} questions right last time; ${need} needed` };
+    }
+    if (step.kind === "write") {
+      const ids = step.level === "mine"
+        ? Object.keys(state.writing || {}).filter((id) => /^(s:|p\d)/.test(id))
+        : WRITING.items.filter((x) => x.level === step.level).map((x) => x.id);
+      const have = ids.filter((id) => Store.peekWriting(state, id).level >= 3).length;
+      return { done: have >= step.count, frac: Math.min(1, have / step.count),
+        text: `${Math.min(have, step.count)} of ${step.count} got right at least twice` };
+    }
+    if (step.kind === "course") {
+      const units = step.units.map((id) => UNITS.find((u) => u.id === id)).filter(Boolean);
+      const have = units.filter(unitDone).length;
+      return { done: have === units.length, frac: units.length ? have / units.length : 1,
+        text: `${have} of ${units.length} units finished` };
+    }
+    return { done: false, frac: 0, text: "" };
+  }
+
+  function levelStates() {
+    let open = true;
+    return LEVELS.map((lv) => {
+      const steps = lv.steps.map((s) => ({ step: s, ...stepStatus(s) }));
+      const done = steps.every((x) => x.done);
+      const st = { lv, steps, done, locked: !open, count: steps.filter((x) => x.done).length };
+      if (!done) open = false;
+      return st;
+    });
+  }
+
+  function renderLevels() {
+    const states = levelStates();
+    const current = states.find((x) => !x.done && !x.locked) || null;
+    const last = states[states.length - 1];
+    const bar = (frac, done) => `<div class="level-bar${done ? " done" : ""}"><i style="width:${Math.round(frac * 100)}%"></i></div>`;
+    if (current) {
+      const prev = states[states.indexOf(current) - 1];
+      $("level-head").innerHTML = `
+        <h2>Working on ${esc(current.lv.id)}: ${esc(current.lv.title)}</h2>
+        <p class="muted small">${prev ? `${esc(prev.lv.id)} done. ` : ""}${current.count} of ${current.steps.length} steps done.
+          Finish them all and ${states[states.indexOf(current) + 1] ? esc(states[states.indexOf(current) + 1].lv.id) + " opens" : "you have finished the path"}.
+          Focus on these; everything else in the app is extra.</p>
+        ${bar(current.steps.reduce((n, x) => n + x.frac, 0) / current.steps.length, false)}`;
+    } else {
+      $("level-head").innerHTML = `<h2>Every level done</h2>
+        <p class="muted small">Through ${esc(last.lv.id)} on everything this app can measure. The rest is people: speaking, listening, reading.</p>
+        ${bar(1, true)}`;
+    }
+    $("level-list").innerHTML = states.map((x) => {
+      const status = x.done ? "&#10003; done" : x.locked ? "locked" : `${x.count} of ${x.steps.length}`;
+      return `<details class="pane level${x.done ? " done" : ""}${x.locked ? " locked" : ""}" data-level="${esc(x.lv.id)}"${x === current ? " open" : ""}>
+        <summary><span class="level-id">${esc(x.lv.id)}</span>
+          <span class="level-title"><b>${esc(x.lv.title)}</b><span class="muted small">${esc(x.lv.goal)}</span></span>
+          <span class="level-state">${status}</span></summary>
+        <div class="level-body">
+          ${x.locked ? `<p class="muted small">Opens when every step of ${esc(states[states.indexOf(x) - 1].lv.id)} is done. This is what comes next:</p>` : ""}
+          ${x.lv.note ? `<p class="small">${esc(x.lv.note)}</p>` : ""}
+          <ol class="lsteps">${x.steps.map((s, i) => `
+            <li class="lstep${s.done ? " done" : ""}" data-step="${esc(s.step.id)}">
+              <span class="tick">${s.done ? "&#10003;" : i + 1}</span>
+              <div><h3>${esc(s.step.name)}</h3>
+                <p class="about muted small">${esc(s.step.about)}</p>
+                <p class="measure">${esc(s.text)}</p>${bar(s.frac, s.done)}</div>
+              <button class="btn${s.done || x.locked ? "" : " primary"}" type="button" data-practise="${esc(s.step.id)}"${x.locked ? " disabled" : ""}>${s.done ? "Again" : "Practise"}</button>
+            </li>`).join("")}</ol>
+        </div></details>`;
+    }).join("");
+  }
+
+  /* Practise starts exactly the round a step is measured on. */
+  function practiseStep(step) {
+    todayRun = null;
+    round = null; card = null;
+    if (step.kind === "grammar") { practiseGrammar(step.lesson); return; }
+    if (step.kind === "course") {
+      const next = step.units.map((id) => UNITS.find((u) => u.id === id)).find((u) => u && !unitDone(u))
+        || UNITS.find((u) => u.id === step.units[0]);
+      openUnit = next ? next.id : null;
+      showScreen("course");
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (step.kind === "words") {
+      pick = { kind: "set", id: step.id, name: step.name, ids: new Set(stepWords(step).map((w) => w.id)) };
+      state.settings.mode = "words";
+      state.settings.pos = "all";
+    } else if (step.kind === "verbs") {
+      pick = null;
+      state.settings.mode = "verbs";
+      state.settings.tense = step.tense === "all" ? "mixed" : step.tense;
+      state.settings.verbKind = step.verbs;
+    } else if (step.kind === "write") {
+      pick = null;
+      state.settings.mode = "write";
+      state.settings.writeLevel = step.level;
+      state.settings.writeAnswer = "es";
+    }
+    commit();
+    drawModes();
+    showScreen("practice");
+    updateStartBlurb();
+    resetPracticeView();
+    startRound();
+    window.scrollTo(0, 0);
+  }
+
+  $("level-list").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-practise]");
+    if (!btn || btn.disabled) return;
+    for (const lv of LEVELS) {
+      const step = lv.steps.find((s) => s.id === btn.dataset.practise);
+      if (step) { practiseStep(step); return; }
+    }
+  });
+
   function renderProgress() {
     const all = words();
     const counts = { recognition: 0, production: 0, cloze: 0 };
     let seen = 0, right = 0, wrong = 0, almost = 0, atCeiling = 0;
     for (const w of all) {
       const p = prog(w.id);
-      counts[Engine.bandForLevel(p.level).key] += 1;
-      if (p.timesSeen) seen += 1;
+      /* Only words you have met go in a band. A word never seen sits at level
+         1, which is the recognition band, and counting it there put 877
+         unmet words under Recognition beside 238 words seen. */
+      if (p.timesSeen) {
+        counts[Engine.bandForLevel(p.level).key] += 1;
+        seen += 1;
+      }
       right += p.totalCorrect;
       wrong += p.totalWrong;
       almost += p.totalAlmost || 0;
       if (p.level >= Engine.CONFIG.BAND_CLOZE_TOP) atCeiling += 1;
     }
-    const total = all.length || 1;
+    // The bars share out the words you have met; the rest are a line of their own.
+    const total = seen || 1;
+    const unmet = all.length - seen;
+    $("bands-title").textContent = seen
+      ? `Where your ${seen} ${seen === 1 ? "word sits" : "words sit"}`
+      : "Where your words sit";
 
     $("band-bars").innerHTML = [
       ["Recognition", "L1 to L3", counts.recognition, ""],
@@ -4049,7 +4249,10 @@
         <div class="band-name">${name}<div class="muted small">${range}</div></div>
         <div class="band-track"><i class="${cls}" style="width:${(n / total) * 100}%"></i></div>
         <div class="band-count">${n}</div>
-      </div>`).join("");
+      </div>`).join("")
+      + `<p class="muted small bands-unmet">${seen
+        ? `${unmet} of the ${all.length} words in the bank not met yet.`
+        : `None of the ${all.length} words in the bank met yet: start a round and they will appear here.`}</p>`;
 
     const answered = right + wrong;
     $("progress-stats").innerHTML = [

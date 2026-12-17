@@ -937,6 +937,21 @@ function checkHeard(typed, said, options = {}) {
 /* One answer to a grammar question, folded into its record. The record is
    small on purpose: how many times answered, how many right, how the last
    one went, the current run of right answers and when. */
+/* A Verb endings answer, kept per tense and per regular or irregular, as
+   the last thirty outcomes in order ("1" right, "0" not). The Levels tab asks
+   for 27 of the last 30, which a record of every answer ever would bury
+   under the early wrong ones. */
+const DRILL_RECENT = 30;
+function recordDrill(rec, right, at) {
+  const r = rec || { n: 0, r: 0, recent: "", at: null };
+  return {
+    n: (r.n || 0) + 1,
+    r: (r.r || 0) + (right ? 1 : 0),
+    recent: (String(r.recent || "") + (right ? "1" : "0")).slice(-DRILL_RECENT),
+    at,
+  };
+}
+
 function recordGrammar(rec, right, at) {
   const r = rec || { n: 0, r: 0, last: null, streak: 0, at: null };
   return {
@@ -1186,5 +1201,5 @@ window.Engine = {
   levenshtein, damerau, nearMiss, diffAnswer,
   wordToken, tokenise, formsOfWord, buildFormIndex, wordForToken, sentenceNeeds, sentenceReady,
   sentenceRank, sentenceCard, checkSequence, pickSentenceRound, swapVariants, checkHeard, shuffle, FREE_TOKEN,
-  recordGrammar, grammarWeight, weightedDraw,
+  recordGrammar, recordDrill, DRILL_RECENT, grammarWeight, weightedDraw,
 };

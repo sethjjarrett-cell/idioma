@@ -267,6 +267,8 @@ function merge(local, remote) {
     // As with grammar: only when either side has any.
     ...(local.hooks || remote.hooks ? { hooks: mergeHooks(local.hooks, remote.hooks) } : {}),
     ...(local.units || remote.units ? { units: mergeUnits(local.units, remote.units) } : {}),
+    // Verb endings records: per tense and kind, the later answer wins.
+    ...(local.drills || remote.drills ? { drills: mergeGrammar(local.drills, remote.drills) } : {}),
     // Flags: per sentence, the later change wins, taking one off included.
     ...(local.flags || remote.flags ? { flags: mergeFlags(local.flags, remote.flags) } : {}),
   };
