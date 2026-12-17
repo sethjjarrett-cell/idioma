@@ -176,6 +176,22 @@ for (const s of sentences) {
 }
 ok('none of those either', regional.length === 0, regional.join(' | '));
 
+/* When a word's Spanish changes, Spain's word for Colombia's, its sentences
+   have to change with it, or a gap card asks for the old word under the new
+   one: papelera on the card, caneca in the gap. A noun or adjective's gap
+   starts the way the word does (luz and luces, once z is c), which catches
+   a sentence left behind without tripping over plurals and endings. Verbs
+   and phrases change too much to check this way. */
+const leftBehind = [];
+for (const s of sentences) {
+  const w = byId.get(s.wordId);
+  if (!w || !s.answer || w.pos === 'verb' || w.pos === 'phrase') continue;
+  const fold = (t) => E.normalise(t).replace(/z/g, 'c');
+  const stem = fold(w.es).replace(/^(el|la|los|las|un|una) /, '').slice(0, 3);
+  if (!fold(s.answer).includes(stem)) leftBehind.push(`${s.id}: ${w.es}, gap ${s.answer}`);
+}
+ok('every sentence asks for the word it is filed under', leftBehind.length === 0, leftBehind.join(' | '));
+
 console.log('--- the English side ---');
 /* Contractions are fine in speech and wrong here: the bank is written out in
    full everywhere else, and a learner typing "do not" for "don't" would be

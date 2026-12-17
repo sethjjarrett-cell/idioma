@@ -302,7 +302,7 @@
 {"sentenceOnly":true,"wordId":"negro","sent":{"es":"En mi dormitorio todo es blanco y {negro}.","en":"Everything is black and white in my bedroom."}}
 {"sentenceOnly":true,"wordId":"blanco","sent":{"es":"Solo como carne {blanca}.","en":"I only eat white meat."}}
 {"sentenceOnly":true,"wordId":"contento","sent":{"es":"No sé si estar {contento} o no.","en":"I do not know whether to be happy or not."}}
-{"sentenceOnly":true,"wordId":"enojado","sent":{"es":"Su novio estaba muy {enojado} con ella.","en":"Her boyfriend was really angry at her."}}
+{"sentenceOnly":true,"wordId":"enojado","sent":{"es":"Su novio estaba muy {enfadado} con ella.","en":"Her boyfriend was really angry at her."}}
 {"sentenceOnly":true,"wordId":"preocupado","sent":{"es":"Él no parecía estar {preocupado} por eso.","en":"He did not seem to be worried about this."}}
 {"sentenceOnly":true,"wordId":"nervioso","sent":{"es":"Estoy demasiado {nervioso} como para comer algo.","en":"I am too nervous to eat anything."}}
 {"sentenceOnly":true,"wordId":"aburrido","sent":{"es":"Él estaba {aburrido} de su familia.","en":"He was bored with his family."}}

@@ -1750,7 +1750,7 @@ const VOCAB = {
     {"id":"g0739","wordId":"negro","es":"En mi dormitorio todo es blanco y {negro}.","answer":"negro","en":"Everything is black and white in my bedroom."},
     {"id":"g0740","wordId":"blanco","es":"Solo como carne {blanca}.","answer":"blanca","en":"I only eat white meat."},
     {"id":"g0741","wordId":"contento","es":"No sé si estar {contento} o no.","answer":"contento","en":"I do not know whether to be happy or not."},
-    {"id":"g0742","wordId":"enojado","es":"Su novio estaba muy {enojado} con ella.","answer":"enojado","en":"Her boyfriend was really angry at her."},
+    {"id":"g0742","wordId":"enojado","es":"Su novio estaba muy {enfadado} con ella.","answer":"enfadado","en":"Her boyfriend was really angry at her."},
     {"id":"g0743","wordId":"preocupado","es":"Él no parecía estar {preocupado} por eso.","answer":"preocupado","en":"He did not seem to be worried about this."},
     {"id":"g0744","wordId":"nervioso","es":"Estoy demasiado {nervioso} como para comer algo.","answer":"nervioso","en":"I am too nervous to eat anything."},
     {"id":"g0745","wordId":"aburrido","es":"Él estaba {aburrido} de su familia.","answer":"aburrido","en":"He was bored with his family."},
@@ -2401,7 +2401,7 @@ window.VOCAB = VOCAB;
    Applied here because this file always loads straight after it. */
 const SEED_FIXES = {
   words: {"tinto":{"es":"café solo","note":"m. A black coffee. In Colombia you ask for un tinto, but in Spain un tinto is a glass of red wine."},"tocineta":{"es":"beicon","note":"m. Also written bacon. Colombia says tocineta, and much of Latin America tocino."},"caneca":{"es":"papelera","note":"f. A bin indoors. A big one outside is un cubo de basura. Colombia says caneca."},"habitacion":{"note":"f. In Latin America cuarto is very common for room or bedroom."},"pinta":{"note":"f. Not much of a thing outside pubs for tourists. In Spain ask for una caña, a small draught beer, or just una cerveza."},"alli":{"note":"Latin America often uses allá."},"aqui":{"note":"Latin America often uses acá."},"por-supuesto":{"note":"Claro is the everyday version."},"siguiente-en-la-fila":{"note":"la fila is the queue. Spain more often says la cola: ¿quién es el último?, who is last in the queue?"},"alquilar":{"note":"Latin America also says arrendar."},"coger":{"note":"The everyday verb in Spain: coger el autobús, coger el teléfono. Vulgar in Mexico and Argentina, where tomar is safer."},"beber":{"note":"In Latin America tomar is the usual verb for drinking."}},
-  sentences: {"s048":{"es":"Un {café solo}, por favor.","en":"A black coffee, please.","answer":"café solo"}},
+  sentences: {"s048":{"es":"Un {café solo}, por favor.","en":"A black coffee, please.","answer":"café solo"},"s049":{"es":"Quiero huevos con {beicon}.","en":"I want eggs with bacon.","answer":"beicon"},"s046":{"es":"¿Dónde está la {papelera}?","en":"Where is the bin?","answer":"papelera"}},
 };
 if (typeof SEED !== "undefined") {
   for (const w of SEED.vocabulary) if (SEED_FIXES.words[w.id]) Object.assign(w, SEED_FIXES.words[w.id]);
