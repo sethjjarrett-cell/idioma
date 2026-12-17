@@ -4031,14 +4031,24 @@
     let seen = 0, right = 0, wrong = 0, almost = 0, atCeiling = 0;
     for (const w of all) {
       const p = prog(w.id);
-      counts[Engine.bandForLevel(p.level).key] += 1;
-      if (p.timesSeen) seen += 1;
+      /* Only words you have met go in a band. A word never seen sits at level
+         1, which is the recognition band, and counting it there put 877
+         unmet words under Recognition beside 238 words seen. */
+      if (p.timesSeen) {
+        counts[Engine.bandForLevel(p.level).key] += 1;
+        seen += 1;
+      }
       right += p.totalCorrect;
       wrong += p.totalWrong;
       almost += p.totalAlmost || 0;
       if (p.level >= Engine.CONFIG.BAND_CLOZE_TOP) atCeiling += 1;
     }
-    const total = all.length || 1;
+    // The bars share out the words you have met; the rest are a line of their own.
+    const total = seen || 1;
+    const unmet = all.length - seen;
+    $("bands-title").textContent = seen
+      ? `Where your ${seen} ${seen === 1 ? "word sits" : "words sit"}`
+      : "Where your words sit";
 
     $("band-bars").innerHTML = [
       ["Recognition", "L1 to L3", counts.recognition, ""],
@@ -4049,7 +4059,10 @@
         <div class="band-name">${name}<div class="muted small">${range}</div></div>
         <div class="band-track"><i class="${cls}" style="width:${(n / total) * 100}%"></i></div>
         <div class="band-count">${n}</div>
-      </div>`).join("");
+      </div>`).join("")
+      + `<p class="muted small bands-unmet">${seen
+        ? `${unmet} of the ${all.length} words in the bank not met yet.`
+        : `None of the ${all.length} words in the bank met yet: start a round and they will appear here.`}</p>`;
 
     const answered = right + wrong;
     $("progress-stats").innerHTML = [

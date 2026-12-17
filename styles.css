@@ -873,6 +873,7 @@ table.bank .row-actions .btn:active { transform: translateY(2px); box-shadow: no
 .band-track i.b2 { background: #ffa94d; }
 .band-track i.b3 { background: var(--good); }
 .band-count { width: 74px; text-align: right; font: 800 14px var(--round); flex: none; }
+.bands-unmet { margin: 4px 0 0; }
 
 /* ------------------------------ mobile ------------------------------ */
 
