@@ -7,8 +7,8 @@
    phrase is what the teaching card leads with and what the verdict shows.
 
    Covers the core of the teaching order, the words that make up most of
-   everyday speech. Set phrases (por favor, ¿me regala?) are chunks already
-   and need nothing here. Colombian usage where it differs.
+   everyday speech. Set phrases (por favor, ¿me pone?) are chunks already
+   and need nothing here. Spain's usage where it differs.
 
    Shape: { [wordId]: [spanish, english] }. The word itself is in {braces},
    in whatever form the phrase needs, as the sentences do. tests/test-chunks
@@ -109,7 +109,7 @@ window.CHUNKS = {
   esto: ["¿qué es {esto}?", "what's this?"],
   eso: ["{eso} es", "that's it, exactly"],
   este: ["{este} fin de semana", "this weekend"],
-  ese: ["{ese} carro", "that car"],
+  ese: ["{ese} coche", "that car"],
   aqui: ["{aquí} está", "here it is"],
   alli: ["{allí} está", "there it is"],
   cerca: ["{cerca} de aquí", "near here"],
@@ -127,7 +127,7 @@ window.CHUNKS = {
   te: ["{te} llamo luego", "I'll call you later"],
   le: ["{le} digo", "I'll tell him"],
   nos: ["{nos} vemos", "see you"],
-  su: ["¿es {su} carro?", "is it your car?"],
+  su: ["¿es {su} coche?", "is it your car?"],
   mi: ["{mi} casa", "my house"],
   nuestro: ["{nuestro} amigo", "our friend"],
 
@@ -218,17 +218,17 @@ window.CHUNKS = {
   pollo: ["arroz con {pollo}", "chicken and rice"],
   arroz: ["{arroz} con pollo", "chicken and rice"],
   huevo: ["arroz con {huevo}", "rice with egg"],
-  fruta: ["un jugo de {fruta}", "a fruit juice"],
+  fruta: ["un zumo de {fruta}", "a fruit juice"],
   leche: ["café con {leche}", "white coffee"],
   cerveza: ["una {cerveza} fría", "a cold beer"],
-  jugo: ["un {jugo} de naranja", "an orange juice"],
+  jugo: ["un {zumo} de naranja", "an orange juice"],
   sal: ["sin {sal}", "without salt"],
   azucar: ["sin {azúcar}, por favor", "no sugar, please"],
   sopa: ["una {sopa} de pollo", "a chicken soup"],
   plato: ["el {plato} del día", "the dish of the day"],
   mesa: ["una {mesa} para dos", "a table for two"],
-  tocineta: ["huevos con {tocineta}", "bacon and eggs"],
-  tinto: ["¿me regala un {tinto}?", "could I have a black coffee?"],
+  tocineta: ["huevos con {beicon}", "bacon and eggs"],
+  tinto: ["un {café solo}, por favor", "a black coffee, please"],
   hambre: ["tengo {hambre}", "I'm hungry"],
   cocinar: ["me gusta {cocinar}", "I like cooking"],
 
@@ -257,8 +257,10 @@ window.CHUNKS = {
   lugar: ["un {lugar} bonito", "a nice place"],
   camino: ["en {camino}", "on the way"],
   salida: ["¿dónde está la {salida}?", "where's the exit?"],
-  carro: ["en {carro}", "by car"],
+  carro: ["en {coche}", "by car"],
   bus: ["en {bus}", "by bus"],
+  autobus: ["en {autobús}", "by bus"],
+  billete: ["un {billete} de tren", "a train ticket"],
   taxi: ["voy en {taxi}", "I'm going by taxi"],
   avion: ["en {avión}", "by plane"],
   viaje: ["¡buen {viaje}!", "have a good trip!"],
@@ -284,9 +286,9 @@ window.CHUNKS = {
   bano: ["¿dónde está el {baño}?", "where's the toilet?"],
   ropa: ["lavar la {ropa}", "to do the washing"],
   luz: ["se fue la {luz}", "the power's gone off"],
-  caneca: ["a la {caneca}", "in the bin"],
+  caneca: ["a la {papelera}", "in the bin"],
   bolsa: ["¿quiere {bolsa}?", "do you want a bag?"],
-  alquilar: ["{alquilar} un carro", "to hire a car"],
+  alquilar: ["{alquilar} un coche", "to hire a car"],
   dormir: ["voy a {dormir}", "I'm going to sleep"],
 
   // Describing things
@@ -336,7 +338,7 @@ window.CHUNKS = {
   triste: ["estoy {triste}", "I'm sad"],
   cansado: ["estoy muy {cansado}", "I'm really tired"],
   contento: ["estoy {contento}", "I'm happy"],
-  enojado: ["¿estás {enojado}?", "are you angry?"],
+  enojado: ["¿estás {enfadado}?", "are you angry?"],
   preocupado: ["no estés {preocupado}", "don't worry"],
   nervioso: ["estoy {nervioso}", "I'm nervous"],
   aburrido: ["estoy {aburrido}", "I'm bored"],
@@ -388,10 +390,10 @@ window.CHUNKS = {
   tocar: ["te {toca}", "it's your turn"],
   deber: ["¿cuánto le {debo}?", "how much do I owe you?"],
   traer: ["¿me {trae} la cuenta?", "could you bring me the bill?"],
-  prestar: ["¿me {prestas} tu carro?", "can you lend me your car?"],
+  prestar: ["¿me {prestas} tu coche?", "can you lend me your car?"],
   intentar: ["voy a {intentar}", "I'll try"],
   ganar: ["{ganamos}", "we won"],
-  perder: ["{perdí} el bus", "I missed the bus"],
+  perder: ["{perdí} el autobús", "I missed the bus"],
   cambiar: ["¿puedo {cambiar} esto?", "can I change this?"],
   mandar: ["te {mando} un mensaje", "I'll send you a message"],
   preguntar: ["¿te puedo {preguntar} algo?", "can I ask you something?"],

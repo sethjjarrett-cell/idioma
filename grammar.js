@@ -27,7 +27,7 @@ window.GRAMMAR = {
       blurb: "Two verbs for to be, and the mistake every learner makes first.",
       explain: [
         "Spanish splits to be in two. ser is for what something is: who someone is, what they do, where they are from, what something is made of, the time and the date.",
-        "estar is for how something is and where it is: moods and feelings, health, a state that could change, and location. Even a place that will never move takes estar: Bogotá está en Colombia.",
+        "estar is for how something is and where it is: moods and feelings, health, a state that could change, and location. Even a place that will never move takes estar: Madrid está en España.",
         "A handful of adjectives change meaning with the verb. Es aburrido is he is boring; está aburrido is he is bored. Es listo is clever; está listo is ready.",
       ],
       examples: [
@@ -46,7 +46,7 @@ window.GRAMMAR = {
         { es: "___ las tres de la tarde.", en: "It is three in the afternoon.", options: ["Son", "Están"], answer: "Son", why: "The time always takes ser." },
         { es: "Mi novia ___ muy inteligente.", en: "My girlfriend is very clever.", options: ["es", "está"], answer: "es", why: "A characteristic of a person: ser." },
         { es: "El museo ___ cerrado hoy.", en: "The museum is closed today.", options: ["es", "está"], answer: "está", why: "Closed is a state it is in today: estar." },
-        { es: "Medellín ___ en Colombia.", en: "Medellín is in Colombia.", options: ["es", "está"], answer: "está", why: "Location takes estar, even for a city that will never move." },
+        { es: "Sevilla ___ en España.", en: "Seville is in Spain.", options: ["es", "está"], answer: "está", why: "Location takes estar, even for a city that will never move." },
         { es: "La mesa ___ de madera.", en: "The table is made of wood.", options: ["es", "está"], answer: "es", why: "What something is made of: ser." },
         { es: "Ya ___ listos, vámonos.", en: "We are ready now, let us go.", options: ["somos", "estamos"], answer: "estamos", why: "estar listo is to be ready. ser listo would mean to be clever." },
         { es: "La boda ___ en la iglesia del pueblo.", en: "The wedding is in the town church.", options: ["es", "está"], answer: "es", why: "An event taking place uses ser, even with a place: la fiesta es aquí." },
@@ -74,7 +74,7 @@ window.GRAMMAR = {
         { es: "¿___ hambre?", en: "Are you hungry?", options: ["Eres", "Estás", "Tienes"], answer: "Tienes", why: "Hunger is had: tener hambre." },
         { es: "Mi hermana ___ miedo de los perros.", en: "My sister is afraid of dogs.", options: ["es", "está", "tiene"], answer: "tiene", why: "Fear is had: tener miedo." },
         { es: "Abre la ventana, ___ mucho calor.", en: "Open the window, I am really hot.", options: ["estoy", "tengo", "soy"], answer: "tengo", why: "A person feeling hot: tener calor. Estoy caliente means something else." },
-        { es: "En Bogotá siempre ___ frío por la noche.", en: "In Bogotá I am always cold at night.", options: ["estoy", "tengo", "soy"], answer: "tengo", why: "Feeling cold: tener frío." },
+        { es: "En la sierra siempre ___ frío por la noche.", en: "In the mountains I am always cold at night.", options: ["estoy", "tengo", "soy"], answer: "tengo", why: "Feeling cold: tener frío." },
         { es: "Lo siento, ___ prisa.", en: "Sorry, I am in a hurry.", options: ["tengo", "estoy", "soy"], answer: "tengo", why: "Being in a hurry: tener prisa." },
         { es: "Tú ___ razón.", en: "You are right.", options: ["eres", "estás", "tienes"], answer: "tienes", why: "Being right: tener razón." },
         { es: "Los niños ___ sueño.", en: "The children are sleepy.", options: ["son", "están", "tienen"], answer: "tienen", why: "Being sleepy: tener sueño." },
@@ -89,7 +89,7 @@ window.GRAMMAR = {
       explain: [
         "Most nouns ending in o are masculine and most ending in a are feminine, but learn every noun with its article, el or la, as one unit.",
         "The famous exceptions: el día, el mapa, el problema, el idioma, el sofá are masculine; la mano, la radio, la foto, la moto are feminine.",
-        "Articles and adjectives agree in gender and in number: el carro rojo, la casa roja, los carros rojos, las casas rojas. Adjectives ending in e or a consonant only change for the plural: el carro grande, la casa grande.",
+        "Articles and adjectives agree in gender and in number: el coche rojo, la casa roja, los coches rojos, las casas rojas. Adjectives ending in e or a consonant only change for the plural: el coche grande, la casa grande.",
         "A feminine noun starting with a stressed a takes el in the singular, just for the sound: el agua, el águila. It is still feminine: el agua está fría.",
       ],
       examples: [
@@ -118,16 +118,16 @@ window.GRAMMAR = {
       short: "adjectives",
       blurb: "After the noun, mostly. A red car is a car red.",
       explain: [
-        "Describing adjectives normally come after the noun: un carro rojo, una casa grande, un hombre alto.",
+        "Describing adjectives normally come after the noun: un coche rojo, una casa grande, un hombre alto.",
         "Words of quantity come before: mucho, poco, otro, cada, primero and the numbers: muchos días, otra vez, tres cervezas.",
         "A few common adjectives can come before, and shorten when they do: bueno to buen, malo to mal, grande to gran. Un buen amigo is a good friend. Un gran amigo is a great friend; un amigo grande is a big one.",
       ],
       examples: [
-        ["Tengo un carro rojo.", "I have a red car."],
+        ["Tengo un coche rojo.", "I have a red car."],
         ["Es un buen restaurante.", "It is a good restaurant."],
         ["Necesito otra cerveza.", "I need another beer."],
       ],
-      mistake: ["Un rojo carro.", "Un carro rojo.", "Colour goes after the noun."],
+      mistake: ["Un rojo coche.", "Un coche rojo.", "Colour goes after the noun."],
       items: [
         { es: "Compré ___.", en: "I bought a red shirt.", options: ["una camisa roja", "una roja camisa"], answer: "una camisa roja", why: "Colours go after the noun." },
         { es: "Es un ___ amigo.", en: "He is a good friend.", options: ["bueno", "buen"], answer: "buen", why: "bueno shortens to buen before a masculine noun." },
@@ -158,7 +158,7 @@ window.GRAMMAR = {
       mistake: ["Yo gusto la pizza.", "Me gusta la pizza.", "The pizza is the subject; you are the one it pleases."],
       items: [
         { es: "Me ___ el café colombiano.", en: "I like Colombian coffee.", options: ["gusta", "gustan", "gusto"], answer: "gusta", why: "One thing liked: gusta." },
-        { es: "Me ___ las arepas.", en: "I like arepas.", options: ["gusta", "gustan"], answer: "gustan", why: "More than one thing liked: gustan." },
+        { es: "Me ___ las tapas.", en: "I like tapas.", options: ["gusta", "gustan"], answer: "gustan", why: "More than one thing liked: gustan." },
         { es: "¿Te ___ bailar?", en: "Do you like dancing?", options: ["gusta", "gustas", "gustan"], answer: "gusta", why: "An activity is singular: te gusta bailar." },
         { es: "A mi hermano ___ gusta el fútbol.", en: "My brother likes football.", options: ["le", "lo", "se"], answer: "le", why: "Someone else: le gusta. a mi hermano just makes clear who." },
         { es: "___ encanta esta canción.", en: "We love this song.", options: ["Nos", "Nosotros", "Les"], answer: "Nos", why: "We: nos encanta." },
@@ -174,8 +174,8 @@ window.GRAMMAR = {
       short: "por / para",
       blurb: "Both mean for, and they are not interchangeable.",
       explain: [
-        "para looks ahead, to a goal: who something is for, where you are heading, what something is for, a deadline. Es para ti; salgo para Cali; estudio para aprender; para el lunes.",
-        "por looks back, at a cause or a route: why something happened, what you paid or swapped, how long, the way through, and per. Gracias por todo; lo compré por diez mil; por dos horas; por el parque; dos veces por semana.",
+        "para looks ahead, to a goal: who something is for, where you are heading, what something is for, a deadline. Es para ti; salgo para Sevilla; estudio para aprender; para el lunes.",
+        "por looks back, at a cause or a route: why something happened, what you paid or swapped, how long, the way through, and per. Gracias por todo; lo compré por diez euros; por dos horas; por el parque; dos veces por semana.",
         "A test that works most of the time: if you could say in order to or intended for, it is para. If you could say because of, in exchange for or through, it is por.",
       ],
       examples: [
@@ -189,8 +189,8 @@ window.GRAMMAR = {
         { es: "Este regalo es ___ ti.", en: "This present is for you.", options: ["por", "para"], answer: "para", why: "Who something is intended for: para." },
         { es: "Gracias ___ todo.", en: "Thanks for everything.", options: ["por", "para"], answer: "por", why: "Thanks are for something that was done: por." },
         { es: "Estudio ___ ser ingeniero.", en: "I am studying to be an engineer.", options: ["por", "para"], answer: "para", why: "In order to: para." },
-        { es: "Lo compré ___ veinte mil pesos.", en: "I bought it for twenty thousand pesos.", options: ["por", "para"], answer: "por", why: "In exchange for money: por." },
-        { es: "Mañana salgo ___ Cartagena.", en: "Tomorrow I leave for Cartagena.", options: ["por", "para"], answer: "para", why: "A destination: para." },
+        { es: "Lo compré ___ veinte euros.", en: "I bought it for twenty euros.", options: ["por", "para"], answer: "por", why: "In exchange for money: por." },
+        { es: "Mañana salgo ___ Barcelona.", en: "Tomorrow I leave for Barcelona.", options: ["por", "para"], answer: "para", why: "A destination: para." },
         { es: "Caminamos ___ el parque.", en: "We walked through the park.", options: ["por", "para"], answer: "por", why: "Through or along a place: por." },
         { es: "Necesito el informe ___ el lunes.", en: "I need the report by Monday.", options: ["por", "para"], answer: "para", why: "A deadline: para." },
         { es: "Viví en Londres ___ dos años.", en: "I lived in London for two years.", options: ["por", "para"], answer: "por", why: "A length of time: por, or nothing at all." },
@@ -246,7 +246,7 @@ window.GRAMMAR = {
       mistake: ["Hay el banco en la esquina.", "El banco está en la esquina.", "A particular bank: está."],
       items: [
         { es: "¿___ un cajero por aquí?", en: "Is there a cash machine around here?", options: ["Hay", "Está"], answer: "Hay", why: "Asking whether one exists, with un: hay." },
-        { es: "¿Dónde ___ mi celular?", en: "Where is my phone?", options: ["hay", "está"], answer: "está", why: "Where a particular thing is: está." },
+        { es: "¿Dónde ___ mi móvil?", en: "Where is my phone?", options: ["hay", "está"], answer: "está", why: "Where a particular thing is: está." },
         { es: "___ muchos turistas en diciembre.", en: "There are lots of tourists in December.", options: ["Hay", "Están"], answer: "Hay", why: "There are, saying they exist: hay, which never goes plural." },
         { es: "Los niños ___ en el parque.", en: "The children are in the park.", options: ["hay", "están"], answer: "están", why: "Where particular people are: están." },
         { es: "En la nevera ___ dos cervezas.", en: "There are two beers in the fridge.", options: ["hay", "están"], answer: "hay", why: "With a number, saying they exist: hay." },
@@ -299,7 +299,7 @@ window.GRAMMAR = {
       ],
       mistake: ["Voy comer.", "Voy a comer.", "The a is never left out."],
       items: [
-        { es: "Mañana ___ a viajar a Cali.", en: "Tomorrow I am going to travel to Cali.", options: ["voy", "vas", "va"], answer: "voy", why: "I: voy a." },
+        { es: "Mañana ___ a viajar a Valencia.", en: "Tomorrow I am going to travel to Valencia.", options: ["voy", "vas", "va"], answer: "voy", why: "I: voy a." },
         { es: "¿Qué ___ a hacer hoy?", en: "What are you going to do today?", options: ["voy", "vas", "vamos"], answer: "vas", why: "You: vas a." },
         { es: "Creo que ___ a llover.", en: "I think it is going to rain.", options: ["va", "van", "vas"], answer: "va", why: "It: va a llover." },
         { es: "Nosotros ___ a cenar en casa.", en: "We are going to have dinner at home.", options: ["vamos", "van", "va"], answer: "vamos", why: "We: vamos a." },
@@ -319,8 +319,8 @@ window.GRAMMAR = {
         "Words that push towards the preterite: ayer, anoche, una vez, el año pasado. Words that push towards the imperfect: siempre, todos los días, de niño, mientras.",
       ],
       examples: [
-        ["Ayer comí arepas.", "Yesterday I ate arepas."],
-        ["De niño comía arepas todos los días.", "As a child I ate arepas every day."],
+        ["Ayer comí paella.", "Yesterday I ate paella."],
+        ["De niño comía paella todos los domingos.", "As a child I ate paella every Sunday."],
         ["Estaba en la ducha cuando llamaste.", "I was in the shower when you called."],
         ["Eran las diez cuando llegamos.", "It was ten o'clock when we arrived."],
       ],
@@ -334,9 +334,9 @@ window.GRAMMAR = {
         { es: "___ mucho calor esa noche.", en: "It was very hot that night.", options: ["Hizo", "Hacía"], answer: "Hacía", why: "Weather as the setting of a scene: imperfect." },
         { es: "Anoche ___ una película muy buena.", en: "Last night I watched a very good film.", options: ["vi", "veía"], answer: "vi", why: "Anoche, a finished event: preterite." },
         { es: "Mientras yo cocinaba, mi novia ___ música.", en: "While I was cooking, my girlfriend was listening to music.", options: ["escuchó", "escuchaba"], answer: "escuchaba", why: "Two things going on at once, mientras: imperfect." },
-        { es: "Viví en Londres dos años y luego ___ a Colombia.", en: "I lived in London for two years and then went back to Colombia.", options: ["volví", "volvía"], answer: "volví", why: "A sequence of finished events: preterite." },
+        { es: "Viví en Londres dos años y luego ___ a España.", en: "I lived in London for two years and then went back to Spain.", options: ["volví", "volvía"], answer: "volví", why: "A sequence of finished events: preterite." },
         { es: "Mi abuelo siempre me ___ historias.", en: "My grandfather always used to tell me stories.", options: ["contó", "contaba"], answer: "contaba", why: "siempre, a repeated habit: imperfect." },
-        { es: "El año pasado ___ a Colombia por primera vez.", en: "Last year I went to Colombia for the first time.", options: ["fui", "iba"], answer: "fui", why: "A single trip, por primera vez: preterite." },
+        { es: "El año pasado ___ a España por primera vez.", en: "Last year I went to Spain for the first time.", options: ["fui", "iba"], answer: "fui", why: "A single trip, por primera vez: preterite." },
       ],
     },
     {
@@ -417,7 +417,7 @@ window.GRAMMAR = {
         { es: "Espero que ___ bien.", en: "I hope you are well.", options: ["estás", "estés"], answer: "estés", why: "After espero que: subjunctive." },
         { es: "Quiero que ___ a la fiesta.", en: "I want you to come to the party.", options: ["vienes", "vengas"], answer: "vengas", why: "Wanting someone else to do something: subjunctive." },
         { es: "Ojalá no ___ mañana.", en: "I hope it does not rain tomorrow.", options: ["llueve", "llueva"], answer: "llueva", why: "ojalá always takes the subjunctive." },
-        { es: "Cuando ___ a Bogotá, llámame.", en: "When you get to Bogotá, call me.", options: ["llegas", "llegues"], answer: "llegues", why: "cuando about something still to happen: subjunctive." },
+        { es: "Cuando ___ a Madrid, llámame.", en: "When you get to Madrid, call me.", options: ["llegas", "llegues"], answer: "llegues", why: "cuando about something still to happen: subjunctive." },
         { es: "Creo que ___ verdad.", en: "I think it is true.", options: ["es", "sea"], answer: "es", why: "Believing something is true is not a doubt: indicative." },
         { es: "No creo que ___ verdad.", en: "I do not think it is true.", options: ["es", "sea"], answer: "sea", why: "Doubting it: subjunctive." },
         { es: "Mi mamá quiere que yo ___ más.", en: "My mum wants me to eat more.", options: ["como", "coma"], answer: "coma", why: "Someone wanting someone else to act: subjunctive. er verbs take a." },
@@ -431,14 +431,14 @@ window.GRAMMAR = {
       blurb: "Words that look English and mean something else.",
       explain: [
         "Spanish and English share thousands of words, which is a gift until one of them betrays you. These are the ones that cause real embarrassment or real confusion.",
-        "embarazada is pregnant, not embarrassed: that is avergonzado, or in Colombia, qué pena. éxito is success, not exit: that is salida. librería is a bookshop; a library is a biblioteca.",
+        "embarazada is pregnant, not embarrassed: that is avergonzado, or ¡qué vergüenza! éxito is success, not exit: that is salida. librería is a bookshop; a library is a biblioteca.",
         "actualmente is currently, not actually: that is en realidad. recordar is to remember; to record is grabar. molestar is to bother. sensible is sensitive; sensible is sensato.",
       ],
       examples: [
         ["Estoy embarazada.", "I am pregnant."],
         ["¡Qué pena!", "How embarrassing!"],
         ["¿Dónde está la salida?", "Where is the exit?"],
-        ["Actualmente vivo en Medellín.", "I currently live in Medellín."],
+        ["Actualmente vivo en Madrid.", "I currently live in Madrid."],
       ],
       mistake: ["Estoy embarazado por el error.", "Estoy avergonzado por el error.", "embarazada is pregnant."],
       items: [

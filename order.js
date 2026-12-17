@@ -88,14 +88,14 @@ const TEACHING_ORDER = [
   "tocineta", "hambre", "cocinar",
 
   /* Money and shopping */
-  "dinero", "plata", "precio", "cuenta", "tienda", "mercado", "caro",
+  "dinero", "precio", "cuenta", "tienda", "mercado", "caro",
   "barato", "comprar", "vender", "pagar", "cambio", "con-tarjeta",
   "en-efectivo", "siguiente-en-la-fila", "pinta",
 
   /* Out in the world */
   "casa", "calle", "ciudad", "centro", "pais", "mundo", "lugar",
-  "camino", "salida", "carro", "bus", "taxi", "avion", "viaje", "hotel",
-  "aeropuerto", "maleta", "boleto", "caminar", "viajar", "playa",
+  "camino", "salida", "carro", "autobus", "taxi", "avion", "viaje", "hotel",
+  "aeropuerto", "maleta", "billete", "caminar", "viajar", "playa",
   "montana", "rio",
 
   /* At home */
@@ -155,7 +155,7 @@ const TEACHING_ORDER = [
   "biblioteca", "abogado", "puesto",
 
   /* Getting about */
-  "tren", "autobus", "estacion", "barco", "bicicleta", "caballo",
+  "tren", "bus", "estacion", "barco", "bicicleta", "caballo",
   "pueblo", "edificio", "sitio", "parque", "jardin", "banco",
   "restaurante", "hospital", "extranjero", "vuelta",
 
@@ -225,7 +225,7 @@ const TEACHING_ORDER = [
 
   /* People, and the body when something is wrong with it. */
   "apellido", "padres", "abuela", "primo", "tio", "tia", "sobrino",
-  "nieto", "pareja", "chica", "parce", "cliente", "companero", "policia",
+  "nieto", "pareja", "chica", "cliente", "companero", "policia",
   "mesero", "conductor", "enfermera", "ingeniero", "invitado", "dueno",
   "cuerpo", "brazo", "pierna", "espalda", "diente", "nariz", "oreja",
   "cuello", "dedo", "estomago", "piel", "sangre", "rodilla", "hombro",
@@ -251,7 +251,7 @@ const TEACHING_ORDER = [
   "trancon", "trafico", "parada", "metro", "pasaje", "vuelo", "pasaporte",
   "reserva", "mapa", "direccion", "norte", "sur", "oriente", "occidente",
   "puente", "carretera", "mar", "isla", "gasolina", "moto", "camion",
-  "parqueadero", "turista", "guia", "cajero", "billete", "moneda",
+  "parqueadero", "turista", "guia", "cajero", "boleto", "moneda",
   "tarjeta", "efectivo",
 
   /* Months, seasons and telling the time. */
@@ -275,7 +275,7 @@ const TEACHING_ORDER = [
   "borracho", "agradecido", "harto", "confundido", "ancho", "delgado",
   "gordo", "pesado", "oscuro", "mojado", "seco", "suave", "vacio",
   "comodo", "anterior", "correcto", "perfecto", "increible", "genial",
-  "terrible", "chevere", "gris", "morado", "rosado", "marron", "color",
+  "terrible", "gris", "morado", "rosado", "marron", "color",
   "alegria", "carino", "esperanza", "verguenza", "rabia", "estres",
   "paciencia", "sorpresa", "duda", "confianza", "paz",
 
@@ -289,23 +289,27 @@ const TEACHING_ORDER = [
   "mochila", "talla", "paraguas",
 
   /* Everyday expressions. */
-  "encantado", "que-te-vaya-bien", "cuidate", "a-la-orden",
+  "encantado", "que-te-vaya-bien", "cuidate",
   "puede-repetir", "habla-ingles", "no-pasa-nada", "no-hay-problema",
   "de-acuerdo", "claro-que-si", "que-pena", "buen-provecho",
   "feliz-cumpleanos", "felicitaciones", "dios-mio", "auxilio",
   "me-robaron", "estoy-perdido", "me-siento-mal", "tengo-prisa",
   "tengo-que-irme", "hace-calor", "hace-frio", "hace-buen-tiempo",
-  "que-pasa", "quiubo", "que-mas", "todo-bien", "que-bien", "que-rico",
+  "que-pasa", "todo-bien", "que-bien", "que-rico",
   "me-da-igual", "tengo-ganas", "vamonos", "ya-voy", "un-momento",
-  "ahora-mismo", "ahorita", "por-fin", "al-final", "en-serio",
+  "ahora-mismo", "por-fin", "al-final", "en-serio",
   "por-cierto", "o-sea", "por-ejemplo", "mas-o-menos", "poco-a-poco",
   "sobre-todo", "de-verdad", "como-se-dice", "a-que-te-dedicas",
   "cuantos-anos-tienes", "estoy-aprendiendo", "hablo-un-poco",
   "bienvenido", "buen-viaje", "que-descanses", "hasta-manana",
   "me-puede-ayudar", "donde-queda", "siga-derecho", "me-deja-aqui",
   "cuanto-se-demora", "para-llevar", "que-me-recomienda", "que-pereza",
-  "pilas", "de-una", "me-parece-bien", "que-opinas", "creo-que-si",
+  "me-parece-bien", "que-opinas", "creo-que-si",
   "creo-que-no", "animo", "que-lastima", "lo-que-sea", "no-te-preocupes",
+
+  /* Regional: Latin American, mostly Colombian. Worth knowing if you go
+     there, and not needed before then, so they come last, at the tail of B2. */
+  "plata", "parce", "chevere", "a-la-orden", "quiubo", "que-mas", "ahorita", "pilas", "de-una",
 ];
 
 /* id to position, built once. Anything unlisted sorts last. */

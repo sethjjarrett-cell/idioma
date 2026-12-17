@@ -2,10 +2,9 @@
 
    The browser's speech synthesis, which costs nothing, needs no network and
    works offline on an iPhone. The quality is whatever the device ships: on an
-   iPhone a good Mexican or Spanish voice, on a laptop usually Google's. There
-   is rarely a Colombian voice anywhere, so the order below goes Colombian,
-   then Latin American, then any Spanish, and Spain's last: a Mexican accent
-   is a far better model for Bogotá than a Madrid one.
+   iPhone a good Mexican or Spanish voice, on a laptop usually Google's. The
+   app teaches Spain's Spanish first, so the order below goes Spain, then
+   Latin American, then any Spanish at all.
 
    No DOM here beyond the speech API itself. app.js decides when to speak and
    what; this file decides how.
@@ -43,7 +42,7 @@
 
   // Most wanted first. Compared lower case, with an underscore read as a
   // hyphen, since Android writes es_CO.
-  const PREFER = ["es-co", "es-419", "es-us", "es-mx"];
+  const PREFER = ["es-es", "es-419", "es-mx", "es-us"];
 
   let voices = [];
   const load = () => {
@@ -69,8 +68,7 @@
       const here = es.filter((v) => langOf(v) === want);
       if (here.length) return best(here);
     }
-    const notSpain = es.filter((v) => langOf(v) !== "es-es");
-    return best(notSpain.length ? notSpain : es);
+    return best(es);
   }
 
   let current = null;
@@ -102,7 +100,7 @@
     if (voice) u.voice = voice;
     // Set even with no voice found: given a language, most browsers pick a
     // Spanish voice of their own rather than reading it out in English.
-    u.lang = voice ? voice.lang : "es-CO";
+    u.lang = voice ? voice.lang : "es-ES";
     u.rate = options.slow ? RATE_SLOW : RATE;
     return u;
   }

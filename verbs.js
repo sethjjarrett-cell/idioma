@@ -12,14 +12,14 @@
    derived, because the whole point of an irregular is that the rule does
    not reach it.
 
-   Colombian-leaning, so vosotros is left out. It is Spain's second person
-   plural; ustedes covers it everywhere in Latin America. See the notes at
-   the bottom for vos, which you will hear in Medellín.
+   Six persons, vosotros included: it is Spain's informal you-plural, and
+   ustedes covers it everywhere in Latin America. See the notes at the
+   bottom for vos, which you will hear in Argentina and parts of Colombia.
 */
 const VERBS = {
 
-  /* Five persons, not six. The él column doubles as usted, which is the
-     one Colombians use most with strangers. */
+  /* Six persons. The él column doubles as usted, and the ellos column as
+     ustedes. */
   persons: [
     { id: "yo",       label: "yo",                gloss: "I",                       short: "I",    subject: "I" },
     { id: "tu",       label: "tú",                gloss: "you",                     short: "you",  subject: "you" },
@@ -284,7 +284,7 @@ const VERBS = {
      builds "cerran" and "dole", which nobody has ever said. */
   stemChanges: {
     "e>ie": ["pensar", "empezar", "entender", "sentir", "cerrar", "perder", "extender", "despertar",
-      "sentar", "preferir", "mentir", "querer"],
+      "sentar", "preferir", "mentir", "querer", "encender"],
     "o>ue": ["volver", "devolver", "recordar", "doler", "mostrar", "acostar", "contar", "mover", "probar",
       "llover", "volar", "almorzar", "morir", "dormir", "encontrar", "poder"],
     "u>ue": ["jugar"],
@@ -301,6 +301,7 @@ const VERBS = {
     // still needs to know: tenga, ponga, salga.
     tener: "tengo", poner: "pongo", venir: "vengo", salir: "salgo", hacer: "hago",
     decir: "digo", traer: "traigo",
+    conducir: "conduzco",
   },
 
   /* Verbs that stress the i, so it takes an accent wherever the stem is
@@ -322,6 +323,10 @@ const VERBS = {
     },
     oír: {
       present: { yo: "oigo", tu: "oyes", el: "oye", nosotros: "oímos", vosotros: "oís", ellos: "oyen" },
+    },
+    // conduje, like every -ducir verb: a j in the preterite, and -eron after it.
+    conducir: {
+      preterite: { yo: "conduje", tu: "condujiste", el: "condujo", nosotros: "condujimos", vosotros: "condujisteis", ellos: "condujeron" },
     },
     reír: {
       present: { yo: "río", tu: "ríes", el: "ríe", nosotros: "reímos", vosotros: "reís", ellos: "ríen" },
@@ -354,7 +359,7 @@ const VERBS = {
     },
     {
       title: "Whose: mi, tu, su",
-      body: "Possessives agree with the thing owned, not the owner: mi carro, mis carros, tu casa, tus casas. Both tu and su mean your. Tu is the your that goes with tú, su is the your that goes with usted, and su is also his, her and their. Colombia uses usted far more than most of Latin America, so su is the safer default with anyone you have just met. Neither takes an accent: tu is your, tú is you. Su doing four jobs at once means su carro is ambiguous on its own, and when it matters you say el carro de ella instead. Nuestro is the odd one out and agrees in gender as well: nuestro carro, nuestra casa.",
+      body: "Possessives agree with the thing owned, not the owner: mi coche, mis coches, tu casa, tus casas. Both tu and su mean your. Tu is the your that goes with tú, su is the your that goes with usted, and su is also his, her and their. Spain uses tú with almost everyone, while much of Latin America uses usted far more, so there su is the safer default with anyone you have just met. Neither takes an accent: tu is your, tú is you. Su doing four jobs at once means su coche is ambiguous on its own, and when it matters you say el coche de ella instead. Vuestro, the your that goes with vosotros, and nuestro agree in gender as well: nuestro coche, nuestra casa, vuestra casa.",
     },
     {
       title: "Preterite against imperfect",
@@ -753,7 +758,7 @@ const DRILL_VERBS = [
   ["cortar", "to cut"], ["gastar", "to spend"], ["ahorrar", "to save"], ["parar", "to stop"],
   ["romper", "to break"], ["arreglar", "to fix"], ["llorar", "to cry"], ["decidir", "to decide"],
   ["permitir", "to allow"], ["prometer", "to promise"], ["perdonar", "to forgive"], ["amar", "to love"],
-  ["manejar", "to drive"], ["reservar", "to book"], ["llenar", "to fill"], ["prender", "to turn on"],
+  ["conducir", "to drive"], ["reservar", "to book"], ["llenar", "to fill"], ["encender", "to turn on"],
   ["lograr", "to manage"], ["quitar", "to take off"], ["regresar", "to come back"], ["depender", "to depend"],
   ["saludar", "to greet"], ["visitar", "to visit"], ["invitar", "to invite"], ["compartir", "to share"],
   ["fumar", "to smoke"], ["mejorar", "to improve"], ["doblar", "to turn"], ["celebrar", "to celebrate"],

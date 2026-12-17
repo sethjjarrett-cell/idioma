@@ -17,25 +17,45 @@ for (const f of ['seed.js', 'topics.js', 'pronounce.js']) {
 const SEED = vm.runInContext('SEED', ctx);
 const TOPIC_IDS = new Set(ctx.window.TOPICS.map(t => t.id));
 const seedIds = new Set(SEED.vocabulary.map(w => w.id));
-const seedEs = new Map(SEED.vocabulary.map(w => [w.es, w.id]));
+const seedSentenceIds = new Set(SEED.sentences.map(s => s.id));
 
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-const rows = [];
+const allRows = [];
 for (const f of readdirSync(DIR).filter(f => f.endsWith('.jsonl')).sort()) {
   const lines = readFileSync(`${DIR}/${f}`, 'utf8').split('\n').filter(l => l.trim());
   lines.forEach((l, i) => {
-    try { rows.push({ ...JSON.parse(l), _src: `${f}:${i + 1}` }); }
+    try { allRows.push({ ...JSON.parse(l), _src: `${f}:${i + 1}` }); }
     catch (e) { throw new Error(`${f} line ${i + 1} is not JSON: ${l.slice(0, 80)}`); }
   });
 }
+
+/* Corrections to the supplied seed. seed.js stays exactly as it was given,
+   so a seed word or sentence that needs changing gets a row here instead,
+   and vocab.js applies it to SEED as it loads. A row is
+   {"seedWord": id, ...fields to replace} or {"seedSentence": id, "es", "en"}. */
+const seedWordFixes = {}, seedSentenceFixes = {};
+const problems = [];
+for (const r of allRows.filter(r => r.seedWord || r.seedSentence)) {
+  const { _src, seedWord, seedSentence, ...fields } = r;
+  if (seedWord) {
+    if (!seedIds.has(seedWord)) problems.push(`${_src}: no seed word "${seedWord}"`);
+    seedWordFixes[seedWord] = fields;
+  } else {
+    if (!seedSentenceIds.has(seedSentence)) problems.push(`${_src}: no seed sentence "${seedSentence}"`);
+    const braces = String(fields.es).match(/\{([^}]+)\}/g) || [];
+    if (braces.length !== 1) problems.push(`${_src}: want exactly one braced form`);
+    else seedSentenceFixes[seedSentence] = { ...fields, answer: braces[0].slice(1, -1).trim() };
+  }
+}
+const seedEs = new Map(SEED.vocabulary.map(w => [(seedWordFixes[w.id] || {}).es || w.es, w.id]));
+const rows = allRows.filter(r => !r.seedWord && !r.seedSentence);
 
 /* Every word id in every batch, collected before anything is checked. A
    sentence-only row may point at a word from a later batch: rows are never
    moved between files, because a sentence's id is its position in the build
    and saved progress is keyed by that id. */
 const allIds = new Set(rows.filter(r => !r.sentenceOnly && r.id).map(r => r.id));
-const problems = [];
 const warnings = [];
 const seenId = new Map(), seenEs = new Map();
 const vocabulary = [], sentences = [];
@@ -146,6 +166,17 @@ ${sentences.map(s => '    ' + JSON.stringify(s)).join(',\n')}
 };
 
 window.VOCAB = VOCAB;
+
+/* Corrections to the supplied seed, which stays as it was given in seed.js.
+   Applied here because this file always loads straight after it. */
+const SEED_FIXES = {
+  words: ${JSON.stringify(seedWordFixes)},
+  sentences: ${JSON.stringify(seedSentenceFixes)},
+};
+if (typeof SEED !== "undefined") {
+  for (const w of SEED.vocabulary) if (SEED_FIXES.words[w.id]) Object.assign(w, SEED_FIXES.words[w.id]);
+  for (const s of SEED.sentences) if (SEED_FIXES.sentences[s.id]) Object.assign(s, SEED_FIXES.sentences[s.id]);
+}
 `;
 
 writeFileSync(`${REPO}/vocab.js`, out);

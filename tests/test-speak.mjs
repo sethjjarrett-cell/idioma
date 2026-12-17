@@ -15,8 +15,8 @@ const SAFARI = (mode) => {
   window.__started = [];
   window.__dropped = 0;
   const voices = [
-    { name: 'Paulina', lang: 'es-MX', localService: true },   // listed, never starts in "broken"
-    { name: 'Mónica', lang: 'es-ES', localService: true },
+    { name: 'Mónica', lang: 'es-ES', localService: true },    // listed, never starts in "broken"
+    { name: 'Paulina', lang: 'es-MX', localService: true },
   ];
   class U { constructor(t) { this.text = t; this.lang = ''; this.rate = 1; this.voice = null; this.volume = 1; } }
   let cancelledAt = -1e9;
@@ -27,7 +27,7 @@ const SAFARI = (mode) => {
       if (!u.text.trim()) return;                                   // the unlock
       if (performance.now() - cancelledAt < 50) { window.__dropped++; return; }   // Safari's habit
       if (mode === 'dead') { this.pending = true; return; }
-      if (mode === 'broken' && u.voice && u.voice.name === 'Paulina') { this.pending = true; return; }
+      if (mode === 'broken' && u.voice && u.voice.name === 'Mónica') { this.pending = true; return; }
       this.speaking = true;
       setTimeout(() => {
         window.__started.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang });
@@ -83,7 +83,7 @@ console.log('--- a voice that is listed and never starts ---');
   const { ctx, p } = await listenPage('broken');
   await p.waitForTimeout(2000);
   const s = await started(p);
-  ok('it is tried again on the language alone, and plays', s.length === 1 && !s[0].voice && s[0].lang === 'es-CO',
+  ok('it is tried again on the language alone, and plays', s.length === 1 && !s[0].voice && s[0].lang === 'es-ES',
     JSON.stringify(s));
   ok('without a message, because something was heard', await p.isHidden('#toast'));
   await ctx.close();

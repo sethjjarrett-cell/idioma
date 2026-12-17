@@ -2,7 +2,7 @@
 
    What this can check: the key appears only where the browser can listen and
    only on a card that wants Spanish, what is heard lands in the box without
-   being submitted, the language asked for is Colombian Spanish with fallbacks,
+   being submitted, the language asked for is Spain's Spanish with fallbacks,
    and a blocked microphone says so. What it cannot check is a real
    microphone: the recogniser here is a stand-in that "hears" whatever the
    test tells it to. How well a phone hears a learner's accent is not
@@ -68,7 +68,7 @@ console.log('--- a browser that can listen ---');
   await p.click('#btn-mic'); await p.waitForTimeout(200);
   ok('what was heard is in the box', await p.inputValue('#answer') === 'me llamo Seth', await p.inputValue('#answer'));
   ok('and it was not submitted', await p.isHidden('#verdict'));
-  ok('Colombian Spanish is asked for first', (await p.evaluate(() => window.__heard))[0] === 'es-CO');
+  ok('Spain\'s Spanish is asked for first', (await p.evaluate(() => window.__heard))[0] === 'es-ES');
   ok('the key is no longer lit', !(await p.$eval('#btn-mic', (e) => e.classList.contains('on'))));
 
   await p.evaluate(() => { window.__say = 'mucho gusto'; });
@@ -80,7 +80,7 @@ console.log('--- a browser that can listen ---');
   await p.click('#btn-mic'); await p.waitForTimeout(500);
   const tried = await p.evaluate(() => window.__heard);
   ok('a language the browser lacks falls back to the next nearest',
-    tried.join(',') === 'es-CO,es-419,es-MX' && await p.inputValue('#answer') === 'hola', tried.join(','));
+    tried.join(',') === 'es-ES,es-419,es-MX' && await p.inputValue('#answer') === 'hola', tried.join(','));
 
   await p.evaluate(() => { window.__micError = 'not-allowed'; });
   await p.click('#btn-mic'); await p.waitForTimeout(200);

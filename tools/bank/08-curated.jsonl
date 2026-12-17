@@ -1,6 +1,6 @@
 {"id":"tren","es":"tren","en":["train"],"pos":"noun","topic":"travel","note":"m.","sent":{"es":"Este {tren} no para aquí.","en":"This train does not stop here."}}
 {"id":"estacion","es":"estación","en":["station","season"],"pos":"noun","topic":"travel","note":"f. Both a train station and a season of the year.","sent":{"es":"Él se bajó en la siguiente {estación}.","en":"He got off at the next station."}}
-{"id":"autobus","es":"autobús","en":["bus","coach"],"pos":"noun","topic":"travel","note":"m. Bus is the everyday word in Colombia.","sent":{"es":"Este {autobús} no para aquí.","en":"This bus does not stop here."}}
+{"id":"autobus","es":"autobús","en":["bus","coach"],"pos":"noun","topic":"travel","note":"m. Often shortened to bus.","sent":{"es":"Este {autobús} no para aquí.","en":"This bus does not stop here."}}
 {"id":"barco","es":"barco","en":["boat","ship"],"pos":"noun","topic":"travel","note":"m.","sent":{"es":"¡Qué {barco} más grande!","en":"What a big ship that is!"}}
 {"id":"bicicleta","es":"bicicleta","en":["bicycle"],"pos":"noun","topic":"travel","note":"f.","sent":{"es":"Prefiero ir a pie a ir en {bicicleta}.","en":"I would rather go on foot than go by bicycle."}}
 {"id":"caballo","es":"caballo","en":["horse"],"pos":"noun","topic":"travel","note":"m. Also the knight in chess.","sent":{"es":"No sé nada de {caballos}.","en":"I do not know anything about horses."}}
@@ -50,7 +50,7 @@
 {"id":"piano","es":"piano","en":["piano"],"pos":"noun","topic":"leisure","note":"m.","sent":{"es":"Sé tocar el {piano}.","en":"I can play the piano."}}
 {"id":"juego","es":"juego","en":["game"],"pos":"noun","topic":"leisure","note":"m.","sent":{"es":"Este {juego} es para dos personas.","en":"This game is for two people."}}
 {"id":"futbol","es":"fútbol","en":["football"],"pos":"noun","topic":"leisure","note":"m.","sent":{"es":"A mi padre no le gusta el {fútbol}.","en":"My dad does not like football."}}
-{"id":"tenis","es":"tenis","en":["tennis"],"pos":"noun","topic":"leisure","note":"m. Also means trainers in Colombia.","sent":{"es":"Juego {tenis} los sábados.","en":"I play tennis on Saturdays."}}
+{"id":"tenis","es":"tenis","en":["tennis"],"pos":"noun","topic":"leisure","note":"m. Also trainers in parts of Latin America. Spain says zapatillas.","sent":{"es":"Juego {tenis} los sábados.","en":"I play tennis on Saturdays."}}
 {"id":"fiesta","es":"fiesta","en":["party"],"pos":"noun","topic":"leisure","note":"f.","sent":{"es":"No más {fiestas}.","en":"No more parties."}}
 {"id":"cumpleanos","es":"cumpleaños","en":["birthday"],"pos":"noun","topic":"leisure","note":"m. Same in singular and plural.","sent":{"es":"Feliz {cumpleaños}, abuelo.","en":"Happy birthday, Grandpa."}}
 {"id":"regalo","es":"regalo","en":["present","gift"],"pos":"noun","topic":"leisure","note":"m.","sent":{"es":"Gracias por el {regalo}.","en":"Thank you for the present."}}
@@ -70,7 +70,7 @@
 {"id":"vestido","es":"vestido","en":["dress"],"pos":"noun","topic":"clothes","note":"m. Also the past participle of vestir, dressed.","sent":{"es":"Me gusta más el {vestido} rojo que el blanco.","en":"I like the red dress more than the white."}}
 {"id":"zapato","es":"zapato","en":["shoe"],"pos":"noun","topic":"clothes","note":"m.","sent":{"es":"En este país hay gente que anda sin {zapatos}.","en":"Some of them go without shoes in this country."}}
 {"id":"manzana","es":"manzana","en":["apple"],"pos":"noun","topic":"food","note":"f. Also a city block.","sent":{"es":"Llenó su bolsa con {manzanas}.","en":"She filled her bag with apples."}}
-{"id":"cafe","es":"café","en":["coffee","cafe"],"pos":"noun","topic":"food","note":"m. In Colombia ask for un tinto for black coffee.","sent":{"es":"¿{Café} o té?","en":"Coffee or tea?"}}
+{"id":"cafe","es":"café","en":["coffee","cafe"],"pos":"noun","topic":"food","note":"m. In Spain un café solo is black and un café con leche is white. In Colombia a black coffee is un tinto.","sent":{"es":"¿{Café} o té?","en":"Coffee or tea?"}}
 {"id":"fuego","es":"fuego","en":["fire"],"pos":"noun","topic":"nature","note":"m.","sent":{"es":"El {fuego} se inició en el baño.","en":"The fire started in the bathhouse."}}
 {"id":"aire","es":"aire","en":["air"],"pos":"noun","topic":"nature","note":"m.","sent":{"es":"No hay nada mejor que el {aire} fresco.","en":"There is nothing like fresh air."}}
 {"id":"cielo","es":"cielo","en":["sky","heaven"],"pos":"noun","topic":"nature","note":"m. Also a term of endearment.","sent":{"es":"¿Por qué hay estrellas en el {cielo}?","en":"Why are there stars in the sky?"}}

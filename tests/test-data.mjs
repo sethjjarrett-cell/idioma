@@ -1,6 +1,6 @@
 /* The three data files, checked on their own: every word has a topic, every
    conjugation in the tables is the form a Spanish speaker would use, and the
-   respeller says what a Colombian would say. No DOM, no browser. */
+   respeller says what a speaker from Spain would say. No DOM, no browser. */
 import { readFileSync } from 'fs';
 import vm from 'vm';
 const ctx = { window: {}, console, Math, Date, JSON };
@@ -84,9 +84,9 @@ ok('an unknown tense or person conjugates to nothing rather than nonsense',
 console.log('--- pronunciation ---');
 const said = {
   'mesa': 'MEH-sah', 'baño': 'BAH-nyoh', 'jueves': 'HWEH-behs', 'llegar': 'yeh-GAHR',
-  'habitación': 'ah-bee-tah-SYOHN', 'cerrado': 'seh-RRAH-doh', 'agua': 'AH-gwah',
-  'izquierda': 'ees-KYEHR-dah', 'conseguir': 'kohn-seh-GEER', 'alguna': 'ahl-GOO-nah',
-  'vivir': 'bee-BEER', 'hacer': 'ah-SEHR', 'vez': 'behs', 'día': 'DEE-ah',
+  'habitación': 'ah-bee-tah-THYOHN', 'cerrado': 'theh-RRAH-doh', 'agua': 'AH-gwah',
+  'izquierda': 'eeth-KYEHR-dah', 'conseguir': 'kohn-seh-GEER', 'alguna': 'ahl-GOO-nah',
+  'vivir': 'bee-BEER', 'hacer': 'ah-THEHR', 'vez': 'behth', 'día': 'DEE-ah',
   'efectivo': 'eh-fehk-TEE-boh', 'español': 'ehs-pah-NYOHL', 'hay': 'eye',
   'trabajar': 'trah-bah-HAHR', 'siguiente': 'see-GYEHN-teh', 'peor': 'peh-OHR',
 };

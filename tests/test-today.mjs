@@ -156,7 +156,7 @@ console.log('memory hooks');
     && (await p.textContent('#btn-hook')) === 'Make a memory hook');
   await p.click('#btn-hook');
   ok('which opens a box to write it in, with an example', await p.isVisible('#hook-input')
-    && /cobija/.test(await p.textContent('#hook-edit')) && await p.evaluate(() => document.activeElement.id === 'hook-input'));
+    && /manta/.test(await p.textContent('#hook-edit')) && await p.evaluate(() => document.activeElement.id === 'hook-input'));
   const idx = await p.evaluate(() => window.Idioma.round.index);
   await p.fill('#hook-input', 'a daft picture');
   await p.press('#hook-input', 'Enter');

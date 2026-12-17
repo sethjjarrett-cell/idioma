@@ -74,12 +74,12 @@ console.log('--- hear only ---');
   await openUnit(p, 'u8');
   await p.click('[data-act="talk"][data-how="hear"]'); await p.waitForTimeout(300);
   const t = await p.textContent('#talk');
-  ok('the line is heard, not shown', /\(listen\)/.test(t) && !/Para dónde/.test(t), t);
-  ok('but it is spoken', (await p.evaluate(() => window.__spoken)).some((x) => /Para dónde va/.test(x)));
+  ok('the line is heard, not shown', /\(listen\)/.test(t) && !/Adónde/.test(t), t);
+  ok('but it is spoken', (await p.evaluate(() => window.__spoken)).some((x) => /Adónde va/.test(x)));
   await p.click('[data-talk="show"]'); await p.waitForTimeout(100);
-  ok('Show it shows it', /Para dónde va/.test(await p.textContent('#talk')));
+  ok('Show it shows it', /Adónde va/.test(await p.textContent('#talk')));
   await p.click('#btn-next').catch(() => {});
-  await p.fill('#answer', 'buenos dias un pasaje para bogota por favor'); await p.click('#btn-submit'); await p.waitForTimeout(200);
+  await p.fill('#answer', 'buenos dias un billete para barcelona por favor'); await p.click('#btn-submit'); await p.waitForTimeout(200);
   ok('and the answer is marked as usual', await p.evaluate(() => document.getElementById('card').classList.contains('correct')));
   await ctx.close();
 }

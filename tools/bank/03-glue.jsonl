@@ -15,7 +15,7 @@
 {"id":"menos","es":"menos","en":["less","fewer","except"],"pos":"adverb","topic":"glue","note":"Also does minus, and to tell the time: diez menos cuarto.","sent":{"es":"Hoy hay {menos} gente que ayer.","en":"There are fewer people today than yesterday."}}
 {"id":"tanto","es":"tanto","en":["so much","so many"],"pos":"adverb","topic":"glue","note":"tan before an adjective: tan bueno.","sent":{"es":"No comas {tanto} antes de correr.","en":"Do not eat so much before running."}}
 {"id":"siempre","es":"siempre","en":["always"],"pos":"adverb","topic":"glue","note":"","sent":{"es":"{Siempre} desayuno a las siete.","en":"I always have breakfast at seven."}}
-{"id":"nunca","es":"nunca","en":["never"],"pos":"adverb","topic":"glue","note":"A double negative is correct: no voy nunca.","sent":{"es":"{Nunca} he estado en Cartagena.","en":"I have never been to Cartagena."}}
+{"id":"nunca","es":"nunca","en":["never"],"pos":"adverb","topic":"glue","note":"A double negative is correct: no voy nunca.","sent":{"es":"{Nunca} he estado en Sevilla.","en":"I have never been to Seville."}}
 {"id":"ya","es":"ya","en":["already","now","any more"],"pos":"adverb","topic":"glue","note":"Very common and slippery. ya no is not any more; ya voy is I am coming.","sent":{"es":"{Ya} terminé el trabajo.","en":"I have already finished the work."}}
 {"id":"todavia","es":"todavía","en":["still","yet"],"pos":"adverb","topic":"glue","note":"Aún means the same.","sent":{"es":"{Todavía} no ha llegado.","en":"He has not arrived yet."}}
 {"id":"tal-vez","es":"tal vez","en":["maybe","perhaps"],"pos":"phrase","topic":"glue","note":"Quizás and a lo mejor do the same job.","sent":{"es":"{Tal vez} vaya mañana.","en":"Maybe I will go tomorrow."}}

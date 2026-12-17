@@ -149,22 +149,48 @@ for (const s of sentences) {
 }
 ok('none of them is back', calqued.length === 0, calqued.join(' | '));
 
-console.log('--- Spain and Mexico, in a Colombian bank ---');
+console.log('--- regional words, in a bank that teaches Spain first ---');
+/* The bank teaches Spain's word and accepts the Latin American one, so an
+   example sentence uses Spain's. A regional word's own sentence is the
+   exception: ¡pilas! is Colombian, and so is everything around it. */
+const REGIONAL_WORDS = new Set(['plata', 'parce', 'chevere', 'a-la-orden', 'quiubo', 'que-mas', 'ahorita',
+  'pilas', 'de-una', 'que-pena', 'cuadra', 'boleto', 'pasaje', 'apartamento', 'arepa', 'lindo', 'bus']);
 const REGIONAL = [
-  [/\bcómo de (grande|alto|lejos|grave)\b/i, 'cómo de X', 'qué tan X, in Latin America'],
   [/\b¿a poco\b/i, 'a poco', 'Mexican'],
-  [/\bme pilló\b/i, 'pillar', 'peninsular; Colombia says coger'],
-  [/\bno casa con\b/i, 'casar con', 'peninsular; combinar is what is said here'],
-  // dieciséis ends like a vosotros verb and is not one.
-  [/\bvosotros\b|\b\w+áis\b|\b(?!dieci)\w+éis\b/i, 'vosotros', 'Spain only; this bank uses ustedes'],
+  [/\bcarros?\b/i, 'carro', 'coche in Spain'],
+  [/\bcelular(es)?\b/i, 'celular', 'móvil in Spain'],
+  [/\bjugos?\b/i, 'jugo', 'zumo in Spain'],
+  [/\bmeser[oa]s?\b/i, 'mesero', 'camarero in Spain'],
+  [/\bme regala\b/i, 'me regala', 'me pone in Spain'],
+  [/\b(un|dos|otro|el) tintos?\b/i, 'tinto for coffee', 'red wine in Spain'],
+  [/\bpesos\b/i, 'pesos', 'euros in Spain'],
+  [/\bmanej(o|as|a|ar|é|ó)\b/i, 'manejar', 'conducir in Spain'],
+  [/\b(Colombia|Bogotá|Medellín|Cartagena|Cali)\b/, 'set in Colombia', 'the bank is set in Spain'],
 ];
 const regional = [];
 for (const s of sentences) {
+  if (REGIONAL_WORDS.has(s.wordId)) continue;
   for (const [re, was, why] of REGIONAL) {
     if (re.test(s.es)) regional.push(`${s.id}: ${was} (${why}): ${s.es}`);
   }
 }
 ok('none of those either', regional.length === 0, regional.join(' | '));
+
+/* When a word's Spanish changes, Spain's word for Colombia's, its sentences
+   have to change with it, or a gap card asks for the old word under the new
+   one: papelera on the card, caneca in the gap. A noun or adjective's gap
+   starts the way the word does (luz and luces, once z is c), which catches
+   a sentence left behind without tripping over plurals and endings. Verbs
+   and phrases change too much to check this way. */
+const leftBehind = [];
+for (const s of sentences) {
+  const w = byId.get(s.wordId);
+  if (!w || !s.answer || w.pos === 'verb' || w.pos === 'phrase') continue;
+  const fold = (t) => E.normalise(t).replace(/z/g, 'c');
+  const stem = fold(w.es).replace(/^(el|la|los|las|un|una) /, '').slice(0, 3);
+  if (!fold(s.answer).includes(stem)) leftBehind.push(`${s.id}: ${w.es}, gap ${s.answer}`);
+}
+ok('every sentence asks for the word it is filed under', leftBehind.length === 0, leftBehind.join(' | '));
 
 console.log('--- the English side ---');
 /* Contractions are fine in speech and wrong here: the bank is written out in

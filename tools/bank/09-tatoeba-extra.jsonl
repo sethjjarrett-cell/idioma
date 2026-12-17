@@ -8,8 +8,8 @@
 {"sentenceOnly":true,"wordId":"calle","sent":{"es":"Vivo en esta {calle} desde hace un año.","en":"I have lived on this street for a year."}}
 {"sentenceOnly":true,"wordId":"mesa","sent":{"es":"¿Hay {mesa} libre para dos el viernes?","en":"Is there a table available for two on Friday?"}}
 {"sentenceOnly":true,"wordId":"plato","sent":{"es":"Cómete todo lo que hay en tu {plato}.","en":"Eat everything on your plate."}}
-{"sentenceOnly":true,"wordId":"tinto","sent":{"es":"No hay más vino {tinto}.","en":"There is not any more red wine."}}
-{"sentenceOnly":true,"wordId":"cambio","sent":{"es":"¿Tiene {cambio} de veinte mil?","en":"Do you have change for twenty thousand?"}}
+{"sentenceOnly":true,"wordId":"vino","sent":{"es":"No hay más {vino} tinto.","en":"There is not any more red wine."}}
+{"sentenceOnly":true,"wordId":"cambio","sent":{"es":"¿Tiene {cambio} de veinte euros?","en":"Do you have change for twenty euros?"}}
 {"sentenceOnly":true,"wordId":"punto","sent":{"es":"Entiendo tu {punto}, pero no estoy de acuerdo.","en":"I take your point, but I do not agree."}}
 {"sentenceOnly":true,"wordId":"pinta","sent":{"es":"Una {pinta} es más grande que una cerveza normal.","en":"A pint is bigger than a normal beer."}}
 {"sentenceOnly":true,"wordId":"vez","sent":{"es":"¡Cada {vez} mejor!","en":"Better and better!"}}
@@ -89,7 +89,7 @@
 {"sentenceOnly":true,"wordId":"tener","sent":{"es":"¿Hay manera de ganar dinero sin {tener} que trabajar?","en":"Is there a way to make money without having to work?"}}
 {"sentenceOnly":true,"wordId":"ir","sent":{"es":"No sé si {ir} a casa.","en":"I do not know whether to go home."}}
 {"sentenceOnly":true,"wordId":"hablar","sent":{"es":"Mejor no {hablar}.","en":"You had better not speak."}}
-{"sentenceOnly":true,"wordId":"coger","sent":{"es":"¿Dónde puedo {coger} mi pasaje de avión?","en":"Where can I pick up my plane ticket?"}}
+{"sentenceOnly":true,"wordId":"coger","sent":{"es":"¿Dónde puedo {coger} mi billete de avión?","en":"Where can I pick up my plane ticket?"}}
 {"sentenceOnly":true,"wordId":"vivir","sent":{"es":"Como para {vivir}.","en":"I eat to live."}}
 {"sentenceOnly":true,"wordId":"traer","sent":{"es":"Me olvidé de {traer} algo con que escribir.","en":"I forgot to bring something to write with."}}
 {"sentenceOnly":true,"wordId":"beber","sent":{"es":"¿Qué hay para {beber}?","en":"What is there to drink?"}}
@@ -233,7 +233,7 @@
 {"sentenceOnly":true,"wordId":"fruta","sent":{"es":"No como {fruta}.","en":"I do not eat fruit."}}
 {"sentenceOnly":true,"wordId":"leche","sent":{"es":"No hay nada de {leche} en el vaso.","en":"There is not any milk in the glass."}}
 {"sentenceOnly":true,"wordId":"cerveza","sent":{"es":"Aquí no hay {cerveza}.","en":"There is no beer here."}}
-{"sentenceOnly":true,"wordId":"jugo","sent":{"es":"Quisiera {jugo} de fruta.","en":"I would like fruit juice."}}
+{"sentenceOnly":true,"wordId":"jugo","sent":{"es":"Quisiera {zumo} de fruta.","en":"I would like fruit juice."}}
 {"sentenceOnly":true,"wordId":"azucar","sent":{"es":"No hay {azúcar}.","en":"There is no sugar."}}
 {"sentenceOnly":true,"wordId":"sal","sent":{"es":"¿Me pasas la {sal}, por favor?","en":"Could you pass me the salt, please?"}}
 {"sentenceOnly":true,"wordId":"sopa","sent":{"es":"Me gusta comer {sopa} caliente.","en":"I enjoy eating hot soup."}}
@@ -250,7 +250,7 @@
 {"sentenceOnly":true,"wordId":"pais","sent":{"es":"¿Cuántos {países} hay en el mundo?","en":"How many countries are there in the world?"}}
 {"sentenceOnly":true,"wordId":"mundo","sent":{"es":"Quiero conocer el {mundo}.","en":"I want to see the world."}}
 {"sentenceOnly":true,"wordId":"lugar","sent":{"es":"Sal de este {lugar}.","en":"Leave this place."}}
-{"sentenceOnly":true,"wordId":"carro","sent":{"es":"No tengo {carro}, pero mi hermana sí.","en":"I do not have a car, but my sister does."}}
+{"sentenceOnly":true,"wordId":"carro","sent":{"es":"No tengo {coche}, pero mi hermana sí.","en":"I do not have a car, but my sister does."}}
 {"sentenceOnly":true,"wordId":"bus","sent":{"es":"Va a trabajar a su oficina en {bus}.","en":"He commutes to his office by bus."}}
 {"sentenceOnly":true,"wordId":"avion","sent":{"es":"No hay nada como viajar en {avión}.","en":"There is nothing like air travel."}}
 {"sentenceOnly":true,"wordId":"viaje","sent":{"es":"¿Qué tal el {viaje}?","en":"How was the trip?"}}
@@ -302,7 +302,7 @@
 {"sentenceOnly":true,"wordId":"negro","sent":{"es":"En mi dormitorio todo es blanco y {negro}.","en":"Everything is black and white in my bedroom."}}
 {"sentenceOnly":true,"wordId":"blanco","sent":{"es":"Solo como carne {blanca}.","en":"I only eat white meat."}}
 {"sentenceOnly":true,"wordId":"contento","sent":{"es":"No sé si estar {contento} o no.","en":"I do not know whether to be happy or not."}}
-{"sentenceOnly":true,"wordId":"enojado","sent":{"es":"Su novio estaba muy {enojado} con ella.","en":"Her boyfriend was really angry at her."}}
+{"sentenceOnly":true,"wordId":"enojado","sent":{"es":"Su novio estaba muy {enfadado} con ella.","en":"Her boyfriend was really angry at her."}}
 {"sentenceOnly":true,"wordId":"preocupado","sent":{"es":"Él no parecía estar {preocupado} por eso.","en":"He did not seem to be worried about this."}}
 {"sentenceOnly":true,"wordId":"nervioso","sent":{"es":"Estoy demasiado {nervioso} como para comer algo.","en":"I am too nervous to eat anything."}}
 {"sentenceOnly":true,"wordId":"aburrido","sent":{"es":"Él estaba {aburrido} de su familia.","en":"He was bored with his family."}}

@@ -2344,8 +2344,8 @@
      it needs fixing, press Check. */
   const Recogniser = window.SpeechRecognition || window.webkitSpeechRecognition;
   let hearing = null;
-  // Colombian first, then the nearest things a browser might have instead.
-  const SPOKEN = ["es-CO", "es-419", "es-MX", "es-US", "es-ES"];
+  // Spain first, then the nearest things a browser might have instead.
+  const SPOKEN = ["es-ES", "es-419", "es-MX", "es-US", "es-CO"];
   $("mic-note").hidden = !Recogniser;
 
   function stopHearing() {

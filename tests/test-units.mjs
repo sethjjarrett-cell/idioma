@@ -32,8 +32,8 @@ console.log('the data');
     const lessons = new Set(window.GRAMMAR.lessons.map((l) => l.id));
     const forms = Store.sentenceIndex(st).forms;
     // Names of people and places are not vocabulary.
-    const NAMES = new Set(['sam', 'laura', 'medellin', 'camila', 'jaja', 'uy',
-      'andres', 'cartagena', 'bogota', 'salento', 'sofia', 'inglaterra', 'jones']);
+    const NAMES = new Set(['sam', 'laura', 'madrid', 'camila', 'jaja', 'uy',
+      'andres', 'sevilla', 'barcelona', 'toledo', 'sofia', 'inglaterra', 'jones']);
     const out = { n: window.UNITS.length, badWords: [], badGrammar: [], shape: [], coverage: [], loose: [], dupIds: [] };
     const seen = new Set();
     for (const u of window.UNITS) {
@@ -125,7 +125,7 @@ console.log('the course screen');
 
   // Writing
   await p.click('[data-step="write"] > summary');
-  await p.fill('[data-task="drink"] textarea', '¿Me regala un tinto?');
+  await p.fill('[data-task="drink"] textarea', '¿Me pone un café?');
   await p.click('[data-task="drink"] [data-act="check-task"]');
   ok('an answer using the frame is told so, with the models', /Uses the frame/.test(await p.textContent('[data-task="drink"] .task-result'))
     && (await p.$$('[data-task="drink"] .models li')).length === 2);
@@ -136,7 +136,7 @@ console.log('the course screen');
   ok('the count moves without redrawing what is typed elsewhere', (await p.textContent('[data-detail="2"]')) === '2 of 4 written'
     && await p.inputValue('[data-task="without"] textarea') === 'no saved');
   const w = await p.evaluate(() => window.Idioma.state.units.u2.write);
-  ok('answers are kept, each with a time', w.drink.text === '¿Me regala un tinto?' && !!w.drink.at && w.food.text === 'Pollo, por favor');
+  ok('answers are kept, each with a time', w.drink.text === '¿Me pone un café?' && !!w.drink.at && w.food.text === 'Pollo, por favor');
 
   // Saying: the clock, sped up
   await p.click('[data-step="say"] > summary');
@@ -174,7 +174,7 @@ console.log('the course screen');
   await p.click('#btn-unit-back'); await p.waitForTimeout(80);
   ok('which is open again, words now met', await p.isVisible('#unit-view') && /[1-9]\d* of 18 words met/.test(await p.textContent('[data-detail="0"]')));
   await p.reload(); await p.waitForTimeout(300);
-  ok('what you wrote survives a reload', await p.evaluate(() => window.Idioma.state.units.u2.write.drink.text) === '¿Me regala un tinto?');
+  ok('what you wrote survives a reload', await p.evaluate(() => window.Idioma.state.units.u2.write.drink.text) === '¿Me pone un café?');
   await p.click('.tab[data-screen="course"]');
   ok('back on the list, unit 2 shows its ticks', (await p.$$('[data-unit="u2"] .tstep.done')).length >= 2);
   await c.close();
