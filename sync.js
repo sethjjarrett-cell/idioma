@@ -271,7 +271,32 @@ function merge(local, remote) {
     ...(local.drills || remote.drills ? { drills: mergeGrammar(local.drills, remote.drills) } : {}),
     // Flags: per sentence, the later change wins, taking one off included.
     ...(local.flags || remote.flags ? { flags: mergeFlags(local.flags, remote.flags) } : {}),
+    // Level tests: a pass on either device is a pass.
+    ...(local.levelTests || remote.levelTests
+      ? { levelTests: mergeLevelTests(local.levelTests, remote.levelTests) } : {}),
   };
+}
+
+/* Per level: passed if either passed, the first pass's date and whether it
+   was early, the best score, the larger count of tries (summing would count
+   the same tries again every time the pair merged), the later last go. */
+function mergeLevelTests(a, b) {
+  const out = {};
+  for (const id of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+    const x = (a || {})[id], y = (b || {})[id];
+    if (!x || !y) { out[id] = x || y; continue; }
+    const passes = [x, y].filter((r) => r.passed && r.passedAt).sort((p, q) => (p.passedAt < q.passedAt ? -1 : 1));
+    const first = passes[0] || (x.passed ? x : y.passed ? y : null);
+    out[id] = {
+      tries: Math.max(x.tries || 0, y.tries || 0),
+      best: Math.max(x.best || 0, y.best || 0),
+      passed: !!(x.passed || y.passed),
+      passedAt: first ? first.passedAt || null : null,
+      early: first ? !!first.early : false,
+      at: !x.at ? y.at || null : !y.at ? x.at : (x.at > y.at ? x.at : y.at),
+    };
+  }
+  return out;
 }
 
 function mergeFlags(a, b) {

@@ -218,15 +218,15 @@ main { max-width: 760px; margin: 0 auto;
   font: 800 11px var(--round); color: var(--muted);
   letter-spacing: 0.07em; text-transform: uppercase;
 }
-.field input, .field select, .filter, #answer {
+.field input, .field select, .filter, #answer, #test-answer {
   background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
   color: var(--text); font: 500 14px var(--round); padding: 12px 13px;
   outline: none; width: 100%; transition: border-color .12s, background .12s;
 }
-.field input:focus, .field select:focus, .filter:focus, #answer:focus {
+.field input:focus, .field select:focus, .filter:focus, #answer:focus, #test-answer:focus {
   border-color: var(--accent); background: var(--panel);
 }
-.field input::placeholder, .filter::placeholder, #answer::placeholder { color: #c4b2a2; }
+.field input::placeholder, .filter::placeholder, #answer::placeholder, #test-answer::placeholder { color: #c4b2a2; }
 .field.inline { flex-direction: row; align-items: center; gap: 10px; }
 .field.inline input { width: 90px; }
 
@@ -1202,3 +1202,33 @@ details.level > summary::-webkit-details-marker { display: none; }
 .lstep .measure { margin: 0 0 4px; font-size: 13px; }
 .lstep .level-bar { height: 6px; }
 .lstep .btn { align-self: center; }
+
+/* An end-of-level test, in the Levels screen while it runs. */
+.level-test h2 { margin: 0 0 8px; }
+.level-test > p { margin: 0 0 10px; }
+.test-note {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
+  background: var(--panel2); border: 2px solid var(--line2, var(--line)); font-size: 14px;
+}
+.test-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.test-top .btn.sure { border-color: var(--bad); color: var(--bad); }
+.level-test .level-bar { margin-bottom: 14px; }
+.test-ask { margin: 0 0 4px; font: 800 13px var(--round); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.test-prompt { margin: 0 0 6px; font: 800 20px var(--round); }
+.test-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.test-actions .btn svg { width: 16px; height: 16px; vertical-align: -3px; }
+.test-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.test-form input { flex: 1 1 100%; min-width: 0; font-size: 17px; font-weight: 600; }
+#test-answer[readonly] { background: var(--panel2); }
+.test-form .btn { flex: 1 1 auto; }
+#test-mic.on { border-color: var(--bad); color: var(--bad); }
+.btn.test-skip { padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+.test-verdict { display: grid; gap: 2px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; }
+.test-verdict.good { background: var(--good-soft); color: var(--good-deep); }
+.test-verdict.bad { background: var(--bad-soft); color: var(--bad-deep); }
+.test-verdict span[lang] { font-size: 16px; color: var(--ink, inherit); }
+.test-missed-head { margin: 14px 0 6px; font: 800 14px var(--round); }
+.test-missed { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.test-missed li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lstep.ltest .tick { font-size: 13px; }
+.level.passed .level-state { color: var(--good-deep); }

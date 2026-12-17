@@ -475,9 +475,10 @@ The Levels tab is the path from A1 to B2 as steps, so it is clear what to
 learn next and nothing gets ahead of itself. Each level is a short list of
 steps, each with a target the app measures on what it already keeps, a bar,
 and a **Practise** button that starts exactly the round the step is measured
-on. A level is done when every step is; the next is locked until then, and
-shown so you can see what is coming. Only the path is locked: everything else
-in the app stays open, as extra practice.
+on. A1 and A2 end in a test, and passing it opens the next level; B1 opens
+B2 when every step is done. A locked level is still shown, so you can see
+what is coming. Only the path is locked: everything else in the app stays
+open, as extra practice.
 
 The levels are in `levels.js`. What a step can ask for:
 
@@ -519,6 +520,51 @@ for something before the step is finished. B1 and B2 carry a note that past
 B1 the app is the smaller part: those are conversation levels, and speaking
 with people is what gets you there. `tests/test-levels.mjs` checks the
 locking, each kind of Practise, the verb record, its merge and an old save.
+
+### The level tests
+
+The last line of A1 and of A2 is its test: fifteen questions, five each of
+writing, listening and speaking, drawn afresh each time, so taking it again
+is a different test. 70% passes, which is 11 of 15, and opens the next level.
+
+- **Writing**: a Write it sentence of the level's own write step (Basic for
+  A1, Medium for A2), from English into Spanish, marked as Write it marks it:
+  a subject left in is fine, and so are the listed alternatives.
+- **Listening**: a bank sentence of three to nine words made only of words
+  this level and the ones before teach, with at least one of this level's
+  own, read aloud, with Listen and Slower to hear it again. Type what you
+  hear, as in the Listening mode.
+- **Speaking**: an example from the course frames of the level's units (u1
+  and u2 for A1, u3 to u6 for A2), given in English. Press Speak and say it;
+  the box shows what the microphone heard and only the microphone fills it,
+  so it is speaking and not typing. Say it again as often as you need. One
+  letter out is let through, because the recogniser did the spelling, and
+  digits are read as the number words they stand for (a las 8 is a las ocho).
+
+Accents and capitals never count, as everywhere else. I don't know moves on
+and counts as wrong. Stop asks twice, and a stopped test records nothing.
+Answers in a test move nothing, no word's level and no Write it level; the
+result is all that is kept.
+
+The test opens at 75% of the level's steps, 11 of A1's 14 and 9 of A2's 12,
+so it checks the level rather than standing in for it. Before that it is
+there as **Test out**, for someone who already has the level: the same test
+and the same pass mark, with a note saying what it is for. Passing early
+opens the next level and leaves the steps where they were, to come back to;
+the level shows as passed rather than done until they are finished.
+
+Where the browser cannot read aloud, the listening is left out and the test
+is ten questions, seven to pass. Where it cannot hear, or the microphone is
+blocked, speaking becomes say it out loud and type what you said, and the
+test says so.
+
+Results are kept in `state.levelTests`, per level: tries, the best score,
+whether it is passed, when it was first passed, and whether that was early.
+A pass stays a pass: a worse go later changes the count of tries and nothing
+else. Between devices, a pass on either is a pass, the first pass and the best
+score are kept, and a save from before the tests loads with none.
+`tests/test-level-test.mjs` sits whole tests, passing, failing, testing out,
+stopping, and without a microphone or a voice.
 
 ## Today's session
 

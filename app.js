@@ -2348,39 +2348,49 @@
   const SPOKEN = ["es-ES", "es-419", "es-MX", "es-US", "es-CO"];
   $("mic-note").hidden = !Recogniser;
 
+  let hearKey = null;
   function stopHearing() {
     if (hearing) { try { hearing.abort(); } catch (e) { /* already stopped */ } }
     hearing = null;
-    $("btn-mic").classList.remove("on");
+    if (hearKey) hearKey.classList.remove("on");
+    hearKey = null;
   }
 
-  function hear(langs) {
+  /* Into the practice answer box by default, added to whatever is in it. The
+     level test passes its own box and key, `fresh` so that saying it again
+     replaces the last go rather than adding to it, and `onBlocked` to hear
+     about a microphone that is not allowed. */
+  function hear(langs, opts = {}) {
+    const box = opts.box || $("answer");
+    const key = opts.key || $("btn-mic");
     const rec = new Recogniser();
     rec.lang = langs[0];
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    const before = $("answer").value;
+    const before = opts.fresh ? "" : box.value;
     rec.onresult = (ev) => {
       let said = "";
       for (let i = 0; i < ev.results.length; i++) said += ev.results[i][0].transcript;
-      $("answer").value = (before ? before + " " : "") + said.trim();
+      box.value = (before ? before + " " : "") + said.trim();
     };
     rec.onerror = (ev) => {
       // A language this browser has no model for: try the next nearest.
       if (ev.error === "language-not-supported" && langs.length > 1) {
         hearing = null;
-        hear(langs.slice(1));
+        hear(langs.slice(1), opts);
         return;
       }
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
         toast("The microphone is blocked for this site. Allow it in the browser's settings to say answers.", true);
+        if (opts.onBlocked) opts.onBlocked();
       } else if (ev.error !== "aborted" && ev.error !== "no-speech") {
         toast("Could not hear that. Try again, or type it.", true);
       }
     };
     rec.onend = () => { if (hearing === rec) stopHearing(); };
     hearing = rec;
-    $("btn-mic").classList.add("on");
+    hearKey = key;
+    key.classList.add("on");
     try { rec.start(); } catch (e) { stopHearing(); }
   }
 
@@ -4078,8 +4088,10 @@
 
      A1 to B2 from levels.js, each step measured on what is already kept:
      word levels, the Verb endings record, grammar answers, Write it levels
-     and Course units. A level is done when every step is; the next is locked
-     until then. Only the path is locked: the rest of the app stays open.
+     and Course units. A1 and A2 are passed by passing their test, which
+     opens once most of the steps are done, or sooner as testing out; B1 and
+     B2 by finishing every step. The next level is locked until then. Only
+     the path is locked: the rest of the app stays open.
      ------------------------------------------------------------------ */
   const LEVELS = window.LEVELS || [];
   let orderCache = null;
@@ -4171,29 +4183,60 @@
     return { done: false, frac: 0, text: "" };
   }
 
+  // Questions per part of a level test, and the test under way, if one is.
+  const TEST_EACH = 5;
+  let levelTest = null;
+
+  /* Where a level's test stands, for a level that has one: how many steps
+     open it, whether that many are done, and the record so far. */
+  function testStanding(lv, steps) {
+    if (!lv.test) return null;
+    const count = steps.filter((x) => x.done).length;
+    const need = Math.ceil(steps.length * lv.test.opensAt - 1e-9);
+    const rec = (state.levelTests || {})[lv.id] || null;
+    return { need, ready: count >= need, rec, passed: !!(rec && rec.passed) };
+  }
+
+  /* A level with a test is passed by passing it; one without, by finishing
+     every step. The next level opens when this one is passed. `done` is the
+     whole thing, test and every step, for the tick. */
   function levelStates() {
     let open = true;
     return LEVELS.map((lv) => {
       const steps = lv.steps.map((s) => ({ step: s, ...stepStatus(s, lv) }));
-      const done = steps.every((x) => x.done);
-      const st = { lv, steps, done, locked: !open, count: steps.filter((x) => x.done).length };
-      if (!done) open = false;
+      const stepsDone = steps.every((x) => x.done);
+      const test = testStanding(lv, steps);
+      const passed = test ? test.passed : stepsDone;
+      const st = { lv, steps, test, passed, done: passed && stepsDone, locked: !open,
+        count: steps.filter((x) => x.done).length };
+      if (!passed) open = false;
       return st;
     });
   }
 
+  const shortDate = (iso) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+  const testPassMark = (lv, of) => Math.ceil(of * lv.test.pass - 1e-9);
+  const bar = (frac, done) => `<div class="level-bar${done ? " done" : ""}"><i style="width:${Math.round(frac * 100)}%"></i></div>`;
+
   function renderLevels() {
+    renderTest();
     const states = levelStates();
-    const current = states.find((x) => !x.done && !x.locked) || null;
+    const current = states.find((x) => !x.passed && !x.locked) || null;
     const last = states[states.length - 1];
-    const bar = (frac, done) => `<div class="level-bar${done ? " done" : ""}"><i style="width:${Math.round(frac * 100)}%"></i></div>`;
+    const nextOf = (x) => states[states.indexOf(x) + 1] || null;
     if (current) {
       const prev = states[states.indexOf(current) - 1];
+      const next = nextOf(current);
+      const how = !next ? "Finish them all and you have finished the path."
+        : current.test ? `Get ${current.test.need} done, pass the ${esc(current.lv.id)} test, and ${esc(next.lv.id)} opens.`
+          : `Finish them all and ${esc(next.lv.id)} opens.`;
       $("level-head").innerHTML = `
         <h2>Working on ${esc(current.lv.id)}: ${esc(current.lv.title)}</h2>
-        <p class="muted small">${prev ? `${esc(prev.lv.id)} done. ` : ""}${current.count} of ${current.steps.length} steps done.
-          Finish them all and ${states[states.indexOf(current) + 1] ? esc(states[states.indexOf(current) + 1].lv.id) + " opens" : "you have finished the path"}.
-          Focus on these; everything else in the app is extra.</p>
+        <p class="muted small">${prev ? `${esc(prev.lv.id)} ${prev.test ? "passed" : "done"}. ` : ""}${current.count} of ${current.steps.length} steps done.
+          ${how} Focus on these; everything else in the app is extra.</p>
         ${bar(current.steps.reduce((n, x) => n + x.frac, 0) / current.steps.length, false)}`;
     } else {
       $("level-head").innerHTML = `<h2>Every level done</h2>
@@ -4201,13 +4244,16 @@
         ${bar(1, true)}`;
     }
     $("level-list").innerHTML = states.map((x) => {
-      const status = x.done ? "&#10003; done" : x.locked ? "locked" : `${x.count} of ${x.steps.length}`;
-      return `<details class="pane level${x.done ? " done" : ""}${x.locked ? " locked" : ""}" data-level="${esc(x.lv.id)}"${x === current ? " open" : ""}>
+      const status = x.done ? "&#10003; done" : x.passed ? `&#10003; passed &middot; ${x.count} of ${x.steps.length}`
+        : x.locked ? "locked" : `${x.count} of ${x.steps.length}`;
+      const prev = states[states.indexOf(x) - 1];
+      const nextLv = nextOf(x);
+      return `<details class="pane level${x.done ? " done" : x.passed ? " passed" : ""}${x.locked ? " locked" : ""}" data-level="${esc(x.lv.id)}"${x === current ? " open" : ""}>
         <summary><span class="level-id">${esc(x.lv.id)}</span>
           <span class="level-title"><b>${esc(x.lv.title)}</b><span class="muted small">${esc(x.lv.goal)}</span></span>
           <span class="level-state">${status}</span></summary>
         <div class="level-body">
-          ${x.locked ? `<p class="muted small">Opens when every step of ${esc(states[states.indexOf(x) - 1].lv.id)} is done. This is what comes next:</p>` : ""}
+          ${x.locked ? `<p class="muted small">Opens when ${prev.test ? `you pass the ${esc(prev.lv.id)} test` : `every step of ${esc(prev.lv.id)} is done`}. This is what comes next:</p>` : ""}
           ${x.lv.note ? `<p class="small">${esc(x.lv.note)}</p>` : ""}
           <ol class="lsteps">${x.steps.map((s, i) => `
             <li class="lstep${s.done ? " done" : ""}" data-step="${esc(s.step.id)}">
@@ -4216,9 +4262,31 @@
                 <p class="about muted small">${esc(s.step.about)}</p>
                 <p class="measure">${esc(s.text)}</p>${bar(s.frac, s.done)}</div>
               <button class="btn${s.done || x.locked ? "" : " primary"}" type="button" data-practise="${esc(s.step.id)}"${x.locked ? " disabled" : ""}>${s.done ? "Again" : "Practise"}</button>
-            </li>`).join("")}</ol>
+            </li>`).join("")}${x.test ? testRow(x, nextLv) : ""}</ol>
         </div></details>`;
     }).join("");
+  }
+
+  /* The test, as the last line of its level. */
+  function testRow(x, nextLv) {
+    const t = x.test, lv = x.lv;
+    const of = TEST_EACH * 3;
+    const rec = t.rec;
+    const measure = t.passed
+      ? `Passed${rec.passedAt ? ` on ${shortDate(rec.passedAt)}` : ""}, best ${Math.round(rec.best * 100)}%${rec.early ? ", tested out early" : ""}`
+      : t.ready ? `Open: ${x.count} of ${x.steps.length} steps done.${rec && rec.tries ? ` Best so far ${Math.round(rec.best * 100)}%.` : ""}`
+        : `Opens at ${t.need} of ${x.steps.length} steps; ${x.count} done.`;
+    const label = t.passed ? "Again" : t.ready ? "Take the test" : "Test out";
+    const primary = !t.passed && t.ready && !x.locked;
+    return `
+            <li class="lstep ltest${t.passed ? " done" : ""}" data-step="${esc(lv.id)}-test">
+              <span class="tick">${t.passed ? "&#10003;" : "&#9733;"}</span>
+              <div><h3>The ${esc(lv.id)} test</h3>
+                <p class="about muted small">${of} questions: writing, listening and speaking, different every time.
+                  ${testPassMark(lv, of)} right to pass${nextLv ? `, and ${esc(nextLv.lv.id)} opens` : ""}.</p>
+                <p class="measure">${esc(measure)}</p>${bar(t.passed ? 1 : Math.min(1, x.count / t.need), t.passed)}</div>
+              <button class="btn${primary ? " primary" : ""}" type="button" data-level-test="${esc(lv.id)}"${x.locked ? " disabled" : ""}>${label}</button>
+            </li>`;
   }
 
   /* Practise starts exactly the round a step is measured on. */
@@ -4259,11 +4327,300 @@
   }
 
   $("level-list").addEventListener("click", (e) => {
+    const go = e.target.closest("[data-level-test]");
+    if (go && !go.disabled) { openTest(go.dataset.levelTest); return; }
     const btn = e.target.closest("[data-practise]");
     if (!btn || btn.disabled) return;
     for (const lv of LEVELS) {
       const step = lv.steps.find((s) => s.id === btn.dataset.practise);
       if (step) { practiseStep(step, lv); return; }
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Level tests
+
+     The end of A1 and of A2: five questions each of writing, listening and
+     speaking, drawn afresh every time from what the level teaches, and a
+     pass mark from levels.js. Answers here move nothing, no word's level and
+     no Write it level: a test measures, practice teaches. The only thing
+     kept is the result, in state.levelTests.
+
+       writing    a Write it sentence of the level's write step, from English
+       listening  a bank sentence made only of words this level and the ones
+                  before teach, with at least one of this level's, read aloud
+                  and typed back
+       speaking   an example from the course frames of the level's units,
+                  given in English and said in Spanish into the microphone;
+                  where the browser cannot hear, said aloud and then typed
+
+     Where the browser cannot read aloud, the listening questions are left
+     out and the pass mark is taken of ten instead of fifteen.
+     ------------------------------------------------------------------ */
+  const SECTION = {
+    write: { name: "Writing", ask: "Write this in Spanish" },
+    listen: { name: "Listening", ask: "Type what you hear" },
+    speak: { name: "Speaking", ask: "Say this in Spanish" },
+  };
+  /* A course example says it one way; these are the same answer for someone
+     else saying it. */
+  const SAID_ALSO = { "Soy inglés.": ["Soy inglesa."], "Soy ingeniero.": ["Soy ingeniera."] };
+  /* A recogniser writes numbers as digits, and so do people typing what they
+     heard: "a las 8" is "a las ocho". */
+  const NUMBER_WORDS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
+    "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"];
+  const spellNumbers = (t) => String(t).replace(/\b(\d{1,2})(?::00)?\b/g,
+    (m, n) => (NUMBER_WORDS[Number(n)] || m));
+
+  function testPools(lv) {
+    const writeStep = lv.steps.find((s) => s.kind === "write");
+    const write = writeStep ? WRITING.items.filter((x) => x.level === writeStep.level) : [];
+    const known = new Set();
+    for (const l of LEVELS.slice(0, LEVELS.indexOf(lv) + 1)) {
+      for (const s of l.steps.filter((y) => y.kind === "words")) stepWords(s).forEach((w) => known.add(w.id));
+    }
+    const own = new Set(lv.steps.filter((s) => s.kind === "words").flatMap((s) => stepWords(s).map((w) => w.id)));
+    const seen = new Set();
+    const fits = Store.sentenceIndex(state).rows
+      .filter((r) => !r.loose.length && r.needs.length && r.item.en && r.needs.every((id) => known.has(id)))
+      .map((r) => ({ es: String(r.item.es).replace(/[{}]/g, ""), en: r.item.en, needs: r.needs }))
+      .filter((x) => {
+        const n = Engine.tokenise(x.es).length;
+        const key = Engine.normalise(x.es);
+        if (n < 3 || n > Engine.CONFIG.LISTEN_MAX_WORDS || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    const ownFits = fits.filter((x) => x.needs.some((id) => own.has(id)));
+    const course = lv.steps.find((s) => s.kind === "course");
+    const speak = (course ? course.units : []).map((id) => UNITS.find((u) => u.id === id)).filter(Boolean)
+      .flatMap((u) => u.frames.flatMap((f) => f.examples.map(([es, en]) => ({ es, en }))));
+    return { write, listen: ownFits.length >= TEST_EACH * 4 ? ownFits : fits, speak };
+  }
+
+  function openTest(levelId) {
+    const lv = LEVELS.find((l) => l.id === levelId);
+    const st = levelStates().find((x) => x.lv.id === levelId);
+    if (!lv || !lv.test || !st || st.locked) return;
+    stopHearing();
+    levelTest = { lv, stage: "intro", early: !st.test.ready && !st.test.passed,
+      count: st.count, steps: st.steps.length, need: st.test.need };
+    renderTest();
+    window.scrollTo(0, 0);
+  }
+
+  function startTest() {
+    const t = levelTest;
+    const pools = testPools(t.lv);
+    const draw = (list, n) => Engine.shuffle(list).slice(0, n);
+    const qs = [];
+    for (const it of draw(pools.write, TEST_EACH)) {
+      // Its own glosses only, the ones written for forms the bank does not
+      // teach (pagué, llamarte); the level's words are what is being tested.
+      qs.push({ section: "write", prompt: it.en, context: it.context || "", help: it.help || [],
+        accepted: [it.es].concat(it.alt || []), reveal: it.es });
+    }
+    if (Speech.supported) {
+      for (const x of draw(pools.listen, TEST_EACH)) qs.push({ section: "listen", say: x.es, en: x.en, accepted: [x.es], reveal: x.es });
+    }
+    for (const x of draw(pools.speak, TEST_EACH)) {
+      qs.push({ section: "speak", prompt: x.en, accepted: [x.es].concat(SAID_ALSO[x.es] || []), reveal: x.es });
+    }
+    Object.assign(t, { stage: "question", qs, index: 0, results: [], typedSpeech: !Recogniser });
+    renderTest();
+    playTestQuestion();
+  }
+
+  function playTestQuestion(slow) {
+    const q = levelTest && levelTest.qs && levelTest.qs[levelTest.index];
+    if (q && q.section === "listen") sayListen(q.say, slow);
+  }
+
+  function gradeTest(q, typed) {
+    if (q.section === "listen") {
+      return Engine.checkHeard(spellNumbers(typed), spellNumbers(q.reveal), { typoTolerance: state.settings.typoTolerance });
+    }
+    // A recogniser's spelling of what it heard is not the learner's: one
+    // letter out is let through when it did the writing.
+    return Engine.checkAnswer(dropSubject(spellNumbers(typed)), withSwaps(q.accepted).map((a) => dropSubject(spellNumbers(a))), {
+      typoTolerance: state.settings.typoTolerance || (q.section === "speak" && !(levelTest && levelTest.typedSpeech)),
+    });
+  }
+
+  function answerTest(giveUp) {
+    const t = levelTest;
+    if (!t || t.stage !== "question") return;
+    const box = $("test-answer");
+    const typed = giveUp ? "" : box ? box.value : "";
+    if (!giveUp && !typed.trim()) { if (box && !box.readOnly) box.focus(); return; }
+    stopHearing();
+    const q = t.qs[t.index];
+    const res = giveUp ? { correct: false } : gradeTest(q, typed);
+    t.results[t.index] = { right: !!res.correct, typed };
+    t.stage = "answered";
+    renderTest();
+    const next = $("test-next");
+    if (next) next.focus();
+  }
+
+  function nextTest() {
+    const t = levelTest;
+    if (!t || t.stage !== "answered") return;
+    if (t.index + 1 < t.qs.length) {
+      t.index += 1;
+      t.stage = "question";
+      renderTest();
+      playTestQuestion();
+      return;
+    }
+    const right = t.results.filter((r) => r.right).length;
+    const of = t.qs.length;
+    const before = (state.levelTests || {})[t.lv.id];
+    const passed = right >= testPassMark(t.lv, of);
+    t.firstPass = passed && !(before && before.passed);
+    Store.recordLevelTest(state, t.lv.id, right / of, passed, t.early, new Date().toISOString());
+    commit();
+    Object.assign(t, { stage: "end", right, of, passed });
+    renderTest();
+    window.scrollTo(0, 0);
+  }
+
+  function closeTest() {
+    stopHearing();
+    if (Speech.supported) Speech.stop();
+    levelTest = null;
+    renderLevels();
+    window.scrollTo(0, 0);
+  }
+
+  function renderTest() {
+    const t = levelTest;
+    const box = $("level-test");
+    $("level-head").hidden = !!t;
+    $("level-list").hidden = !!t;
+    box.hidden = !t;
+    if (!t) { box.innerHTML = ""; return; }
+    const lv = t.lv;
+    const nextLv = LEVELS[LEVELS.indexOf(lv) + 1];
+    if (t.stage === "intro") {
+      const listen = Speech.supported;
+      const of = TEST_EACH * (listen ? 3 : 2);
+      box.innerHTML = `
+        <h2>The ${esc(lv.id)} test</h2>
+        <p>${of} questions, about ten minutes: ${TEST_EACH} writing, ${listen ? `${TEST_EACH} listening, ` : ""}${TEST_EACH} speaking.
+          ${testPassMark(lv, of)} right to pass${nextLv ? `, and ${esc(nextLv.id)} opens` : ""}.</p>
+        <p class="muted small">Different questions every time, and as many goes as you like. Accents and capitals do not count.
+          Nothing here changes your words' levels; only the result is kept.</p>
+        ${t.early ? `<div class="test-note"><b>Testing out.</b> You have done ${t.count} of ${lv.id}'s ${t.steps} steps, and the test
+          usually opens at ${t.need}. This is for someone who already has ${esc(lv.id)}: the same test and the same pass mark.
+          Passing opens ${nextLv ? esc(nextLv.id) : "the next level"}, and ${esc(lv.id)}'s steps stay here to come back to.</div>` : ""}
+        ${listen ? "" : `<p class="small">This browser cannot read aloud, so the listening questions are left out.</p>`}
+        ${Recogniser ? `<p class="small">Speaking uses the microphone. The browser asks for it the first time.</p>`
+          : `<p class="small">This browser cannot hear you, so for speaking, say the answer out loud and then type exactly what you said.</p>`}
+        <div class="test-actions">
+          <button class="btn primary" type="button" data-test="start">${t.early ? "Test out of" : "Start the"} ${esc(lv.id)}${t.early ? "" : " test"}</button>
+          <button class="btn" type="button" data-test="close">Back</button>
+        </div>`;
+      return;
+    }
+    if (t.stage === "end") {
+      const parts = Object.keys(SECTION).map((k) => {
+        const idx = t.qs.map((q, i) => (q.section === k ? i : -1)).filter((i) => i >= 0);
+        return idx.length ? { k, right: idx.filter((i) => t.results[i].right).length, of: idx.length } : null;
+      }).filter(Boolean);
+      const weakest = parts.slice().sort((a, b) => a.right / a.of - b.right / b.of)[0];
+      const missed = t.qs.map((q, i) => ({ q, r: t.results[i] })).filter((x) => !x.r.right);
+      const need = testPassMark(lv, t.of);
+      box.innerHTML = `
+        <h2>${t.passed ? "Passed" : "Not this time"}: ${t.right} of ${t.of}</h2>
+        <p>${need} needed. ${parts.map((x) => `${SECTION[x.k].name} ${x.right} of ${x.of}`).join(" &middot; ")}.</p>
+        ${t.passed
+          ? `<p>${t.firstPass && nextLv ? `${esc(nextLv.id)} is open.` : `${esc(lv.id)} stays passed.`}${t.early ? ` ${esc(lv.id)}'s steps are still there, worth going back to for anything in the misses below.` : ""}</p>`
+          : `<p>The weakest part was ${SECTION[weakest.k].name.toLowerCase()}. ${weakest.k === "write" ? "Write it, at this level's sentences, is the practice for that."
+            : weakest.k === "listen" ? "The Listening mode in Practise is the practice for that." : "Saying the course frames aloud, in each unit's Say it step, is the practice for that."}
+            The next go has different questions.</p>`}
+        ${missed.length ? `<h3 class="test-missed-head">The ones you missed</h3><ul class="test-missed">${missed.map(({ q, r }) => `
+          <li><span class="muted small">${SECTION[q.section].name}</span>
+            ${q.prompt ? `<span>${esc(q.prompt)}</span>` : `<span class="muted">${esc(q.en)}</span>`}
+            <span class="small">You: ${r.typed ? `<span lang="es">${esc(r.typed)}</span>` : "did not know"}</span>
+            <span lang="es"><b>${esc(q.reveal)}</b></span></li>`).join("")}</ul>` : ""}
+        <div class="test-actions">
+          <button class="btn primary" type="button" data-test="close">Back to levels</button>
+          ${t.passed ? "" : `<button class="btn" type="button" data-test="again">Try again</button>`}
+        </div>`;
+      return;
+    }
+    const q = t.qs[t.index];
+    const res = t.stage === "answered" ? t.results[t.index] : null;
+    const sec = SECTION[q.section];
+    const mic = q.section === "speak" && !t.typedSpeech;
+    const ask = q.section === "speak" && !mic ? "Say this in Spanish, out loud, then type what you said" : sec.ask;
+    box.innerHTML = `
+      <div class="test-top">
+        <span class="muted small">The ${esc(lv.id)} test &middot; ${sec.name} &middot; ${t.index + 1} of ${t.qs.length}</span>
+        <button class="btn ghost small" type="button" data-test="stop">Stop</button>
+      </div>
+      <div class="level-bar"><i style="width:${Math.round((t.index / t.qs.length) * 100)}%"></i></div>
+      <p class="test-ask">${esc(ask)}</p>
+      ${q.prompt ? `<p class="test-prompt">${esc(q.prompt)}</p>` : ""}
+      ${q.context ? `<p class="muted small">${esc(q.context)}</p>` : ""}
+      ${q.help && q.help.length ? `<p class="card-help">${q.help.map(([es, en]) =>
+        `<span class="hchip"><b lang="es">${esc(es)}</b> ${esc(en)}</span>`).join("")}</p>` : ""}
+      ${q.section === "listen" ? `<div class="test-actions">
+          <button class="btn" type="button" data-test="play">${SPEAKER} Listen</button>
+          <button class="btn" type="button" data-test="slow">Slower</button></div>` : ""}
+      <form id="test-form" class="test-form" autocomplete="off">
+        <input id="test-answer" type="text" lang="es" autocapitalize="off" autocorrect="off" spellcheck="false"
+          aria-label="Your answer" placeholder="${mic ? "What the microphone heard" : "In Spanish"}"${mic ? " readonly" : ""}${res ? " disabled" : ""}
+          value="${res ? esc(res.typed) : ""}">
+        ${mic && !res ? `<button class="btn" type="button" id="test-mic" data-test="mic">Speak</button>` : ""}
+        ${res ? "" : `<button class="btn primary" type="submit">Check</button>`}
+      </form>
+      ${mic && !res ? `<p class="muted small">Press Speak, say it, and press Check. Say it again as often as you need; only the last go counts.</p>` : ""}
+      ${res ? "" : `<button class="btn ghost small test-skip" type="button" data-test="skip">I don't know</button>`}
+      ${res ? `<div class="test-verdict ${res.right ? "good" : "bad"}">
+          <b>${res.right ? "Right" : "Not this one"}</b>
+          <span lang="es">${esc(q.reveal)}</span>${q.section === "listen" ? `<span class="muted small">${esc(q.en)}</span>` : ""}
+        </div>
+        <div class="test-actions"><button class="btn primary" type="button" id="test-next" data-test="next">${t.index + 1 < t.qs.length ? "Next" : "See the result"}</button></div>` : ""}`;
+    if (!res && !mic) {
+      const input = $("test-answer");
+      if (input) input.focus();
+    }
+  }
+
+  $("level-test").addEventListener("submit", (e) => {
+    e.preventDefault();
+    answerTest();
+  });
+  $("level-test").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-test]");
+    if (!btn || !levelTest) return;
+    const what = btn.dataset.test;
+    if (what === "start" || what === "again") { startTest(); return; }
+    if (what === "close") { closeTest(); return; }
+    if (what === "next") { nextTest(); return; }
+    if (what === "skip") { answerTest(true); return; }
+    if (what === "play") { playTestQuestion(false); return; }
+    if (what === "slow") { playTestQuestion(true); return; }
+    if (what === "mic") {
+      if (hearing) stopHearing();
+      else {
+        hear(SPOKEN, { box: $("test-answer"), key: btn, fresh: true,
+          // No microphone after all: say it aloud and type it, as where there is none.
+          onBlocked: () => { if (levelTest) { levelTest.typedSpeech = true; renderTest(); } } });
+      }
+      return;
+    }
+    if (what === "stop") {
+      // Ten minutes in is a lot to lose to a stray tap, so it asks twice.
+      if (!btn.classList.contains("sure")) {
+        btn.classList.add("sure");
+        btn.textContent = "Stop and lose this go?";
+        setTimeout(() => { if (btn.isConnected) { btn.classList.remove("sure"); btn.textContent = "Stop"; } }, 4000);
+        return;
+      }
+      closeTest();
     }
   });
 
@@ -4430,6 +4787,7 @@
   window.addEventListener("beforeunload", () => Store.saveNow(state));
 
   // Handy in the console while extending the bank by hand.
-  window.Idioma = { get state() { return state; }, get round() { return round; }, get today() { return todayRun; }, Engine, Store, toast, glossFor, tappable , pickGrammarRound, topicStanding, checkTask,
+  window.Idioma = { get state() { return state; }, get round() { return round; }, get today() { return todayRun; },
+    get levelTest() { return levelTest; }, testPools: (id) => testPools(LEVELS.find((l) => l.id === id)), gradeTest, Engine, Store, toast, glossFor, tappable , pickGrammarRound, topicStanding, checkTask,
     markWrite: (item, typed) => { const keep = card; card = writeCard(item); try { return gradeWrite(typed); } finally { card = keep; } } };
 })();
