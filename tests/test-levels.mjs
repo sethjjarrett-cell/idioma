@@ -51,6 +51,19 @@ console.log('--- a fresh start ---');
     kind: window.Idioma.state.settings.verbKind, prompt: window.__card.prompt }));
   ok('a verb step runs that tense on those verbs', v.mode === 'verbs' && v.tense === 'present' && v.kind === 'regular'
     && await p.evaluate((inf) => window.Verbs.drillKind(inf).regular, v.prompt));
+  // Only A1's own verbs: the ones in its words steps.
+  const a1Verbs = await p.evaluate(() => {
+    const S = window.Idioma.Store, st = window.Idioma.state, T = window.TeachingOrder;
+    const all = S.allWords(st), ordered = all.slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id));
+    const ids = new Set();
+    for (const s of window.LEVELS[0].steps.filter((x) => x.kind === 'words')) {
+      (s.ids ? all.filter((w) => s.ids.includes(w.id)) : ordered.slice(s.from, s.to)).forEach((w) => ids.add(w.es));
+    }
+    return [...ids];
+  });
+  const roundVerbs = await p.evaluate(() => [...new Set(window.Idioma.round.queue.map((x) => x.infinitive))]);
+  ok(`and only A1's verbs (${roundVerbs.join(', ')})`, roundVerbs.every((v) => a1Verbs.includes(v)));
+  ok('the chip says so', /A1 verbs/.test(await p.textContent('#picker-summary-text')));
   // Answer thirty right: the step is measured on the last thirty.
   for (let i = 0; i < 30; i++) {
     if (await p.isVisible('#btn-again')) { await p.click('#btn-again'); await p.waitForTimeout(150); }
@@ -58,8 +71,10 @@ console.log('--- a fresh start ---');
     await p.fill('#answer', a); await p.click('#btn-submit'); await p.waitForTimeout(30);
     await p.click('#btn-next'); await p.waitForTimeout(30);
   }
-  const rec = await p.evaluate(() => window.Idioma.state.drills['present|regular']);
-  ok(`verb answers are recorded per tense and kind (${rec && rec.recent})`, rec && rec.recent === '1'.repeat(30) && rec.n === 30);
+  const rec = await p.evaluate(() => window.Idioma.state.drills['present|regular|A1']);
+  ok(`verb answers are recorded per tense, kind and level (${rec && rec.recent})`, rec && rec.recent === '1'.repeat(30) && rec.n === 30);
+  ok('and an A1 verb counts for every level above too', await p.evaluate(() =>
+    ['A2', 'B1', 'B2'].every((l) => (window.Idioma.state.drills[`present|regular|${l}`] || {}).n === 30)));
   await toLevels(p);
   ok('and thirty right finishes the step', await stepDone(p, 'a1-present-reg'));
   ok('the step says how it stands', /30 of your last 30 right/.test(await p.textContent('[data-step="a1-present-reg"] .measure')));
@@ -83,13 +98,14 @@ console.log('--- finishing A1 opens A2 ---');
   await p.evaluate(() => {
     const st = window.Idioma.state, E = window.Idioma.Engine, S = window.Idioma.Store, T = window.TeachingOrder;
     const now = new Date().toISOString();
-    for (const w of S.allWords(st).slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 300)) {
-      st.progress[w.id] = { ...E.freshProgress(), level: 6, timesSeen: 5, lastSeen: now };
-    }
-    st.drills = { 'present|regular': { n: 30, r: 30, recent: '1'.repeat(30), at: now },
-      'present|irregular': { n: 40, r: 37, recent: '1'.repeat(28) + '00', at: now } };
+    const a1Words = S.allWords(st).slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 300).map((w) => w.id)
+      .concat(window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids);
+    for (const id of a1Words) st.progress[id] = { ...E.freshProgress(), level: 6, timesSeen: 5, lastSeen: now };
+    const full = (r) => ({ n: 30, r, recent: '1'.repeat(r) + '0'.repeat(30 - r), at: now });
+    st.drills = { 'present|regular|A1': full(30), 'present|irregular|A1': full(28),
+      'progressive|regular|A1': full(27), 'progressive|irregular|A1': full(29) };
     st.grammar = {};
-    for (const id of ['ser-estar', 'gender', 'tener', 'hay-esta']) {
+    for (const id of ['ser-estar', 'gender', 'tener', 'hay-esta', 'ir-a', 'little-words']) {
       for (const it of window.GRAMMAR.lessons.find((l) => l.id === id).items) {
         st.grammar[`${id}|${it.es}`] = { n: 1, r: 1, last: 'r', streak: 1, at: now };
       }
@@ -122,7 +138,7 @@ console.log('--- 27 of the last 30 means 27 ---');
   const { ctx, p } = await open();
   await p.evaluate(() => {
     const st = window.Idioma.state, now = new Date().toISOString();
-    st.drills = { 'present|regular': { n: 30, r: 26, recent: '1'.repeat(26) + '0000', at: now } };
+    st.drills = { 'present|regular|A1': { n: 30, r: 26, recent: '1'.repeat(26) + '0000', at: now } };
     window.Idioma.Store.saveNow(st);
   });
   await p.reload(); await p.waitForTimeout(400);

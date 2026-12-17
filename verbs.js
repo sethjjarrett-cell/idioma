@@ -372,6 +372,9 @@ function conjugate(infinitive, tenseId, personId) {
   if (/se$/.test(infinitive) && infinitive.length > 4 && /[aeií]r$/.test(infinitive.slice(0, -2))) {
     return conjugate(infinitive.slice(0, -2), tenseId, personId);
   }
+  if (tenseId === "progressive") return `${conjugate("estar", "present", personId)} ${gerund(infinitive)}`;
+  if (tenseId === "perfect") return `${HABER[personId]} ${participle(infinitive)}`;
+  if (tenseId === "imperative") return imperative(infinitive, personId);
   const tense = VERBS.tenses.find((t) => t.id === tenseId);
   if (!tense) return null;
 
@@ -488,6 +491,125 @@ function thirdPerson(verb) {
   return verb + "s";
 }
 
+/* ---------------------------------------------------------------
+   Three forms that are not tables of endings: the present progressive
+   (estoy hablando), the present perfect (he hablado) and affirmative
+   commands (habla, hable, hablen). A1 and A2 need all three, and none of
+   them fits the stem-plus-ending shape of VERBS.tenses, so they live here
+   and the Lessons tables leave them out.
+   --------------------------------------------------------------- */
+const EXTRA_TENSES = [
+  { id: "progressive", name: "Present progressive",
+    blurb: "estoy hablando: what is happening right now. Estar in the present, then the -ando or -iendo form." },
+  { id: "perfect", name: "Present perfect",
+    blurb: "he hablado: what has happened, up to now. Haber in the present, then the -ado or -ido form. Used far more in Spain than in Latin America." },
+  { id: "imperative", name: "Commands",
+    blurb: "habla, hable, hablen: telling or asking someone to do something, to tú, usted or ustedes." },
+];
+// In the order the Levels tab teaches them, so the pill row reads as a path.
+const DRILL_TENSES = ["present", "progressive", "preterite", "imperfect", "perfect", "imperative",
+  "future", "conditional", "subjunctive"]
+  .map((id) => VERBS.tenses.concat(EXTRA_TENSES).find((t) => t.id === id));
+
+const HABER = { yo: "he", tu: "has", el: "ha", nosotros: "hemos", ellos: "han" };
+
+/* Verbs that do not take the progressive in ordinary Spanish: states, not
+   things in progress. "Estoy pudiendo" and "estoy sabiendo" are not said. */
+const NO_PROGRESSIVE = ["ser", "estar", "poder", "saber", "conocer", "querer", "deber", "parecer", "preferir",
+  "creer", "depender", "suponer", "amar", "necesitar", "gustar"];
+/* And ones that make no sense as a command, or would be a different verb. */
+const NO_IMPERATIVE = ["poder", "querer", "saber", "deber", "parecer", "necesitar", "gustar", "depender",
+  "morir", "crecer", "suponer", "preferir", "caer", "doler", "llover", "nacer", "extender"];
+
+const GERUND_IRREGULAR = {
+  ir: "yendo", ser: "siendo", poder: "pudiendo", decir: "diciendo", venir: "viniendo", reír: "riendo",
+  oír: "oyendo",
+};
+const PARTICIPLE_IRREGULAR = {
+  hacer: "hecho", decir: "dicho", ver: "visto", escribir: "escrito", poner: "puesto", volver: "vuelto",
+  devolver: "devuelto", abrir: "abierto", romper: "roto", morir: "muerto", suponer: "supuesto",
+};
+
+function plainGerund(infinitive) {
+  const inf = infinitive.replace("ír", "ir");
+  return inf.slice(0, -2) + (inf.endsWith("ar") ? "ando" : "iendo");
+}
+function gerund(infinitive) {
+  if (GERUND_IRREGULAR[infinitive]) return GERUND_IRREGULAR[infinitive];
+  const inf = infinitive.replace("ír", "ir");
+  if (inf.endsWith("ar")) return inf.slice(0, -2) + "ando";
+  let stem = inf.slice(0, -2);
+  // An -ir stem changer narrows in the gerund: pidiendo, durmiendo, sintiendo.
+  const change = Object.keys(VERBS.stemChanges).find((k) => VERBS.stemChanges[k].includes(infinitive));
+  if (inf.endsWith("ir") && change) {
+    if (change === "o>ue") stem = stem.replace(/o([^o]*)$/, "u$1");
+    else stem = stem.replace(/e([^e]*)$/, "i$1");
+  }
+  // A vowel before the ending makes the i a y: leyendo, creyendo, cayendo,
+  // trayendo. Not the silent u of gu and qu: siguiendo, consiguiendo.
+  if (/[aeiou]$/.test(stem) && !/[gq]u$/.test(stem)) return stem + "yendo";
+  return stem + "iendo";
+}
+function plainParticiple(infinitive) {
+  const inf = infinitive.replace("ír", "ir");
+  return inf.slice(0, -2) + (inf.endsWith("ar") ? "ado" : "ido");
+}
+function participle(infinitive) {
+  if (PARTICIPLE_IRREGULAR[infinitive]) return PARTICIPLE_IRREGULAR[infinitive];
+  const inf = infinitive.replace("ír", "ir");
+  if (inf.endsWith("ar")) return inf.slice(0, -2) + "ado";
+  const stem = inf.slice(0, -2);
+  // leído, creído, caído, traído, oído, reído: the i takes an accent after a vowel.
+  if (/[aeo]$/.test(stem)) return stem + "ído";
+  return stem + "ido";
+}
+
+/* Affirmative commands, to tú, usted and ustedes. The tú form is the él
+   present (habla, come, piensa, duerme) except for eight short ones; usted
+   and ustedes are the present subjunctive, which for the listed irregulars
+   is written out here, since the tables only vouch for it on the rest. */
+const IMPERATIVE_TU = { ser: "sé", ir: "ve", hacer: "haz", tener: "ten", venir: "ven", poner: "pon",
+  salir: "sal", decir: "di" };
+const IMPERATIVE_USTED = {
+  ser: ["sea", "sean"], estar: ["esté", "estén"], ir: ["vaya", "vayan"], tener: ["tenga", "tengan"],
+  hacer: ["haga", "hagan"], venir: ["venga", "vengan"], decir: ["diga", "digan"], dar: ["dé", "den"],
+  poner: ["ponga", "pongan"], salir: ["salga", "salgan"], traer: ["traiga", "traigan"],
+  dormir: ["duerma", "duerman"], pedir: ["pida", "pidan"], encontrar: ["encuentre", "encuentren"],
+  conseguir: ["consiga", "consigan"], ver: ["vea", "vean"],
+};
+function imperative(infinitive, personId) {
+  if (personId === "tu") {
+    if (IMPERATIVE_TU[infinitive]) return IMPERATIVE_TU[infinitive];
+    if (infinitive === "estar") return "está";
+    return conjugate(infinitive, "present", "el");
+  }
+  if (personId === "el" || personId === "ellos") {
+    const listed = IMPERATIVE_USTED[infinitive];
+    if (listed) return listed[personId === "el" ? 0 : 1];
+    if (VERBS.irregulars.some((v) => v.infinitive === infinitive) && !VERBS.irregulars.find((v) => v.infinitive === infinitive).forms.subjunctive) return null;
+    return conjugate(infinitive, "subjunctive", personId);
+  }
+  return null;                                   // no command to yo, and nosotros is "let's", left out
+}
+function plainImperative(infinitive, personId) {
+  const inf = infinitive.replace("ír", "ir");
+  const stem = inf.slice(0, -2), ar = inf.endsWith("ar");
+  if (personId === "tu") return stem + (ar ? "a" : "e");
+  if (personId === "el") return stem + (ar ? "e" : "a");
+  if (personId === "ellos") return stem + (ar ? "en" : "an");
+  return null;
+}
+// Whether a form of one of the three is not what the plain rule makes, and if so what to call it.
+function extraIrregularity(infinitive, tenseId, personId) {
+  if (tenseId === "progressive" && gerund(infinitive) !== plainGerund(infinitive)) return `gerund ${gerund(infinitive)}`;
+  if (tenseId === "perfect" && participle(infinitive) !== plainParticiple(infinitive)) return `participle ${participle(infinitive)}`;
+  if (tenseId === "imperative") {
+    const form = imperative(infinitive, personId);
+    if (form && form !== plainImperative(infinitive, personId)) return `command ${form}`;
+  }
+  return null;
+}
+
 /* English past tenses, for the preterite card. Every verb the drills use is
    either here or regular (talked, lived, wanted, ordered); the list carries a
    few more common ones so a verb added later is likely covered too. To be is
@@ -516,6 +638,23 @@ function pastTense(verb, subject) {
   return verb + "ed";                                              // talked, wanted
 }
 
+/* English past participles where they differ from the past tense. */
+const ENGLISH_PARTICIPLE = {
+  be: "been", begin: "begun", break: "broken", choose: "chosen", do: "done", drink: "drunk", drive: "driven",
+  eat: "eaten", fall: "fallen", fly: "flown", forget: "forgotten", forgive: "forgiven", give: "given",
+  go: "gone", grow: "grown", know: "known", run: "run", see: "seen", sing: "sung", speak: "spoken",
+  swim: "swum", take: "taken", write: "written", come: "come", show: "shown",
+};
+const ING_SPECIAL = { be: "being", lie: "lying", die: "dying", begin: "beginning", forget: "forgetting",
+  travel: "travelling", prefer: "preferring", see: "seeing", agree: "agreeing" };
+function ingForm(verb) {
+  if (ING_SPECIAL[verb]) return ING_SPECIAL[verb];
+  if (/[^aeiou]e$/.test(verb)) return verb.slice(0, -1) + "ing";               // living, having
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(verb) && verb.length <= 4) return verb + verb.slice(-1) + "ing"; // running
+  return verb + "ing";
+}
+const BE_NOW = { I: "am", you: "are", he: "is", we: "are", they: "are" };
+
 function englishPhrase(gloss, personId, tenseId) {
   const person = VERBS.persons.find((p) => p.id === personId);
   if (!person || !gloss) return null;
@@ -531,6 +670,17 @@ function englishPhrase(gloss, personId, tenseId) {
   if (tenseId === "conditional") return `${subject} would ${first}`;
   if (tenseId === "imperfect") return `${subject} used to ${first}`;
   if (tenseId === "preterite") return `${subject} ${pastTense(head, subject)}${tail}`;
+  if (tenseId === "progressive") return `${subject} ${BE_NOW[subject]} ${ingForm(head)}${tail}`;
+  if (tenseId === "perfect") {
+    const done = ENGLISH_PARTICIPLE[head] || pastTense(head, "I");
+    return `${subject} ${subject === "he" ? "has" : "have"} ${head === "be" ? "been" : done}${tail}`;
+  }
+  if (tenseId === "imperative") {
+    if (personId === "tu") return `${first}! (to tú)`;
+    if (personId === "el") return `${first}! (to usted)`;
+    if (personId === "ellos") return `${first}! (to ustedes)`;
+    return null;
+  }
   if (tenseId !== "present") return null;
 
   const irregular = ENGLISH_IRREGULAR[head];
@@ -548,6 +698,12 @@ function englishPhrase(gloss, personId, tenseId) {
    never sees the difference; anything generating forms in bulk does, and
    should ask this first. */
 function isVouchedFor(infinitive, tenseId) {
+  // The three extra forms are built from rules and the tables below, read
+  // verb by verb for every drill verb; a verb that does not take one (no
+  // "estoy pudiendo", no "¡quiere!") is simply not offered it.
+  if (tenseId === "progressive") return !NO_PROGRESSIVE.includes(infinitive);
+  if (tenseId === "perfect") return true;
+  if (tenseId === "imperative") return !NO_IMPERATIVE.includes(infinitive) && !!imperative(infinitive, "tu");
   const irregular = VERBS.irregulars.find((v) => v.infinitive === infinitive);
   if (!irregular) return true;                       // regular: the rule is the truth
   if (irregular.forms[tenseId]) return true;         // checked by hand
@@ -660,4 +816,5 @@ function drillKind(infinitive) {
 // REGULARS is kept as the regular drill verbs, for anything that asked for it.
 const REGULARS = DRILL_VERBS.filter((x) => drillKind(x.infinitive).regular);
 window.Verbs = { VERBS, conjugate, isVouchedFor, englishPhrase, pastTense, DRILL_VERBS, drillKind, REGULARS,
+  DRILL_TENSES, EXTRA_TENSES, gerund, participle, imperative, extraIrregularity,
   plainForm: (infinitive, tenseId, person) => plainForm(infinitive, VERBS.tenses.find((t) => t.id === tenseId), person) };

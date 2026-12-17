@@ -8,19 +8,24 @@
    says where to put the effort.
 
    What the targets are measured on, all of it already kept as you practise:
-     words    the words in teaching order from `from` to `to`, a `share` of
+     words    the words in teaching order from `from` to `to` (or the listed
+              `ids`), a `share` of
               them at `minLevel` or above (5: asked for in Spanish and got
               right at least once, after the recognition stages)
      verbs    the last 30 Verb endings answers in `tense` (or every tense,
               "all") for `verbs` (regular, irregular or both), 27 of them
-              right, so 90%, in each
+              right, so 90%, in each; only answers on the verbs this level and
+              the ones before it teach, so an A1 step never needs a B1 verb
      grammar  the Lessons topic `lesson`: 80% of its questions right the last
               time they came up
      write    `count` Write it sentences of `level` got right at least twice
      course   the Course units listed, every step finished
 
-   The levels are a reasonable reading of the CEFR for what this app teaches:
-   roughly 300 words for A1, 600 for A2, 1,000 for B1. Real A2 and B1 also
+   The levels follow what the Instituto Cervantes curriculum, which the DELE
+   exams are set against, puts at each level, as far as this app teaches it:
+   the present, the progressive and ir a at A1; the two pasts, the present
+   perfect and commands at A2; the future, the conditional and the
+   subjunctive at B1. Roughly 300 words for A1, 600 for A2, 1,000 for B1. Real A2 and B1 also
    mean listening and speaking with people, which no app can sign off; the
    path says so at the level where it starts to matter.
 
@@ -35,10 +40,18 @@ window.LEVELS = [
         name: "Your first 150 words", about: "The commonest words in Spanish: the ones every sentence is built from." },
       { id: "a1-words-2", kind: "words", from: 150, to: 300, minLevel: 5, share: 0.9,
         name: "Words 151 to 300", about: "Enough to get through a day: food, places, times, people." },
+      { id: "a1-everyday-verbs", kind: "words", minLevel: 5, share: 0.9,
+        ids: ["trabajar", "estudiar", "escribir", "leer", "abrir", "cerrar", "aprender", "empezar", "entender",
+          "volver", "dormir", "jugar", "ayudar", "mirar", "escuchar", "buscar", "encontrar", "usar", "preguntar", "traer"],
+        name: "Twenty everyday verbs", about: "trabajar, estudiar, escribir, leer, abrir, volver: the ones every day needs." },
       { id: "a1-present-reg", kind: "verbs", tense: "present", verbs: "regular",
         name: "Present tense: regular verbs", about: "hablo, comes, vivimos: the endings every other tense is learnt against." },
       { id: "a1-present-irr", kind: "verbs", tense: "present", verbs: "irregular",
         name: "Present tense: irregular verbs", about: "soy, estoy, tengo, voy, puedo, quiero: the ones you say most." },
+      { id: "a1-progressive", kind: "verbs", tense: "progressive", verbs: "both",
+        name: "Happening now: estoy hablando", about: "estar plus the -ando or -iendo form: what is going on right now." },
+      { id: "a1-ir-a", kind: "grammar", lesson: "ir-a",
+        name: "Going to: ir a", about: "voy a comer: how plans are talked about, everywhere Spanish is spoken." },
       { id: "a1-ser-estar", kind: "grammar", lesson: "ser-estar",
         name: "Ser and estar", about: "The two verbs for to be, and when each one is right." },
       { id: "a1-gender", kind: "grammar", lesson: "gender",
@@ -47,6 +60,8 @@ window.LEVELS = [
         name: "Tener, not to be", about: "tengo hambre, tengo veinte años: what Spanish has rather than is." },
       { id: "a1-hay", kind: "grammar", lesson: "hay-esta",
         name: "Hay or está", about: "Whether something exists, or where a particular one is." },
+      { id: "a1-little", kind: "grammar", lesson: "little-words",
+        name: "Al, del, muy and mucho", about: "The small words that make a sentence sound right." },
       { id: "a1-write", kind: "write", level: "basic", count: 20,
         name: "20 Basic sentences", about: "Whole present-tense sentences typed from English, each right at least twice." },
       { id: "a1-course", kind: "course", units: ["u1", "u2"],
@@ -64,18 +79,20 @@ window.LEVELS = [
         name: "The past: regular verbs", about: "hablé, comiste, vivió: what happened, once and finished." },
       { id: "a2-pret-irr", kind: "verbs", tense: "preterite", verbs: "irregular",
         name: "The past: irregular verbs", about: "fui, hice, tuve, estuve, dije, pude: the ones every story needs." },
-      { id: "a2-ir-a", kind: "grammar", lesson: "ir-a",
-        name: "Going to: ir a", about: "voy a comer: how plans are actually talked about." },
       { id: "a2-imperfect", kind: "verbs", tense: "imperfect", verbs: "both",
         name: "The other past: imperfect", about: "era, tenía, iba: what used to happen, and what was going on." },
       { id: "a2-past-tenses", kind: "grammar", lesson: "past-tenses",
         name: "Which past to use", about: "Preterite against imperfect: the defining step from A1 to A2." },
+      { id: "a2-perfect", kind: "verbs", tense: "perfect", verbs: "both",
+        name: "Has happened: he hablado", about: "haber plus the -ado or -ido form: hoy he comido, nunca he estado. Used constantly in Spain." },
+      { id: "a2-commands", kind: "verbs", tense: "imperative", verbs: "both",
+        name: "Commands", about: "habla, hable, hablen: instructions and requests, to tú, usted and ustedes." },
+      { id: "a2-reflexive", kind: "grammar", lesson: "reflexive",
+        name: "Me, te, se: verbs about yourself", about: "me levanto, me ducho, se llama: your daily routine." },
       { id: "a2-gustar", kind: "grammar", lesson: "gustar",
         name: "Gustar and verbs like it", about: "me gusta, me encanta, me duele: the thing you like is the subject." },
       { id: "a2-por-para", kind: "grammar", lesson: "por-para",
         name: "Por and para", about: "Both mean for, and they are not interchangeable." },
-      { id: "a2-little", kind: "grammar", lesson: "little-words",
-        name: "Al, del, muy and mucho", about: "The small words that make a sentence sound right." },
       { id: "a2-write", kind: "write", level: "medium", count: 25,
         name: "25 Medium sentences", about: "Plans, the past, have to, comparisons: typed from English, each right twice." },
       { id: "a2-course", kind: "course", units: ["u3", "u4", "u5", "u6"],
@@ -100,8 +117,6 @@ window.LEVELS = [
         name: "When the subjunctive is used", about: "quiero que vengas, para que sepas, cuando llegues." },
       { id: "b1-pronouns", kind: "grammar", lesson: "pronouns",
         name: "Lo, la, le and se", about: "Object pronouns, and where they go." },
-      { id: "b1-reflexive", kind: "grammar", lesson: "reflexive",
-        name: "Me, te, se: verbs about yourself", about: "me levanto, te vistes, se llama." },
       { id: "b1-personal-a", kind: "grammar", lesson: "personal-a",
         name: "The personal a", about: "veo a María: an a before a person English has no word for." },
       { id: "b1-adjectives", kind: "grammar", lesson: "adjectives",
@@ -121,7 +136,7 @@ window.LEVELS = [
       { id: "b2-words", kind: "words", from: 1000, to: 100000, minLevel: 5, share: 0.8,
         name: "Every word in the bank", about: "The rest of what the app knows, at level 5 or above." },
       { id: "b2-all-tenses", kind: "verbs", tense: "all", verbs: "irregular",
-        name: "Every tense, irregular verbs", about: "All six tenses on the irregular verbs, without hesitating." },
+        name: "Every tense, irregular verbs", about: "Every tense and form on the irregular verbs, without hesitating." },
       { id: "b2-false-friends", kind: "grammar", lesson: "false-friends",
         name: "False friends", about: "embarazada is not embarrassed, and the rest of the traps." },
       { id: "b2-write", kind: "write", level: "hard", count: 40,

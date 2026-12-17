@@ -199,6 +199,49 @@ console.log('--- the drill verbs ---');
   ok('and no English past tense is invented', madeUp.length === 0, madeUp.join(', '));
 }
 
+console.log('--- the progressive, the perfect and commands ---');
+{
+  const V = ctx.window.Verbs;
+  const forms = [
+    ['hablar', 'progressive', 'yo', 'estoy hablando'], ['comer', 'progressive', 'el', 'está comiendo'],
+    ['leer', 'progressive', 'nosotros', 'estamos leyendo'], ['pedir', 'progressive', 'ellos', 'están pidiendo'],
+    ['dormir', 'progressive', 'tu', 'estás durmiendo'], ['seguir', 'progressive', 'yo', 'estoy siguiendo'],
+    ['ir', 'progressive', 'yo', 'estoy yendo'], ['decir', 'progressive', 'el', 'está diciendo'],
+    ['hablar', 'perfect', 'yo', 'he hablado'], ['vivir', 'perfect', 'el', 'ha vivido'],
+    ['hacer', 'perfect', 'nosotros', 'hemos hecho'], ['escribir', 'perfect', 'tu', 'has escrito'],
+    ['volver', 'perfect', 'ellos', 'han vuelto'], ['leer', 'perfect', 'yo', 'he leído'], ['ver', 'perfect', 'el', 'ha visto'],
+    ['hablar', 'imperative', 'tu', 'habla'], ['hablar', 'imperative', 'el', 'hable'], ['comer', 'imperative', 'ellos', 'coman'],
+    ['tener', 'imperative', 'tu', 'ten'], ['hacer', 'imperative', 'el', 'haga'], ['ir', 'imperative', 'tu', 've'],
+    ['ir', 'imperative', 'ellos', 'vayan'], ['decir', 'imperative', 'tu', 'di'], ['pensar', 'imperative', 'tu', 'piensa'],
+    ['pedir', 'imperative', 'el', 'pida'], ['buscar', 'imperative', 'el', 'busque'], ['ser', 'imperative', 'tu', 'sé'],
+  ];
+  const wrong = forms.filter(([v, t, p, want]) => V.conjugate(v, t, p) !== want)
+    .map(([v, t, p, want]) => `${v} ${t} ${p}: ${V.conjugate(v, t, p)}, not ${want}`);
+  ok(`${forms.length} forms come out right`, wrong.length === 0, wrong.join(' | '));
+  ok('no command to yo or nosotros', V.conjugate('hablar', 'imperative', 'yo') === null && V.conjugate('hablar', 'imperative', 'nosotros') === null);
+  ok('states take no progressive, and modal verbs no command',
+    !V.isVouchedFor('ser', 'progressive') && !V.isVouchedFor('poder', 'progressive') && !V.isVouchedFor('poder', 'imperative')
+    && V.isVouchedFor('hablar', 'progressive') && V.isVouchedFor('tener', 'imperative'));
+  // Every drill verb that takes one of the three gets a real form.
+  const missing = [];
+  for (const d of V.DRILL_VERBS) for (const t of ['progressive', 'perfect', 'imperative']) {
+    if (!V.isVouchedFor(d.infinitive, t)) continue;
+    for (const p of t === 'imperative' ? ['tu', 'el', 'ellos'] : ['yo', 'tu', 'el', 'nosotros', 'ellos']) {
+      const f = V.conjugate(d.infinitive, t, p);
+      if (!f || /undefined|null|iyendo|uyendo/.test(f)) missing.push(`${d.infinitive} ${t} ${p}: ${f}`);
+    }
+  }
+  ok('every drill verb that takes them has all its forms', missing.length === 0, missing.slice(0, 6).join(' | '));
+  ok('an odd participle or gerund is named', V.extraIrregularity('escribir', 'perfect', 'yo') === 'participle escrito'
+    && V.extraIrregularity('pedir', 'progressive', 'el') === 'gerund pidiendo' && V.extraIrregularity('hablar', 'perfect', 'yo') === null);
+  const eng = V.englishPhrase;
+  ok('and the English for each', eng('to talk', 'el', 'progressive') === 'he is talking' && eng('to run', 'yo', 'progressive') === 'I am running'
+    && eng('to write', 'yo', 'perfect') === 'I have written' && eng('to go', 'el', 'perfect') === 'he has gone'
+    && eng('to have breakfast', 'nosotros', 'perfect') === 'we have had breakfast' && eng('to talk', 'el', 'imperative') === 'talk! (to usted)');
+  ok('the drill offers them in the order the levels teach', V.DRILL_TENSES.map((x) => x.id).join() ===
+    'present,progressive,preterite,imperfect,perfect,imperative,future,conditional,subjunctive');
+}
+
 console.log('--- the English a drill card asks for ---');
 const eng = ctx.window.Verbs.englishPhrase;
 const phrases = [

@@ -197,8 +197,9 @@ ok('none of them is already in the sentence',
   `${row.item.es} -> ${decoys.join(', ')}`);
 ok('none is a duplicate of another',
   new Set(decoys.map(E.wordToken)).size === decoys.length);
+// "Tengo que ir" has two verbs, so a form of either is the near miss wanted.
 ok('a near-miss verb form is preferred, since that is the question',
-  decoys.some((d) => Store.verbForms('tener', ['present']).includes(d)),
+  decoys.some((d) => Store.verbForms('tener', ['present']).concat(Store.verbForms('ir', ['present'])).includes(d)),
   decoys.join(', '));
 /* Readiness means every word in the sentence has been met, so the sentence's
    own verbs are always fair game as decoys. What must never happen is a
