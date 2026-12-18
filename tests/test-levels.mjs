@@ -1,7 +1,8 @@
 /* The Levels tab: A1 to B2 as steps, each measured on what the app already
-   keeps, the next level locked until this one is done, and Practise starting
-   exactly the round a step is measured on. Verb endings answers are recorded
-   for it, saved, and merged between devices. */
+   keeps, the next level locked until this one is passed (by its test, for
+   A1 and A2), and Practise starting exactly the round a step is measured on.
+   Verb endings answers and test results are recorded for it, saved, and
+   merged between devices. The test itself is tests/test-level-test.mjs. */
 import { chromium } from 'playwright';
 
 let pass = 0, fail = 0, pe = 0;
@@ -92,7 +93,7 @@ console.log('--- a fresh start ---');
   await ctx.close();
 }
 
-console.log('--- finishing A1 opens A2 ---');
+console.log('--- finishing A1 opens its test, and passing that opens A2 ---');
 {
   const { ctx, p } = await open();
   await p.evaluate(() => {
@@ -124,12 +125,55 @@ console.log('--- finishing A1 opens A2 ---');
   await p.reload(); await p.waitForTimeout(400);
   await toLevels(p);
   const a1 = await p.evaluate(() => document.querySelector('[data-level="A1"]').classList.contains('done'));
-  const missing = await p.$$eval('[data-level="A1"] .lstep:not(.done) h3', (els) => els.map((e) => e.textContent));
-  ok(`with every step met, A1 is done (${missing.join(', ') || 'all met'})`, a1);
+  const missing = await p.$$eval('[data-level="A1"] .lstep:not(.done):not(.ltest) h3', (els) => els.map((e) => e.textContent));
+  ok(`with every step met, A1's steps are all done (${missing.join(', ') || 'all met'})`, missing.length === 0);
+  ok('but A1 is not done without its test', !a1 && /Working on A1/.test(await p.textContent('#level-head'))
+    && /pass the A1 test, and A2 opens/.test(await p.textContent('#level-head')));
+  ok('A2 is still locked, and says what opens it', await p.evaluate(() => document.querySelector('[data-level="A2"]').classList.contains('locked'))
+    && /Opens when you pass the A1 test/.test(await p.textContent('[data-level="A2"] .level-body')));
+  ok('the test is open, and the button to press', (await p.textContent('[data-level-test="A1"]')).trim() === 'Take the test'
+    && await p.evaluate(() => document.querySelector('[data-level-test="A1"]').classList.contains('primary'))
+    && /Open: 14 of 14 steps done/.test(await p.textContent('[data-step="A1-test"] .measure')));
+  await p.click('[data-level-test="A1"]'); await p.waitForTimeout(100);
+  ok('and taking it now is not testing out', /15 questions/.test(await p.textContent('#level-test'))
+    && !/Testing out/.test(await p.textContent('#level-test')));
+  await p.click('[data-test="close"]'); await p.waitForTimeout(100);
+  await p.evaluate(() => {
+    const st = window.Idioma.state, now = new Date().toISOString();
+    window.Idioma.Store.recordLevelTest(st, 'A1', 12 / 15, true, false, now);
+    window.Idioma.Store.saveNow(st);
+  });
+  await p.reload(); await p.waitForTimeout(400);
+  await toLevels(p);
+  ok('passed, A1 is done', await p.evaluate(() => document.querySelector('[data-level="A1"]').classList.contains('done'))
+    && /Passed on .*, best 80%$/.test((await p.textContent('[data-step="A1-test"] .measure')).trim()));
   ok('A2 is open and current', /Working on A2/.test(await p.textContent('#level-head'))
+    && /A1 passed/.test(await p.textContent('#level-head'))
     && await p.evaluate(() => !document.querySelector('[data-level="A2"]').classList.contains('locked')));
   ok('its buttons work now', !(await p.isDisabled('[data-practise="a2-pret-reg"]')));
   ok('B1 is still locked', await p.evaluate(() => document.querySelector('[data-level="B1"]').classList.contains('locked')));
+  ok('and its note says the A2 test opens it', /Opens when you pass the A2 test/.test(await p.textContent('[data-level="B1"] .level-body')));
+  await ctx.close();
+}
+
+console.log('--- B1 has no test: every step opens B2 ---');
+{
+  const { ctx, p } = await open();
+  await p.evaluate(() => {
+    const st = window.Idioma.state, now = new Date().toISOString();
+    st.levelTests = { A1: { tries: 1, best: 0.8, passed: true, passedAt: now, early: true, at: now },
+      A2: { tries: 1, best: 0.8, passed: true, passedAt: now, early: true, at: now } };
+    window.Idioma.Store.saveNow(st);
+  });
+  await p.reload(); await p.waitForTimeout(400);
+  await toLevels(p);
+  ok('both tests passed early: B1 is current, with A1 and A2 passed but not done', /Working on B1/.test(await p.textContent('#level-head'))
+    && await p.evaluate(() => ['A1', 'A2'].every((id) => {
+      const el = document.querySelector(`[data-level="${id}"]`);
+      return el.classList.contains('passed') && !el.classList.contains('done');
+    })));
+  ok('B1 says finish every step', /Finish them all and B2 opens/.test(await p.textContent('#level-head')));
+  ok('B2 is locked until every step of B1 is done', /Opens when every step of B1 is done/.test(await p.textContent('[data-level="B2"] .level-body')));
   await ctx.close();
 }
 
@@ -159,6 +203,8 @@ console.log('--- saved, merged, and an old save ---');
   });
   ok('a save from before Levels loads with no verb record and its progress kept', await p.evaluate(() =>
     JSON.stringify(window.Idioma.state.drills) === '{}' && window.Idioma.state.progress.ser.level === 6));
+  ok('and with no level tests: nothing passed, nothing lost', await p.evaluate(() =>
+    JSON.stringify(window.Idioma.state.levelTests) === '{}'));
   await toLevels(p);
   ok('and the tab draws from it', /Working on A1/.test(await p.textContent('#level-head')));
   const merged = await p.evaluate(() => window.Sync.merge(
@@ -169,6 +215,21 @@ console.log('--- saved, merged, and an old save ---');
     merged['present|regular'].n === 9 && merged['preterite|irregular'].n === 1, JSON.stringify(merged));
   ok('a broken record is dropped, not drawn', await p.evaluate(() => JSON.stringify(window.Idioma.Store.cleanDrills(
     { a: { n: 'x' }, b: { n: 2, r: 1, recent: '1x0', at: 'z' } })) === '{"b":{"n":2,"r":1,"recent":"10","at":"z"}}'));
+  const tests = await p.evaluate(() => window.Sync.merge(
+    { savedAt: '2026-11-01T00:00:00Z', progress: {}, levelTests: {
+      A1: { tries: 3, best: 0.8, passed: true, passedAt: '2026-10-20T00:00:00Z', early: true, at: '2026-10-25T00:00:00Z' } } },
+    { savedAt: '2026-11-02T00:00:00Z', progress: {}, levelTests: {
+      A1: { tries: 1, best: 0.6, passed: false, passedAt: null, early: false, at: '2026-11-02T00:00:00Z' },
+      A2: { tries: 1, best: 0.9, passed: true, passedAt: '2026-11-02T00:00:00Z', early: false, at: '2026-11-02T00:00:00Z' } } }).levelTests);
+  ok('test results merge: a pass on either device is a pass, the best and the first pass kept',
+    tests.A1.passed && tests.A1.early && tests.A1.passedAt === '2026-10-20T00:00:00Z' && tests.A1.best === 0.8
+    && tests.A1.tries === 3 && tests.A1.at === '2026-11-02T00:00:00Z' && tests.A2.passed, JSON.stringify(tests));
+  ok('a state with no tests merges with one that has none to exactly that', await p.evaluate(() =>
+    !('levelTests' in window.Sync.merge({ savedAt: 'a', progress: {} }, { savedAt: 'b', progress: {} }))));
+  ok('a broken test record is cleaned, not trusted', await p.evaluate(() => JSON.stringify(window.Idioma.Store.cleanLevelTests(
+    { A1: { passed: 'yes', best: 7, tries: -2 }, Z9: { passed: true }, A2: { passed: true, best: 0.8, tries: 2, passedAt: 'x', at: 'x' } }))
+    === '{"A1":{"tries":0,"best":1,"passed":false,"passedAt":null,"early":false,"at":null},'
+    + '"A2":{"tries":2,"best":0.8,"passed":true,"passedAt":"x","early":false,"at":"x"}}'));
   await ctx.close();
 }
 

@@ -3,9 +3,21 @@
    The rest of the app lets you practise anything at any time, which is
    right for practice and wrong for knowing what to learn next. This is the
    other half: each CEFR level as a short list of things to get down, each
-   with a target the app can measure, and the next level locked until every
-   step of this one is done. Nothing else in the app is locked; the path only
-   says where to put the effort.
+   with a target the app can measure, and the next level locked until this
+   one is passed. Nothing else in the app is locked; the path only says where
+   to put the effort.
+
+   Passing a level. A1 and A2 end in a test: fifteen questions, five each of
+   writing, listening and speaking, drawn afresh every time, and `pass` of
+   them right (0.7, so 11 of 15) opens the next level. The test opens once
+   `opensAt` of the level's steps are done (0.75: 11 of A1's 14, 9 of A2's
+   12), so it checks the level rather than replacing it. Anyone who already
+   has the level can take it sooner, as testing out: the same test and the
+   same pass mark, and the steps stay to come back to. What the test asks is
+   taken from the level itself: Write it sentences of its write step's
+   level, bank sentences built only from its words and the ones before, read
+   aloud to be typed back, and the course frames of its units to be said.
+   B1 and B2 have no test: the next opens when every step is done.
 
    What the targets are measured on, all of it already kept as you practise:
      words    the words in teaching order from `from` to `to` (or the listed
@@ -29,12 +41,14 @@
    mean listening and speaking with people, which no app can sign off; the
    path says so at the level where it starts to matter.
 
-   Shape: { id, title, goal, steps: [{ id, kind, name, about, ...target }] } */
+   Shape: { id, title, goal, note?, test?: { pass, opensAt },
+            steps: [{ id, kind, name, about, ...target }] } */
 window.LEVELS = [
   {
     id: "A1",
     title: "Survival basics",
     goal: "Introduce yourself, order food and drink, ask the way and the price, and talk about today in the present tense.",
+    test: { pass: 0.7, opensAt: 0.75 },
     steps: [
       { id: "a1-words-1", kind: "words", from: 0, to: 150, minLevel: 5, share: 0.9,
         name: "Your first 150 words", about: "The commonest words in Spanish: the ones every sentence is built from." },
@@ -72,6 +86,7 @@ window.LEVELS = [
     id: "A2",
     title: "Everyday life",
     goal: "Handle shops, transport and bookings, describe your routine, and say what you did and what you are going to do.",
+    test: { pass: 0.7, opensAt: 0.75 },
     steps: [
       { id: "a2-words", kind: "words", from: 300, to: 600, minLevel: 5, share: 0.85,
         name: "Words 301 to 600", about: "Everyday life in more detail: home, work, travel, health, feelings." },

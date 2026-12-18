@@ -70,6 +70,11 @@ function defaultState() {
     /* Verb endings answers, per tense and per regular or irregular: the
        last thirty outcomes, which the Levels tab measures. */
     drills: {},
+    /* The end-of-level tests, per level id: { tries, best, passed, passedAt,
+       early, at }. best is the best share right (0 to 1); early means it was
+       passed before most of the level's steps were done, as testing out. A
+       state saved before the tests existed has none, and starts empty. */
+    levelTests: {},
     customWords: [],
     customSentences: [],
     editedWords: {},
@@ -187,6 +192,7 @@ function load() {
     merged.writing = cleanBook(parsed.writing);
     merged.flags = cleanFlags(parsed.flags);
     merged.drills = cleanDrills(parsed.drills);
+    merged.levelTests = cleanLevelTests(parsed.levelTests);
     return { state: merged, warning: null };
   } catch (e) {
     try { window.localStorage.setItem(STORAGE_KEY + ".broken", raw); } catch (e2) { /* nothing more to do */ }
@@ -634,6 +640,7 @@ function parseImport(text) {
   merged.writing = cleanBook(parsed.writing);
   merged.flags = cleanFlags(parsed.flags);
   merged.drills = cleanDrills(parsed.drills);
+  merged.levelTests = cleanLevelTests(parsed.levelTests);
   return merged;
 }
 
@@ -646,6 +653,43 @@ function cleanDrills(raw) {
     }
   }
   return out;
+}
+
+/* A test record with numbers that are numbers, or nothing. A hand-edited
+   backup with a passed level and nothing else is still a pass. */
+function cleanLevelTests(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [id, r] of Object.entries(raw)) {
+    if (!r || typeof r !== "object" || !/^[A-C][12]$/.test(id)) continue;
+    const best = Number.isFinite(r.best) ? Math.min(1, Math.max(0, r.best)) : 0;
+    const passed = r.passed === true;
+    out[id] = {
+      tries: Number.isFinite(r.tries) && r.tries > 0 ? Math.floor(r.tries) : 0,
+      best, passed,
+      passedAt: passed && typeof r.passedAt === "string" ? r.passedAt : null,
+      early: passed && r.early === true,
+      at: typeof r.at === "string" ? r.at : null,
+    };
+  }
+  return out;
+}
+
+/* One finished test, folded into the level's record. A pass stays a pass:
+   a worse go later does not lock the next level again. */
+function recordLevelTest(state, levelId, share, passed, early, at) {
+  if (!state.levelTests) state.levelTests = {};
+  const r = state.levelTests[levelId] || { tries: 0, best: 0, passed: false, passedAt: null, early: false, at: null };
+  const first = passed && !r.passed;
+  state.levelTests[levelId] = {
+    tries: r.tries + 1,
+    best: Math.max(r.best, Math.round(share * 1000) / 1000),
+    passed: r.passed || passed,
+    passedAt: first ? at : r.passedAt,
+    early: first ? !!early : r.early,
+    at,
+  };
+  return state.levelTests[levelId];
 }
 
 /* Only rows with the parts the list shows. Anything else in there is from a
@@ -672,7 +716,7 @@ function unflag(state, key) {
 const openFlags = (state) => Object.entries(state.flags || {})
   .filter(([, r]) => !r.done).sort((a, b) => (a[1].at < b[1].at ? -1 : 1));
 
-window.Store = { cleanDrills, flagCard, unflag, openFlags, cleanFlags,
+window.Store = { cleanDrills, cleanLevelTests, recordLevelTest, flagCard, unflag, openFlags, cleanFlags,
   STORAGE_KEY, STATE_VERSION, defaultState, load, save, saveNow, hookFor, setHook, unitRecord, peekUnit,
   allWords, allSentences, siblingsOf, peekProgress, progressFor, alternatives, rememberAccepted,
   allPhrases, sentenceIndex, readyPhrases, tileDistractors, verbForms, topicOf,
