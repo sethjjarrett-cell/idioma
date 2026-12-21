@@ -70,11 +70,12 @@ const TEACHING_ORDER = [
   "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho",
   "nueve", "diez", "veinte", "cien", "mil", "primero", "ultimo", "medio",
 
-  /* The rest of the numbers you will hear at a till, and the halves and pairs. */
+  /* The rest of the numbers you will hear at a till. The number words here
+     and above are taught by the numbers drill (numbers.js), not as new words;
+     their place in this list only matters to someone who picks them. */
   "once", "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete",
   "dieciocho", "diecinueve", "treinta", "cuarenta", "cincuenta", "sesenta",
-  "setenta", "ochenta", "noventa", "quinientos", "millon", "segundo",
-  "tercero", "mitad", "par",
+  "setenta", "ochenta", "noventa", "quinientos", "millon",
 
   /* People */
   "hombre", "mujer", "gente", "persona", "amigo", "familia", "nino",
@@ -91,6 +92,10 @@ const TEACHING_ORDER = [
   "dinero", "precio", "cuenta", "tienda", "mercado", "caro",
   "barato", "comprar", "vender", "pagar", "cambio", "con-tarjeta",
   "en-efectivo", "siguiente-en-la-fila", "pinta",
+
+  /* Second and third, halves and pairs: after the shop, so they do not
+     arrive in one run with first and last. */
+  "segundo", "tercero", "mitad", "par",
 
   /* Out in the world */
   "casa", "calle", "ciudad", "centro", "pais", "mundo", "lugar",

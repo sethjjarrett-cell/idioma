@@ -74,13 +74,13 @@ console.log('--- testing out of A1 from a fresh start ---');
   const { ctx, p } = await open();
   ok('A1 ends in a test, open to test out of', /The A1 test/.test(await text(p, '[data-step="A1-test"]'))
     && (await text(p, '[data-level-test="A1"]')).trim() === 'Test out'
-    && /Opens at 11 of 14 steps; 0 done/.test(await text(p, '[data-step="A1-test"] .measure')));
+    && /Opens at 12 of 15 steps; 0 done/.test(await text(p, '[data-step="A1-test"] .measure')));
   ok('A2 has one too, locked with the rest of A2', await p.isDisabled('[data-level-test="A2"]'));
   ok('B1 and B2 have none', !(await p.$('[data-level-test="B1"]')) && !(await p.$('[data-level-test="B2"]')));
   await p.click('[data-level-test="A1"]'); await p.waitForTimeout(100);
   const intro = await text(p, '#level-test');
   ok('the start says what it is and that this is testing out', /15 questions/.test(intro) && /11 right to pass/.test(intro)
-    && /Testing out/.test(intro) && /0 of A1's 14 steps/.test(intro), intro);
+    && /Testing out/.test(intro) && /0 of A1's 15 steps/.test(intro), intro);
   ok('and the levels list is out of the way meanwhile', await p.isHidden('#level-list') && await p.isHidden('#level-head'));
   await p.click('[data-test="close"]'); await p.waitForTimeout(100);
   ok('Back goes back, with nothing recorded', await p.isVisible('#level-list')
@@ -97,10 +97,15 @@ console.log('--- testing out of A1 from a fresh start ---');
   const tooHard = await p.evaluate((qs) => {
     const S = window.Idioma.Store, st = window.Idioma.state, Tg = window.TeachingOrder;
     const verbs = new Set(window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids);
+    // A1's words: the first 300 that are not numbers, its verbs, and the
+    // number words its numbers step teaches.
+    const all = S.allWords(st);
+    const a1 = new Set(all.filter((w) => w.pos !== 'number').sort((a, b) => Tg.rankOf(a.id) - Tg.rankOf(b.id))
+      .slice(0, 300).map((w) => w.id).concat([...verbs], all.filter((w) => w.pos === 'number').map((w) => w.id)));
     const rows = S.sentenceIndex(st).rows;
     return qs.filter((q) => q.section === 'listen').filter((q) => {
       const r = rows.find((x) => String(x.item.es).replace(/[{}]/g, '') === q.say);
-      return !r || r.needs.some((id) => Tg.rankOf(id) >= 300 && !verbs.has(id));
+      return !r || r.needs.some((id) => !a1.has(id));
     }).map((q) => q.say);
   }, t.qs);
   ok('the listening uses only words A1 teaches', tooHard.length === 0, tooHard.join(' | '));
@@ -148,7 +153,7 @@ console.log('--- testing out of A1 from a fresh start ---');
   await p.click('[data-test="close"]'); await p.waitForTimeout(100);
   ok('A2 is open and current', /Working on A2/.test(await text(p, '#level-head'))
     && !(await p.isDisabled('[data-practise="a2-pret-reg"]')));
-  ok('A1 says passed, with its steps still to do', /passed · 0 of 14/.test(await text(p, '[data-level="A1"] .level-state'))
+  ok('A1 says passed, with its steps still to do', /passed · 0 of 15/.test(await text(p, '[data-level="A1"] .level-state'))
     && /tested out early/.test(await text(p, '[data-step="A1-test"] .measure'))
     && !(await p.isDisabled('[data-practise="a1-words-1"]')));
   ok('the A2 test is there to test out of in turn', (await text(p, '[data-level-test="A2"]')).trim() === 'Test out'

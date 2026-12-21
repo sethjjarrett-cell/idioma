@@ -412,7 +412,11 @@ function newWordAllowance(words, progressFor) {
 
    Nothing tops the round back up to full length from the new pile. That is
    the point: on a fresh bank the first round is five words, not fifteen
-   words nobody has met, and it grows as there is something to grow with. */
+   words nobody has met, and it grows as there is something to grow with.
+
+   `options.canIntroduce` keeps some words from being new at all while still
+   letting them come back once met: the app uses it for the number words,
+   which have a drill of their own. */
 function pickRound(words, progressFor, now, count = CONFIG.ROUND_SIZE, options = {}) {
   const maxNew = options.maxNew === undefined
     ? newWordAllowance(words, progressFor)
@@ -421,8 +425,9 @@ function pickRound(words, progressFor, now, count = CONFIG.ROUND_SIZE, options =
   const entry = (w) => ({ word: w, weight: selectionWeight(progressFor(w.id), now) });
   const enabled = words.filter((w) => progressFor(w.id).enabled !== false);
   const isNew = (w) => !progressFor(w.id).timesSeen;
+  const canIntroduce = options.canIntroduce || (() => true);
 
-  const fresh = enabled.filter(isNew)
+  const fresh = enabled.filter((w) => isNew(w) && canIntroduce(w))
     .sort((a, b) => rankOf(a.id) - rankOf(b.id))
     .slice(0, Math.max(0, Math.min(maxNew, count)));
   const met = enabled.filter((w) => !isNew(w)).map(entry);

@@ -36,6 +36,7 @@ const SHELL = [
   "writing.js",
   "grammar.js",
   "verbs.js",
+  "numbers.js",
   "variations.js",
   "pronounce.js",
   "speak.js",
