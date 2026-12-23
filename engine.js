@@ -55,6 +55,18 @@ const CONFIG = {
   LEARNING_SHARE: 0.5,
   LEARNING_CAP: 20,
 
+  /* Learnt words leave the rounds. At RETIRE_LEVEL a word has been got right
+     from Spanish, into Spanish, and in a sentence, and asking it again is
+     time not spent on what still needs work. It stops being drawn, except
+     as a check once it has gone RETIRE_CHECK_DAYS unseen, at most
+     RETIRE_CHECKS_PER_ROUND to a round, so nothing is quietly forgotten. A
+     check got wrong drops it a level and it is back in the rounds. A word
+     still being missed never retires. The level tests are separate and ask
+     whatever they ask. */
+  RETIRE_LEVEL: 8,
+  RETIRE_CHECK_DAYS: 21,
+  RETIRE_CHECKS_PER_ROUND: 2,
+
   /* Sticking points. Some words simply will not go in, and the level on its
      own does not say which: a word at level 2 because it is new and a word at
      level 2 because it has been missed four times look identical, and only
@@ -388,6 +400,12 @@ function drawFrom(pool, count) {
   return picked;
 }
 
+/* Learnt and out of the rounds: met, at or past the line, and not being
+   missed. */
+function isRetiredAt(progress, level = CONFIG.RETIRE_LEVEL) {
+  return !!progress.timesSeen && progress.level >= level && !isSticking(progress);
+}
+
 /* How many words are part-learned: met, but not yet out of recognition. */
 function stillSettling(words, progressFor) {
   return words.filter((w) => {
@@ -416,7 +434,13 @@ function newWordAllowance(words, progressFor) {
 
    `options.canIntroduce` keeps some words from being new at all while still
    letting them come back once met: the app uses it for the number words,
-   which have a drill of their own. */
+   which have a drill of their own.
+
+   Retired words (see RETIRE_LEVEL) are left out, bar a couple of checks on
+   ones long unseen. `options.retireAt` moves the line, and
+   `options.checks` sets how many checks a round may have: a Levels step
+   passes `retireAt` at its own target and no checks, because a word at the
+   target has done its job for that step. */
 function pickRound(words, progressFor, now, count = CONFIG.ROUND_SIZE, options = {}) {
   const maxNew = options.maxNew === undefined
     ? newWordAllowance(words, progressFor)
@@ -430,7 +454,16 @@ function pickRound(words, progressFor, now, count = CONFIG.ROUND_SIZE, options =
   const fresh = enabled.filter((w) => isNew(w) && canIntroduce(w))
     .sort((a, b) => rankOf(a.id) - rankOf(b.id))
     .slice(0, Math.max(0, Math.min(maxNew, count)));
-  const met = enabled.filter((w) => !isNew(w)).map(entry);
+  const retireAt = options.retireAt === undefined ? CONFIG.RETIRE_LEVEL : options.retireAt;
+  const checks = options.checks === undefined ? CONFIG.RETIRE_CHECKS_PER_ROUND : options.checks;
+  const isRetired = (w) => isRetiredAt(progressFor(w.id), retireAt);
+  const metAll = enabled.filter((w) => !isNew(w));
+  // The longest unseen first, so a check goes where forgetting is likeliest.
+  const due = metAll.filter((w) => isRetired(w)
+      && hoursSince(progressFor(w.id).lastSeen, now) >= CONFIG.RETIRE_CHECK_DAYS * 24)
+    .sort((a, b) => String(progressFor(a.id).lastSeen || "").localeCompare(String(progressFor(b.id).lastSeen || "")))
+    .slice(0, Math.max(0, checks));
+  const met = metAll.filter((w) => !isRetired(w)).concat(due).map(entry);
 
   /* Words still being learnt get first call on half of what is left.
 
@@ -1202,7 +1235,7 @@ function checkSequence(picked, want) {
    step and no module loader, which is the point. */
 window.Engine = {
   CONFIG, BANDS, PACES, applyPace, bandForLevel, isBoundaryLevel, freshProgress, applyResult, isSticking, jumpAhead,
-  selectionWeight, pickRound, stillSettling, newWordAllowance, buildCard, introCard, normalise, fold, checkAnswer,
+  selectionWeight, pickRound, stillSettling, isRetiredAt, newWordAllowance, buildCard, introCard, normalise, fold, checkAnswer,
   levenshtein, damerau, nearMiss, diffAnswer,
   wordToken, tokenise, formsOfWord, buildFormIndex, wordForToken, sentenceNeeds, sentenceReady,
   sentenceRank, sentenceCard, checkSequence, pickSentenceRound, swapVariants, checkHeard, shuffle, FREE_TOKEN,
