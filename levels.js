@@ -10,7 +10,7 @@
    Passing a level. A1 and A2 end in a test: fifteen questions, five each of
    writing, listening and speaking, drawn afresh every time, and `pass` of
    them right (0.7, so 11 of 15) opens the next level. The test opens once
-   `opensAt` of the level's steps are done (0.75: 11 of A1's 14, 9 of A2's
+   `opensAt` of the level's steps are done (0.75: 12 of A1's 15, 9 of A2's
    12), so it checks the level rather than replacing it. Anyone who already
    has the level can take it sooner, as testing out: the same test and the
    same pass mark, and the steps stay to come back to. What the test asks is
@@ -21,13 +21,16 @@
 
    What the targets are measured on, all of it already kept as you practise:
      words    the words in teaching order from `from` to `to` (or the listed
-              `ids`), a `share` of
+              `ids`), counting no number words, which have a step of their
+              own, a `share` of
               them at `minLevel` or above (5: asked for in Spanish and got
               right at least once, after the recognition stages)
      verbs    the last 30 Verb endings answers in `tense` (or every tense,
               "all") for `verbs` (regular, irregular, or both together as one
               record), 27 of them right, so 90%; only answers on the verbs this level and
               the ones before it teach, so an A1 step never needs a B1 verb
+     numbers  the last 30 answers in the numbers drill (numbers.js), 27 of
+              them right, as for verbs
      grammar  the Lessons topic `lesson`: 80% of its questions right the last
               time they came up
      write    `count` Write it sentences of `level` got right at least twice
@@ -58,6 +61,8 @@ window.LEVELS = [
         ids: ["trabajar", "estudiar", "escribir", "leer", "abrir", "cerrar", "aprender", "empezar", "entender",
           "volver", "dormir", "jugar", "ayudar", "mirar", "escuchar", "buscar", "encontrar", "usar", "preguntar", "traer"],
         name: "Twenty everyday verbs", about: "trabajar, estudiar, escribir, leer, abrir, volver: the ones every day needs." },
+      { id: "a1-numbers", kind: "numbers",
+        name: "Numbers", about: "47 written as cuarenta y siete, and cuarenta y siete heard or read as 47: prices, times, ages, years." },
       { id: "a1-present-reg", kind: "verbs", tense: "present", verbs: "regular",
         name: "Present tense: regular verbs", about: "hablo, comes, vivimos: the endings every other tense is learnt against." },
       { id: "a1-present-irr", kind: "verbs", tense: "present", verbs: "irregular",

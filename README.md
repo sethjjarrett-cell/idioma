@@ -62,6 +62,7 @@ tools/bank/     the batches vocab.js is built from, and the builder
 tools/tatoeba/  importers for Tatoeba sentences and Wiktionary glosses
 tools/sync/     the forty-line server, and how to deploy it once
 verbs.js        the ending tables, and the one function that reads them
+numbers.js      numbers spelt and read back, and the numbers drill; no DOM
 pronounce.js    Spanish spelling to an English respelling; no data, all rules
 speak.js        reads Spanish aloud with the device's own voice
 grammar.js      fifteen grammar lessons and their drills
@@ -424,6 +425,20 @@ asserted here and hoped for.
 Two constants in `engine.js` tune it: `MAX_NEW_PER_ROUND` (5) and
 `LEARNING_CAP` (20). Raise the cap for a faster, more crowded ride.
 
+**A pick counts its own.** With nothing picked, settling is counted across
+the whole bank. A topic or a Levels step is counted on its own words: the
+same cap and the same five a round, but against what is settling inside the
+pick. Counted across the bank, a learner with eighteen words settling
+elsewhere got two new verbs a round from Twenty everyday verbs and the same
+eight verbs every time; now the step brings in five until all twenty are met.
+
+**Numbers are not new words.** The number words (cero to millón) are never
+brought in as new words in an ordinary round, a Levels words step or Today,
+because teaching order put them early and they arrived fourteen in a row.
+They are learnt in the numbers drill instead (below, under Levels). Picking
+the Numbers topic, or Numbers and days under the kind of word, still brings
+them in, and a number word already met comes back like any other.
+
 The Practice screen says where you are and what is about to happen — how many
 words are met, how many are settling, and how many new ones this round will
 bring, or why it will bring none.
@@ -488,6 +503,19 @@ The levels are in `levels.js`. What a step can ask for:
   300), most of it at level 5 or above, which means asked for in Spanish and
   got right after the recognition stages. Practise runs a words round on just
   those words.
+- **numbers**: 27 of your last 30 answers right in the numbers drill
+  (`numbers.js`), A1's step after the words. Each round is fifteen different
+  random numbers, mostly up to a hundred, with some hundreds, years and
+  thousands, asked three ways round: 47 shown, to be written *cuarenta y
+  siete*; *cuarenta y siete* shown, to be written 47; and, where the device
+  can speak, *cuarenta y siete* read aloud, to be typed as 47. In words,
+  accents do not count, a letter out of the right number is almost, and a
+  different number spelt correctly (*cuarenta y seis*) is wrong. The feminine
+  forms (*doscientas*, *veintiuna*) are right too. No word's level moves; the
+  record is `state.drills.numbers`, which syncs like the verb records, so a
+  save from before it needs nothing done to it. The words steps leave the
+  number words out of their slices, so "Your first 150 words" is the first
+  150 that are not numbers.
 - **verbs**: 27 of your last 30 Verb endings answers right in a tense, for
   regular verbs, irregular ones, or both, **on that level's own verbs**. A
   verb belongs to the first level whose words include it: 58 verbs at A1, 81
@@ -520,6 +548,9 @@ for something before the step is finished. B1 and B2 carry a note that past
 B1 the app is the smaller part: those are conversation levels, and speaking
 with people is what gets you there. `tests/test-levels.mjs` checks the
 locking, each kind of Practise, the verb record, its merge and an old save.
+`tests/test-numbers.mjs` checks the spelling and grading of numbers, the
+drill and its step, that number words stay out of ordinary rounds, that a
+step gets its own allowance, and an old save.
 
 ### The level tests
 
@@ -546,7 +577,7 @@ and counts as wrong. Stop asks twice, and a stopped test records nothing.
 Answers in a test move nothing, no word's level and no Write it level; the
 result is all that is kept.
 
-The test opens at 75% of the level's steps, 11 of A1's 14 and 9 of A2's 12,
+The test opens at 75% of the level's steps, 12 of A1's 15 and 9 of A2's 12,
 so it checks the level rather than standing in for it. Before that it is
 there as **Test out**, for someone who already has the level: the same test
 and the same pass mark, with a note saying what it is for. Passing early

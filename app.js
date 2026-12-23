@@ -240,6 +240,8 @@
      prompt of a card that asks for Spanish, which would answer it. */
   function spanishPrompt(c) {
     if (c.listen || c.grammar) return "";
+    // 47 read aloud would be the answer to the card asking for it in words.
+    if (c.numbers) return c.dir === "read" ? c.prompt : "";
     if (c.intro || c.band.key === "recognition") return c.word.es;
     if (c.drill || c.toEnglish) return c.prompt;
     return "";
@@ -967,6 +969,24 @@
     return set ? base.filter((w) => set.some((id) => posGroup(id).has(w))) : base;
   }
 
+  /* How many new words a round may bring in. With nothing picked it is
+     counted across the whole bank: how much you have on the go is a fact
+     about you. A topic or a Levels step is counted on its own words, because
+     picking one is asking to learn those. Counted across the bank, a learner
+     with eighteen words settling elsewhere got two new verbs a round out of
+     Twenty everyday verbs, and a round of the same eight verbs every time.
+     The cap still holds inside the pick, so it cannot flood. */
+  const roundAllowance = () => Engine.newWordAllowance(isWordPick() ? wordPool() : words(), (id) => prog(id));
+
+  /* The number words are not brought in as new words, because they arrived
+     in a run: Words 151 to 300 was fourteen numbers in a row. The numbers
+     drill (numbers.js, a step in A1) teaches them as the system they are.
+     Asking for them by name, the Numbers topic or the Numbers and days kind,
+     still brings them in, and once met they come back like any word. */
+  const numbersAsked = () => !!(pick && pick.kind === "topic" && pick.id === "numbers")
+    || (posSet() || []).includes("number");
+  const canIntroduce = (w) => w.pos !== "number" || numbersAsked();
+
   const subjectLabel = (id) => {
     const topic = (window.TOPICS || []).find((t) => t.id === id);
     return topic ? topic.name : "Other";
@@ -1058,6 +1078,16 @@
         + `Open the Lessons screen to drill a different table.`;
       return;
     }
+    if (isNumbersPick()) {
+      const st = numbersStanding();
+      $("start-picked").hidden = false;
+      $("start-picked-name").textContent = pick.name;
+      $("start-blurb").textContent = `Numbers: ${state.settings.roundSize} random numbers, mostly up to a hundred, `
+        + `some hundreds and years. Written in Spanish words, read back as digits`
+        + `${Speech.supported ? ", and heard and typed as digits" : ""}. `
+        + (st.tried ? `${st.right} of your last ${st.tried} right.` : "Not started yet.");
+      return;
+    }
     const pool = wordPool();
     const enabled = pool.filter((w) => prog(w.id).enabled !== false);
     const unseen = enabled.filter((w) => !prog(w.id).lastSeen).length;
@@ -1067,7 +1097,7 @@
 
     const met = enabled.length - unseen;
     const settling = Engine.stillSettling(words(), (id) => prog(id));
-    const allowance = Engine.newWordAllowance(words(), (id) => prog(id));
+    const allowance = roundAllowance();
 
     const named = [isWordPick() ? pick.name : null,
                    posLabel() ? posLabel().toLowerCase() : null]
@@ -1092,6 +1122,7 @@
        in the other two modes, and leaving it set would silently drill verbs
        when the learner asked for sentences. */
     if (pick && (pick.kind === "drill" || pick.kind === "verbset") && btn.dataset.mode !== "verbs") pick = null;
+    if (isNumbersPick() && btn.dataset.mode !== "words") pick = null;
     // Switching mid-round abandons it. Nothing is lost: every card commits as
     // it is answered, so a round is only ever a queue.
     round = null;
@@ -1217,7 +1248,7 @@
       narrowed = (writeLevels().find((l) => l.id === writeLevelName()) || { name: "Mixed" }).name
         + (writeAnswer() === "en" ? ", into English" : "");
     } else if (mode() === "words") {
-      narrowed = [isWordPick() ? pick.name : null, posLabel(),
+      narrowed = isNumbersPick() ? pick.name : [isWordPick() ? pick.name : null, posLabel(),
                   wordsAnswer() === "both" ? null : wordsAnswer() === "en" ? "into English" : "into Spanish"]
         .filter(Boolean).join(", ");
     } else {
@@ -1362,7 +1393,7 @@
     drawAnswerIn();
     if (inRound() && !pickersOpen) { $("filters").hidden = true; return; }
     const showTense = mode() === "verbs" && !(pick && pick.kind === "drill");
-    const showPos = mode() === "words" && !(pick && pick.kind === "drill");
+    const showPos = mode() === "words" && !(pick && pick.kind === "drill") && !isNumbersPick();
     const showTheme = mode() === "sentences";
     const showGrammar = mode() === "grammar";
     const showWrite = mode() === "write";
@@ -1491,6 +1522,7 @@
     if (mode() === "listen") return startListenRound();
     if (mode() === "grammar") return startGrammarRound();
     if (mode() === "write") return startWriteRound();
+    if (isNumbersPick()) return startNumbersRound();
 
     /* A table picked from the Lessons screen is a standing choice and lives in
        `pick`. The starter drill is not: it is rebuilt from the tense pills on
@@ -1511,15 +1543,13 @@
       picked = Engine.pickRound(wordPool(), (id) => prog(id), new Date().toISOString(),
         state.settings.roundSize, {
           rankOf: TeachingOrder.rankOf,
-          /* Counted across the whole bank, not the pool: how much you have on
-             the go is a fact about you, not about the topic you picked.
-
-             The allowance applies whether or not new words are introduced
-             first. Turning introductions off changes what the card looks
-             like, not how many new words a round may take on; tying it to
-             zero emptied the round completely on a bank where nothing had
+          canIntroduce,
+          /* See roundAllowance. It applies whether or not new words are
+             introduced first. Turning introductions off changes what the card
+             looks like, not how many new words a round may take on; tying it
+             to zero emptied the round completely on a bank where nothing had
              been met yet. */
-          maxNew: Engine.newWordAllowance(words(), (id) => prog(id)),
+          maxNew: roundAllowance(),
         });
     }
     if (!picked.length) {
@@ -1530,7 +1560,7 @@
          enabled" there would be simply untrue. */
       const pool = drill ? [] : wordPool();
       const enabled = pool.filter((w) => prog(w.id).enabled !== false);
-      const spent = enabled.length && !Engine.newWordAllowance(words(), (id) => prog(id));
+      const spent = enabled.length && !roundAllowance();
       toast(drill ? `Nothing to drill in ${drill.name}.`
         : spent ? `Nothing here has been met yet, and no new words until some of the ones you are working on settle.`
         : enabled.length ? `Nothing to practise in ${filterName()} right now.`
@@ -2042,6 +2072,7 @@
       : round.listen ? listenCard(item)
       : round.write ? writeCard(item)
       : round.grammar ? grammarCard(item)
+      : round.numbers ? numberCard(item)
       : round.drill ? drillCard(item)
       : round.sentences
       ? Engine.sentenceCard(item.item, Store.peekPhrase(state, item.id), {
@@ -2112,10 +2143,11 @@
     const building = card.band.key === "build";
     drawChoices(card);
     $("answer-form").hidden = !!card.intro || building || !!card.grammar;
-    $("accents").hidden = !SPANISH_BACK.has(card.band.key);
+    $("accents").hidden = !SPANISH_BACK.has(card.band.key) || (card.numbers && card.dir !== "write");
     // Not on a listening card: the phone would transcribe its own voice.
     stopHearing();
-    $("btn-mic").hidden = !Recogniser || !!card.listen || mode() === "listen";
+    // Nor on a number: the recogniser would write the digits down for you.
+    $("btn-mic").hidden = !Recogniser || !!card.listen || !!card.numbers || mode() === "listen";
     $("card").classList.toggle("teaching", !!card.intro);
     $("card").classList.toggle("building", building);
 
@@ -2135,7 +2167,7 @@
       : $("answer")).focus();
     // A listening card is nothing without its sound, so it always plays. Any
     // other card reads its Spanish only if reading aloud is on.
-    if (card.listen) sayListen(card.reveal);
+    if (card.listen) sayListen(card.say || card.reveal);
     else if (shown) autoSay(shown);
     window.__card = card;   // handy for debugging and for the UI test
   }
@@ -2281,6 +2313,53 @@
     nextCard();
   });
 
+  /* The numbers drill (numbers.js): a pick of its own under Words, reached
+     from its step in A1, with one record in state.drills under "numbers".
+     Its cards are drill cards, so no word's level moves. */
+  const NUMBERS_KEY = "numbers";
+  const NUMBERS_PICK = { kind: "numbers", id: "numbers", name: "Numbers" };
+  const isNumbersPick = () => !!(pick && pick.kind === "numbers");
+  function numbersStanding() {
+    const rec = (state.drills || {})[NUMBERS_KEY];
+    const recent = rec ? rec.recent : "";
+    const right = (recent.match(/1/g) || []).length;
+    const need = Engine.DRILL_RECENT * 0.9;
+    return { right, tried: recent.length, need, done: recent.length >= Engine.DRILL_RECENT && right >= need };
+  }
+
+  function startNumbersRound() {
+    const queue = Numbers.round(state.settings.roundSize, { canHear: Speech.supported });
+    round = { queue, index: 0, results: [], movers: [], drill: true, numbers: true };
+    pickersOpen = false;
+    $("round-start").hidden = true;
+    $("round-end").hidden = true;
+    $("round-bar").hidden = false;
+    nextCard();
+  }
+
+  /* One number, one way round. Hear is a listening card, so the practice
+     screen hides the prompt and plays it; `say` is what it reads out, since
+     the answer it wants is digits. */
+  function numberCard(item) {
+    const words = Numbers.spell(item.n), digits = Numbers.digits(item.n);
+    const base = { drill: true, numbers: true, dir: item.dir, item,
+      word: { id: null, es: words, note: "" }, levelLabel: "", target: null, fellBack: false,
+      english: "", gloss: "" };
+    if (item.dir === "write") {
+      return { ...base, band: { key: "drill", label: "Numbers · in words" },
+        prompt: digits, promptHint: "Write it in Spanish words",
+        accepted: Numbers.spellings(item.n), reveal: words, revealContext: "" };
+    }
+    if (item.dir === "hear") {
+      return { ...base, listen: true, band: { key: "numbers", label: "Numbers · heard" },
+        prompt: "", promptHint: "Type the number you hear, in digits",
+        accepted: [digits], reveal: digits, say: words, revealContext: words };
+    }
+    return { ...base, band: { key: "numbers", label: "Numbers · in digits" },
+      prompt: words, promptHint: "Write it in digits",
+      accepted: [digits], reveal: digits, revealContext: words };
+  }
+
   /* A conjugation dressed as a card, so the practice screen does not need to
      know the difference. The answer comes straight off the table in verbs.js,
      so the drill can only ever ask what the lesson already teaches. */
@@ -2318,8 +2397,8 @@
     };
   }
 
-  $("btn-listen-play").addEventListener("click", () => { if (card && card.listen) sayListen(card.reveal); });
-  $("btn-listen-slow").addEventListener("click", () => { if (card && card.listen) sayListen(card.reveal, true); });
+  $("btn-listen-play").addEventListener("click", () => { if (card && card.listen) sayListen(card.say || card.reveal); });
+  $("btn-listen-slow").addEventListener("click", () => { if (card && card.listen) sayListen(card.say || card.reveal, true); });
 
   /* The accent keys. Pressing one must not take focus off the box, or on a
      phone the keyboard folds away between every letter. Cancelling the press
@@ -2417,6 +2496,12 @@
 
   function grade(typed) {
     if (card.isWrite) { applyAndShow(gradeWrite(typed), typed); return; }
+    if (card.numbers) {
+      const g = Numbers.grade(card.item, typed);
+      applyAndShow({ correct: g.correct, almost: g.almost, matched: g.correct ? card.reveal : null, near: false,
+        reason: null, diff: null, sibling: null, equivalent: false, numberNote: g.reason }, typed);
+      return;
+    }
     if (card.listen) {
       applyAndShow(Engine.checkHeard(typed, card.reveal, {
         typoTolerance: state.settings.typoTolerance,
@@ -2504,6 +2589,13 @@
       }
     }
 
+    // The numbers drill keeps one record, the last thirty first tries.
+    if (card.numbers && !round.review && !retypes) {
+      if (!state.drills) state.drills = {};
+      state.drills[NUMBERS_KEY] = Engine.recordDrill(state.drills[NUMBERS_KEY], outcome === "correct",
+        new Date().toISOString());
+    }
+
     /* A drill has no word behind it, so there is no level to move. Keeping
        conjugations out of the mastery model is deliberate: a word's level
        means how well that word is known, and diluting it with endings drilled
@@ -2572,7 +2664,10 @@
     // For a choice, the choice is what was "typed", and saying so is enough.
     if (card.grammar) detail = outcome === "correct" ? "" : `you chose "${optionLabel(typed)}"`;
     // How much of it came through says more about listening than a verdict does.
-    if (card.listen) {
+    if (card.numbers) {
+      detail = outcome === "correct" ? ""
+        : [typed.trim() ? `you typed "${typed.trim()}"` : "", res.numberNote].filter(Boolean).join(" \u00b7 ");
+    } else if (card.listen) {
       detail = res.of ? `${res.heard} of ${res.of} ${res.of === 1 ? "word" : "words"}` : "";
       if (res.near) detail += " · accepted with typo tolerance";
     }
@@ -2598,8 +2693,8 @@
     $("btn-say-answer").dataset.say = spoken || "";
     $("btn-say-answer").hidden = !Speech.supported || !spoken;
     // A listening card's English was never on screen; this is where it lands.
-    $("verdict-en").textContent = card.listen ? card.revealContext : "";
-    $("verdict-en").hidden = !card.listen;
+    $("verdict-en").textContent = card.listen && !card.numbers ? card.revealContext : "";
+    $("verdict-en").hidden = !card.listen || !!card.numbers;
 
     /* How to say it, but only where the spelling would mislead an English
        reader. "MEH-sah" under mesa is noise; "HWEH-behs" under jueves is the
@@ -2611,8 +2706,8 @@
     $("verdict-say").hidden = !$("verdict-say").textContent;
 
     if (card.band.key === "cloze") $("verdict-context").innerHTML = tappable(card.revealContext);
-    else $("verdict-context").textContent = card.listen ? "" : card.revealContext || "";
-    $("verdict-context").hidden = card.listen || !card.revealContext;
+    else $("verdict-context").textContent = card.listen && !card.numbers ? "" : card.revealContext || "";
+    $("verdict-context").hidden = (card.listen && !card.numbers) || !card.revealContext;
     /* A drill's answer, spelt out as the same labelled rows the word pop-up
        uses: which person, which tense, and what it means in English. */
     const t = card.target;
@@ -2734,7 +2829,7 @@
     $("btn-submit").disabled = false;
     $("answer").focus();
     drawSure();
-    if (card.listen) sayListen(card.reveal);
+    if (card.listen) sayListen(card.say || card.reveal);
   }
 
   $("btn-retry").addEventListener("click", startRetype);
@@ -2869,6 +2964,9 @@
       ? '<p class="muted small">A second look is practice, so nothing has moved. These come back in your normal rounds anyway.</p>'
       : round.grammar
       ? grammarRoundSummary()
+      : round.numbers
+      ? `<p class="muted small">Numbers are drilled on their own, so no word has moved. `
+        + `${numbersStanding().right} of your last ${numbersStanding().tried} right; the A1 step wants 27 of 30.</p>`
       : round.drill
       ? '<p class="muted small">A drill is practice, not assessment, so no word has moved.</p>'
       : round.listen
@@ -3005,6 +3103,7 @@
     if (key === "words") {
       const queue = Engine.pickRound(words(), (id) => prog(id), now, state.settings.roundSize, {
         rankOf: TeachingOrder.rankOf,
+        canIntroduce: (w) => w.pos !== "number",
         maxNew: Engine.newWordAllowance(words(), (id) => prog(id)),
       });
       return { queue, flags: { drill: false } };
@@ -4098,7 +4197,9 @@
   function wordsByOrder() {
     const all = words();
     if (!orderCache || orderCache.n !== all.length) {
-      orderCache = { n: all.length, list: all.slice().sort((x, y) => TeachingOrder.rankOf(x.id) - TeachingOrder.rankOf(y.id)) };
+      // Without the number words: they are the numbers step's, not a words step's.
+      orderCache = { n: all.length, list: all.filter((w) => w.pos !== "number")
+        .sort((x, y) => TeachingOrder.rankOf(x.id) - TeachingOrder.rankOf(y.id)) };
     }
     return orderCache.list;
   }
@@ -4157,6 +4258,13 @@
         : `${okCount} of ${parts.length} at 27 of the last 30 right`
           + (parts.length > 2 ? "" : `: ${parts.map((x) => `${x.k} ${x.right}/${x.tried || 0}`).join(", ")}`);
       return { done: okCount === parts.length, frac, text };
+    }
+    if (step.kind === "numbers") {
+      const st = numbersStanding();
+      return { done: st.done, frac: Math.min(1, st.right / st.need),
+        text: st.tried
+          ? `${st.right} of your last ${st.tried} right; ${st.need} of 30 needed`
+          : `Not started: ${st.need} of your last 30 answers right needed` };
     }
     if (step.kind === "grammar") {
       const lesson = GRAMMAR.lessons.find((l) => l.id === step.lesson);
@@ -4302,7 +4410,10 @@
       window.scrollTo(0, 0);
       return;
     }
-    if (step.kind === "words") {
+    if (step.kind === "numbers") {
+      pick = NUMBERS_PICK;
+      state.settings.mode = "words";
+    } else if (step.kind === "words") {
       pick = { kind: "set", id: step.id, name: step.name, ids: new Set(stepWords(step).map((w) => w.id)) };
       state.settings.mode = "words";
       state.settings.pos = "all";
@@ -4378,6 +4489,8 @@
     const known = new Set();
     for (const l of LEVELS.slice(0, LEVELS.indexOf(lv) + 1)) {
       for (const s of l.steps.filter((y) => y.kind === "words")) stepWords(s).forEach((w) => known.add(w.id));
+      // The number words belong to the numbers step, not a words step.
+      if (l.steps.some((y) => y.kind === "numbers")) words().filter((w) => w.pos === "number").forEach((w) => known.add(w.id));
     }
     const own = new Set(lv.steps.filter((s) => s.kind === "words").flatMap((s) => stepWords(s).map((w) => w.id)));
     const seen = new Set();

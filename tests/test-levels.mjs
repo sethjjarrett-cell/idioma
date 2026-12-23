@@ -41,7 +41,7 @@ console.log('--- a fresh start ---');
   const ids = await p.evaluate(() => window.Idioma.round.queue.map((w) => w.id));
   const first150 = await p.evaluate(() => {
     const T = window.TeachingOrder, S = window.Idioma.Store;
-    return S.allWords(window.Idioma.state).slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 150).map((w) => w.id);
+    return S.allWords(window.Idioma.state).filter((w) => w.pos !== 'number').sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 150).map((w) => w.id);
   });
   ok(`a words step draws only its own words (${ids.length})`, ids.length > 0 && ids.every((id) => first150.includes(id)));
   ok('and the start line names it', /Your first 150 words/.test(await p.textContent('#picker-summary-text')));
@@ -55,7 +55,7 @@ console.log('--- a fresh start ---');
   // Only A1's own verbs: the ones in its words steps.
   const a1Verbs = await p.evaluate(() => {
     const S = window.Idioma.Store, st = window.Idioma.state, T = window.TeachingOrder;
-    const all = S.allWords(st), ordered = all.slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id));
+    const all = S.allWords(st), ordered = all.filter((w) => w.pos !== 'number').sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id));
     const ids = new Set();
     for (const s of window.LEVELS[0].steps.filter((x) => x.kind === 'words')) {
       (s.ids ? all.filter((w) => s.ids.includes(w.id)) : ordered.slice(s.from, s.to)).forEach((w) => ids.add(w.es));
@@ -99,12 +99,12 @@ console.log('--- finishing A1 opens its test, and passing that opens A2 ---');
   await p.evaluate(() => {
     const st = window.Idioma.state, E = window.Idioma.Engine, S = window.Idioma.Store, T = window.TeachingOrder;
     const now = new Date().toISOString();
-    const a1Words = S.allWords(st).slice().sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 300).map((w) => w.id)
+    const a1Words = S.allWords(st).filter((w) => w.pos !== 'number').sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 300).map((w) => w.id)
       .concat(window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids);
     for (const id of a1Words) st.progress[id] = { ...E.freshProgress(), level: 6, timesSeen: 5, lastSeen: now };
     const full = (r) => ({ n: 30, r, recent: '1'.repeat(r) + '0'.repeat(30 - r), at: now });
     st.drills = { 'present|regular|A1': full(30), 'present|irregular|A1': full(28),
-      'progressive|both|A1': full(28) };
+      'progressive|both|A1': full(28), numbers: full(27) };
     st.grammar = {};
     for (const id of ['ser-estar', 'gender', 'tener', 'hay-esta', 'ir-a', 'little-words']) {
       for (const it of window.GRAMMAR.lessons.find((l) => l.id === id).items) {
@@ -133,7 +133,7 @@ console.log('--- finishing A1 opens its test, and passing that opens A2 ---');
     && /Opens when you pass the A1 test/.test(await p.textContent('[data-level="A2"] .level-body')));
   ok('the test is open, and the button to press', (await p.textContent('[data-level-test="A1"]')).trim() === 'Take the test'
     && await p.evaluate(() => document.querySelector('[data-level-test="A1"]').classList.contains('primary'))
-    && /Open: 14 of 14 steps done/.test(await p.textContent('[data-step="A1-test"] .measure')));
+    && /Open: 15 of 15 steps done/.test(await p.textContent('[data-step="A1-test"] .measure')));
   await p.click('[data-level-test="A1"]'); await p.waitForTimeout(100);
   ok('and taking it now is not testing out', /15 questions/.test(await p.textContent('#level-test'))
     && !/Testing out/.test(await p.textContent('#level-test')));
