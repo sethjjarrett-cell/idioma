@@ -432,6 +432,20 @@ pick. Counted across the bank, a learner with eighteen words settling
 elsewhere got two new verbs a round from Twenty everyday verbs and the same
 eight verbs every time; now the step brings in five until all twenty are met.
 
+**Learnt words leave the rounds.** At level 8 a word has been got right
+from Spanish, into Spanish and in a sentence, and asking it again is time
+not spent on what still needs work. It stops being drawn, except as a check
+once it has gone three weeks unseen, at most two checks a round, the longest
+unseen first. A check got wrong drops it a level and it is back in the
+rounds. A word still being missed never retires. A Levels words step goes
+further: its rounds leave out every word already at the step's target
+(level 5), with no checks, because those words have done their job for the
+step, and when all of them are there it says there is nothing left. The
+level tests are separate and still ask whatever they ask. The Practice
+screen says how many words are out. The numbers are `RETIRE_LEVEL` (8),
+`RETIRE_CHECK_DAYS` (21) and `RETIRE_CHECKS_PER_ROUND` (2) in `engine.js`;
+nothing about it is stored, so there is nothing to migrate.
+
 **Numbers are not new words.** The number words (cero to millón) are never
 brought in as new words in an ordinary round, a Levels words step or Today,
 because teaching order put them early and they arrived fourteen in a row.

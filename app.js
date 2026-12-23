@@ -987,6 +987,16 @@
     || (posSet() || []).includes("number");
   const canIntroduce = (w) => w.pos !== "number" || numbersAsked();
 
+  /* A Levels step leaves out its words already at the step's target, with no
+     checks: they have done their job for the step. Anything else retires
+     words at Engine.CONFIG.RETIRE_LEVEL. */
+  const stepRetire = () => (pick && pick.kind === "set" && pick.minLevel
+    ? { retireAt: pick.minLevel, checks: 0 } : {});
+  const retiredIn = (list) => {
+    const at = stepRetire().retireAt || Engine.CONFIG.RETIRE_LEVEL;
+    return list.filter((w) => prog(w.id).enabled !== false && Engine.isRetiredAt(prog(w.id), at)).length;
+  };
+
   const subjectLabel = (id) => {
     const topic = (window.TOPICS || []).find((t) => t.id === id);
     return topic ? topic.name : "Other";
@@ -1103,10 +1113,16 @@
                    posLabel() ? posLabel().toLowerCase() : null]
       .filter(Boolean).join(", ");
     const where = named ? `${named}: ` : "";
+    const retired = retiredIn(enabled);
+    const resting = !retired ? ""
+      : stepRetire().retireAt
+      ? `${retired} already at level ${stepRetire().retireAt} ${retired === 1 ? "is" : "are"} left out. `
+      : `${retired} learnt ${retired === 1 ? "word is" : "words are"} out of the rounds, back now and then as a check. `;
     $("start-blurb").textContent = where
       + (met
         ? `You have met ${met} of ${enabled.length} words, and ${settling} ${settling === 1 ? "is" : "are"} still being learnt. `
         : `${enabled.length} words, none met yet. `)
+      + resting
       + (allowance
         ? `Up to ${allowance} new ${allowance === 1 ? "word" : "words"} this round, commonest first`
           + (Engine.CONFIG.INTRODUCE_UNTIL_SEEN === 0 ? ", tested straight away." : ".")
@@ -1544,6 +1560,7 @@
         state.settings.roundSize, {
           rankOf: TeachingOrder.rankOf,
           canIntroduce,
+          ...stepRetire(),
           /* See roundAllowance. It applies whether or not new words are
              introduced first. Turning introductions off changes what the card
              looks like, not how many new words a round may take on; tying it
@@ -1561,7 +1578,11 @@
       const pool = drill ? [] : wordPool();
       const enabled = pool.filter((w) => prog(w.id).enabled !== false);
       const spent = enabled.length && !roundAllowance();
+      const allDone = !drill && enabled.length && retiredIn(enabled) === enabled.length;
       toast(drill ? `Nothing to drill in ${drill.name}.`
+        : allDone && stepRetire().retireAt
+        ? `Every word in ${filterName()} is at level ${stepRetire().retireAt} or above, so there is nothing left to practise here.`
+        : allDone ? `Every word in ${filterName()} is learnt. They come back now and then as a check.`
         : spent ? `Nothing here has been met yet, and no new words until some of the ones you are working on settle.`
         : enabled.length ? `Nothing to practise in ${filterName()} right now.`
         : `No words are enabled in ${filterName()}, so there is nothing to practise.`, true);
@@ -4414,7 +4435,8 @@
       pick = NUMBERS_PICK;
       state.settings.mode = "words";
     } else if (step.kind === "words") {
-      pick = { kind: "set", id: step.id, name: step.name, ids: new Set(stepWords(step).map((w) => w.id)) };
+      pick = { kind: "set", id: step.id, name: step.name, ids: new Set(stepWords(step).map((w) => w.id)),
+        minLevel: step.minLevel };
       state.settings.mode = "words";
       state.settings.pos = "all";
     } else if (step.kind === "verbs") {

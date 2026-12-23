@@ -74,7 +74,7 @@ console.log('--- number words are not new words ---');
     const st = window.Idioma.state, E = window.Idioma.Engine, S = window.Idioma.Store, T = window.TeachingOrder;
     const now = new Date().toISOString();
     const uno = T.rankOf('uno');
-    for (const w of S.allWords(st)) if (T.rankOf(w.id) < uno) st.progress[w.id] = { ...E.freshProgress(), level: 8, timesSeen: 6, lastSeen: now };
+    for (const w of S.allWords(st)) if (T.rankOf(w.id) < uno) st.progress[w.id] = { ...E.freshProgress(), level: 7, timesSeen: 6, lastSeen: now };
     S.saveNow(st);
   });
   await p.reload(); await p.waitForTimeout(400);

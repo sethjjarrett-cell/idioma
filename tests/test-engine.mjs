@@ -333,7 +333,7 @@ console.log('--- words still being learnt get half the review places ---');
   const book = {};
   const ws = SEED.vocabulary.slice(0, 65);
   ws.forEach((w, i) => { book[w.id] = { ...E.freshProgress(), timesSeen: 9, lastSeen: NOW,
-    level: i < 5 ? 2 : 9 }; });
+    level: i < 5 ? 2 : 7 }; });
   const pfx = (id) => book[id];
   let low = 0, least = 99;
   for (let i = 0; i < 40; i++) {
@@ -344,9 +344,44 @@ console.log('--- words still being learnt get half the review places ---');
   }
   ok('all five are in every round of ten, and nothing is drawn twice', least === 5, `least ${least}`);
   // With nothing settling, the round is drawn as it always was.
-  ws.forEach((w) => { book[w.id].level = 9; });
+  ws.forEach((w) => { book[w.id].level = 7; });
   ok('with none on the way up the round is still full',
     E.pickRound(ws, pfx, NOW, 10, { maxNew: 0 }).length === 10);
+}
+
+console.log('--- learnt words leave the rounds ---');
+{
+  const DAY = 24 * 3600e3, t = Date.parse(NOW);
+  const ago = (d) => new Date(t - d * DAY).toISOString();
+  const ws = SEED.vocabulary.slice(0, 40);
+  const book = {};
+  // 10 at level 6, 20 learnt and seen yesterday, 5 learnt and unseen for a
+  // month, 5 learnt but being missed.
+  ws.forEach((w, i) => {
+    book[w.id] = { ...E.freshProgress(), timesSeen: 6, level: i < 10 ? 6 : 9,
+      lastSeen: i >= 25 && i < 30 ? ago(30 + i) : ago(1) };
+    if (i >= 30) book[w.id].lapses = E.CONFIG.STICKY_LAPSES;
+  });
+  const pfx = (id) => book[id];
+  const learnt = ws.slice(10, 30).map((w) => w.id), old = ws.slice(25, 30).map((w) => w.id);
+  const sticky = ws.slice(30).map((w) => w.id);
+  ok('a learnt word still being missed is not retired', sticky.every((id) => book[id].level === 9 && !E.isRetiredAt(book[id])));
+  let leaked = 0, checks = 0, worst = 0;
+  for (let i = 0; i < 30; i++) {
+    const r = E.pickRound(ws, pfx, NOW, 15, { maxNew: 0 }).map((w) => w.id);
+    const ret = r.filter((id) => learnt.includes(id) && E.isRetiredAt(book[id]));
+    leaked += ret.filter((id) => !old.includes(id)).length;
+    checks = Math.max(checks, ret.filter((id) => old.includes(id)).length);
+    worst = Math.max(worst, ret.length);
+  }
+  ok('a learnt word seen recently is never drawn', leaked === 0, `leaked ${leaked}`);
+  ok(`one long unseen comes back as a check, ${E.CONFIG.RETIRE_CHECKS_PER_ROUND} a round at most (${checks})`,
+    checks === E.CONFIG.RETIRE_CHECKS_PER_ROUND && worst <= E.CONFIG.RETIRE_CHECKS_PER_ROUND);
+  const stepR = E.pickRound(ws, pfx, NOW, 15, { maxNew: 0, retireAt: 5, checks: 0 }).map((w) => w.id);
+  ok('a step leaves out everything at its target, with no checks', stepR.every((id) => book[id].level < 5
+    || !E.isRetiredAt(book[id], 5)));
+  ok('the level-6 words are still asked in an ordinary round', E.pickRound(ws, pfx, NOW, 15, { maxNew: 0 })
+    .filter((w) => book[w.id].level === 6).length > 0);
 }
 
 console.log('--- a round of sentences is varied ---');
