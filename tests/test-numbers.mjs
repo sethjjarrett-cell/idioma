@@ -52,6 +52,12 @@ const dirs = (canHear) => { const out = {}; for (let i = 0; i < 200; i++) for (c
 const withVoice = dirs(true), noVoice = dirs(false);
 ok(`all three ways round with a voice (${JSON.stringify(withVoice)})`, withVoice.write > withVoice.read && withVoice.hear > 0);
 ok('and no hearing without one', !noVoice.hear && noVoice.read > 0);
+let bigWrite = 0, bigOther = 0;
+for (let i = 0; i < 300; i++) for (const x of N.round(15, { canHear: true })) {
+  if (x.n > N.WRITE_MAX) { if (x.dir === 'write') bigWrite++; else bigOther++; }
+}
+ok(`nothing over ${N.WRITE_MAX} is asked in words, but thousands still come up to read and hear (${bigOther})`,
+  bigWrite === 0 && bigOther > 100);
 
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 async function open(init) {
@@ -147,6 +153,12 @@ console.log('--- the numbers step ---');
       && list.slice(150, 300).every((w) => w.pos !== 'number');
   }) && wordsSteps > 0);
   await p.click('[data-practise="a1-numbers"]'); await p.waitForTimeout(300);
+  ok('the months are A1 words, next to the days', await p.evaluate(() => {
+    const st = window.Idioma.state, S = window.Idioma.Store, T = window.TeachingOrder;
+    const list = S.allWords(st).filter((w) => w.pos !== 'number').sort((a, b) => T.rankOf(a.id) - T.rankOf(b.id)).slice(0, 300).map((w) => w.id);
+    return ['enero', 'mayo', 'diciembre', 'fecha', 'fin-de-semana'].every((id) => list.includes(id))
+      && T.rankOf('enero') - T.rankOf('domingo') <= 2;
+  }));
   ok('Practise starts a numbers round', await p.evaluate(() => window.Idioma.round.numbers && window.Idioma.round.queue.length === 15)
     && /Numbers/.test(await p.textContent('#picker-summary-text')));
   const seen = new Set();

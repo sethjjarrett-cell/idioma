@@ -517,7 +517,9 @@ The levels are in `levels.js`. What a step can ask for:
 - **words**: a slice of the bank in teaching order (A1 the first 300, A2 to
   600, B1 to 1,000, B2 the rest), or a listed set (A1's twenty everyday
   verbs: trabajar, estudiar, escribir, leer and the rest, which sit just past
-  300), most of it at level 5 or above, which means asked for in Spanish and
+  300; the months, the date and the weekend come straight after the days of
+  the week, inside A1, where they used to sit around word 850 in B1), most
+  of it at level 5 or above, which means asked for in Spanish and
   got right after the recognition stages. Practise runs a words round on just
   those words.
 - **numbers**: 27 of your last 30 answers right in the numbers drill
@@ -525,7 +527,10 @@ The levels are in `levels.js`. What a step can ask for:
   random numbers, mostly up to a hundred, with some hundreds, years and
   thousands, asked three ways round: 47 shown, to be written *cuarenta y
   siete*; *cuarenta y siete* shown, to be written 47; and, where the device
-  can speak, *cuarenta y siete* read aloud, to be typed as 47. In words,
+  can speak, *cuarenta y siete* read aloud, to be typed as 47. Only numbers
+  up to 999 are asked in words: at A1 a price or an age has to come out, but
+  a year or a thousand only has to be understood, so those are always read
+  or heard and typed as digits. In words,
   accents do not count, a letter out of the right number is almost, and a
   different number spelt correctly (*cuarenta y seis*) is wrong. The feminine
   forms (*doscientas*, *veintiuna*) are right too. No word's level moves; the
