@@ -192,6 +192,35 @@ console.log('--- 27 of the last 30 means 27 ---');
   await ctx.close();
 }
 
+console.log('--- a step leaves out what has reached its target ---');
+{
+  const { ctx, p } = await open();
+  const verbs = await p.evaluate(() => {
+    const st = window.Idioma.state, E = window.Idioma.Engine, now = new Date().toISOString();
+    const ids = window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids;
+    ids.forEach((id, i) => { st.progress[id] = { ...E.freshProgress(), level: i < 10 ? 6 : 3, timesSeen: 4, lastSeen: now }; });
+    window.Idioma.Store.saveNow(st);
+    return ids;
+  });
+  await p.reload(); await p.waitForTimeout(400);
+  await toLevels(p);
+  await p.click('[data-practise="a1-everyday-verbs"]'); await p.waitForTimeout(300);
+  const q = await p.evaluate(() => window.Idioma.round.queue.map((w) => w.id));
+  ok(`the round is only the ten still short of level 5 (${q.length})`, q.length === 10 && q.every((id) => verbs.slice(10).includes(id)));
+  await p.click('#btn-clear-pick').catch(() => {});
+  await p.evaluate(() => {
+    const st = window.Idioma.state;
+    for (const id of window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids) st.progress[id].level = 6;
+    window.Idioma.Store.saveNow(st);
+  });
+  await p.reload(); await p.waitForTimeout(400);
+  await toLevels(p);
+  await p.click('[data-practise="a1-everyday-verbs"]'); await p.waitForTimeout(300);
+  ok('with all twenty there, the step says there is nothing left', !(await p.evaluate(() => !!window.Idioma.round))
+    && /20 already at level 5 are left out/.test(await p.textContent('#start-blurb')));
+  await ctx.close();
+}
+
 console.log('--- saved, merged, and an old save ---');
 {
   const { ctx, p } = await open(() => {
