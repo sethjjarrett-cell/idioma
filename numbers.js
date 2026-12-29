@@ -9,7 +9,7 @@
    siete, and cuarenta y siete heard at a till to come back as 47. That is a
    system, and it is drilled here as one: random numbers, three ways round.
 
-     write  47 shown, typed in Spanish words
+     write  47 shown, typed in Spanish words (up to 999 only)
      read   cuarenta y siete shown, typed as digits
      hear   cuarenta y siete read aloud, typed as digits
 
@@ -108,7 +108,13 @@
 
   /* A round: `size` different numbers, each with a way round. Write comes up
      half the time, because producing the words is the hard part; hear only
-     when the device can speak, and otherwise read takes its place. */
+     when the device can speak, and otherwise read takes its place.
+
+     Write stops at WRITE_MAX. At A1 you need to say a price or an age, not
+     spell nueve mil setecientos; the years and thousands are there to be
+     understood, read or heard and typed as digits, so how they are built
+     goes in without having to be produced perfectly. */
+  const WRITE_MAX = 999;
   function round(size, options = {}) {
     const rand = options.rand || Math.random;
     const canHear = !!options.canHear;
@@ -118,7 +124,8 @@
       if (seen.has(n)) continue;
       seen.add(n);
       const r = rand();
-      const dir = r < 0.5 ? "write" : (canHear && r >= 0.75) ? "hear" : "read";
+      let dir = r < 0.5 ? "write" : (canHear && r >= 0.75) ? "hear" : "read";
+      if (dir === "write" && n > WRITE_MAX) dir = canHear && rand() < 0.5 ? "hear" : "read";
       out.push({ n, dir });
     }
     return out;
@@ -161,7 +168,7 @@
     return d[a.length][b.length] <= 1;
   }
 
-  const api = { spell, spellings, digits, readDigits, readWords, drawNumber, round, grade, SPREAD };
+  const api = { spell, spellings, digits, readDigits, readWords, drawNumber, round, grade, SPREAD, WRITE_MAX };
   if (typeof window !== "undefined") window.Numbers = api;
   if (typeof module !== "undefined") module.exports = api;
 })();

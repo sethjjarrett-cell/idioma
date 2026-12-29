@@ -65,6 +65,12 @@ const TEACHING_ORDER = [
   "siempre", "nunca",
   "ya", "todavia", "antes", "despues", "proximo", "pasado", "lunes",
   "martes", "miercoles", "jueves", "viernes", "sabado", "domingo",
+  "fin-de-semana",
+
+  /* The months and the date: birthdays, bookings, el 3 de mayo. A1, with
+     the days, not somewhere in B1 where they used to sit. */
+  "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+  "septiembre", "octubre", "noviembre", "diciembre", "fecha",
 
   /* Numbers */
   "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho",
@@ -259,11 +265,10 @@ const TEACHING_ORDER = [
   "parqueadero", "turista", "guia", "cajero", "boleto", "moneda",
   "tarjeta", "efectivo",
 
-  /* Months, seasons and telling the time. */
-  "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-  "septiembre", "octubre", "noviembre", "diciembre", "invierno",
-  "primavera", "otono", "fin-de-semana", "mediodia", "medianoche",
-  "madrugada", "rato", "siglo", "fecha", "navidad", "vacaciones",
+  /* Seasons and telling the time. */
+  "invierno",
+  "primavera", "otono", "mediodia", "medianoche",
+  "madrugada", "rato", "siglo", "navidad", "vacaciones",
   "festivo", "anteayer", "pasado-manana", "a-tiempo",
 
   /* Phones, work and money. */
