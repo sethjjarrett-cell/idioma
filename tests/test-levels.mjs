@@ -151,6 +151,8 @@ console.log('--- finishing A1 opens its test, and passing that opens A2 ---');
     && /A1 passed/.test(await p.textContent('#level-head'))
     && await p.evaluate(() => !document.querySelector('[data-level="A2"]').classList.contains('locked')));
   ok('its buttons work now', !(await p.isDisabled('[data-practise="a2-pret-reg"]')));
+  ok('and A1, passed, can still be practised to keep it fresh', !(await p.isDisabled('[data-practise="a1-words-1"]'))
+    && !(await p.isDisabled('[data-practise="a1-numbers"]')));
   ok('B1 is still locked', await p.evaluate(() => document.querySelector('[data-level="B1"]').classList.contains('locked')));
   ok('and its note says the A2 test opens it', /Opens when you pass the A2 test/.test(await p.textContent('[data-level="B1"] .level-body')));
   await ctx.close();
@@ -192,13 +194,14 @@ console.log('--- 27 of the last 30 means 27 ---');
   await ctx.close();
 }
 
-console.log('--- a step leaves out what has reached its target ---');
+console.log('--- a step puts what needs work first, and refreshes the rest ---');
 {
   const { ctx, p } = await open();
   const verbs = await p.evaluate(() => {
     const st = window.Idioma.state, E = window.Idioma.Engine, now = new Date().toISOString();
     const ids = window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids;
     ids.forEach((id, i) => { st.progress[id] = { ...E.freshProgress(), level: i < 10 ? 6 : 3, timesSeen: 4, lastSeen: now }; });
+    st.settings.roundSize = 15;
     window.Idioma.Store.saveNow(st);
     return ids;
   });
@@ -206,8 +209,10 @@ console.log('--- a step leaves out what has reached its target ---');
   await toLevels(p);
   await p.click('[data-practise="a1-everyday-verbs"]'); await p.waitForTimeout(300);
   const q = await p.evaluate(() => window.Idioma.round.queue.map((w) => w.id));
-  ok(`the round is only the ten still short of level 5 (${q.length})`, q.length === 10 && q.every((id) => verbs.slice(10).includes(id)));
-  await p.click('#btn-clear-pick').catch(() => {});
+  ok(`the ten still short of level 5 come first (${q.slice(0, 10).join(', ')})`, q.slice(0, 10).every((id) => verbs.slice(10).includes(id)));
+  ok(`and the round is filled up from the ones already there (${q.length})`, q.length === 15
+    && q.slice(10).every((id) => verbs.slice(0, 10).includes(id)) && new Set(q).size === 15);
+  ok('the start line says they come after, as a refresher', /10 already at level 5 come after the rest, as a refresher/.test(await p.textContent('#start-blurb')));
   await p.evaluate(() => {
     const st = window.Idioma.state;
     for (const id of window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids) st.progress[id].level = 6;
@@ -216,8 +221,17 @@ console.log('--- a step leaves out what has reached its target ---');
   await p.reload(); await p.waitForTimeout(400);
   await toLevels(p);
   await p.click('[data-practise="a1-everyday-verbs"]'); await p.waitForTimeout(300);
-  ok('with all twenty there, the step says there is nothing left', !(await p.evaluate(() => !!window.Idioma.round))
-    && /20 already at level 5 are left out/.test(await p.textContent('#start-blurb')));
+  ok('with all twenty there, the step still runs, as a refresher', await p.evaluate(() => window.Idioma.round && window.Idioma.round.queue.length === 15)
+    && /rounds are a refresher/.test(await p.textContent('#start-blurb')));
+  await p.evaluate(() => {
+    const st = window.Idioma.state, now = new Date().toISOString();
+    for (const id of window.LEVELS[0].steps.find((s) => s.id === 'a1-everyday-verbs').ids) Object.assign(st.progress[id], { level: 10, lastSeen: now });
+    window.Idioma.Store.saveNow(st);
+  });
+  await p.reload(); await p.waitForTimeout(400);
+  await toLevels(p);
+  await p.click('[data-practise="a1-everyday-verbs"]'); await p.waitForTimeout(300);
+  ok('only when every word is fully learnt and seen lately is there nothing to do', !(await p.evaluate(() => !!window.Idioma.round)));
   await ctx.close();
 }
 

@@ -1116,7 +1116,9 @@
     const retired = retiredIn(enabled);
     const resting = !retired ? ""
       : stepRetire().retireAt
-      ? `${retired} already at level ${stepRetire().retireAt} ${retired === 1 ? "is" : "are"} left out. `
+      ? (retired === enabled.length
+        ? `Every word here is at level ${stepRetire().retireAt} or above, so rounds are a refresher: the ones you have seen least lately. `
+        : `${retired} already at level ${stepRetire().retireAt} come after the rest, as a refresher. `)
       : `${retired} learnt ${retired === 1 ? "word is" : "words are"} out of the rounds, back now and then as a check. `;
     $("start-blurb").textContent = where
       + (met
@@ -1568,6 +1570,18 @@
              been met yet. */
           maxNew: roundAllowance(),
         });
+      /* A Levels step puts what still needs work first, and fills the rest
+         of the round with its words already at the target, drawn the
+         ordinary way (the stalest and lowest first, retiring at
+         RETIRE_LEVEL with the usual checks). So a step keeps working as a
+         refresher for a level you have done, rather than running dry. */
+      const room = state.settings.roundSize - picked.length;
+      if (stepRetire().retireAt && room > 0) {
+        const taken = new Set(picked.map((w) => w.id));
+        const refresh = Engine.pickRound(wordPool().filter((w) => !taken.has(w.id)), (id) => prog(id),
+          new Date().toISOString(), room, { maxNew: 0 });
+        picked = picked.concat(refresh);
+      }
     }
     if (!picked.length) {
       /* An empty round has three quite different causes and they need three
@@ -1581,7 +1595,7 @@
       const allDone = !drill && enabled.length && retiredIn(enabled) === enabled.length;
       toast(drill ? `Nothing to drill in ${drill.name}.`
         : allDone && stepRetire().retireAt
-        ? `Every word in ${filterName()} is at level ${stepRetire().retireAt} or above, so there is nothing left to practise here.`
+        ? `Every word in ${filterName()} is learnt, and none is due a check yet.`
         : allDone ? `Every word in ${filterName()} is learnt. They come back now and then as a check.`
         : spent ? `Nothing here has been met yet, and no new words until some of the ones you are working on settle.`
         : enabled.length ? `Nothing to practise in ${filterName()} right now.`
