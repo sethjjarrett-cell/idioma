@@ -2550,6 +2550,7 @@
     article: "an article apart",
     infinitive: "the infinitive apart",
     spelling: "a letter out",
+    slip: "counted as a slip, so the level holds",
     order: "the right words, the wrong way round",
     words: "the right number of words, not the right ones",
     length: "not the right number of words",
@@ -2760,7 +2761,14 @@
     // The override makes sense on anything short of a clean pass, and only
     // when something was actually typed.
     // Nothing to override on a drill: there is no level for it to change.
-    $("btn-override").hidden = card.drill || card.listen || outcome === "correct" || !typed.trim();
+    const scored = !card.drill && !card.listen && !!typed.trim();
+    $("btn-override").hidden = !scored || outcome === "correct";
+    /* Two different claims, kept apart. Also right says what you typed is
+       correct, so it counts and is remembered. Just a slip says you knew it
+       and typed it wrong: that holds the level, as an almost does, and
+       remembers nothing, so a moment's slip neither costs the word a level
+       nor earns it one, and the wrong spelling is never accepted later. */
+    $("btn-slip").hidden = !scored || outcome !== "wrong";
     // On an amber card the second go is the point, so it takes the primary
     // button and Next steps back.
     $("btn-retry").hidden = outcome !== "almost";
@@ -2865,6 +2873,13 @@
      Not for a drill, which has no word behind it, and not for a sentence,
      where the answer is a whole sentence and remembering one would accept it
      for that sentence for ever on the strength of one keystroke. */
+  $("btn-slip").addEventListener("click", () => {
+    if (!lastResult || lastResult.outcome !== "wrong") return;
+    applyAndShow({ correct: false, almost: true, near: false, reason: "slip",
+                   diff: null, sibling: null, equivalent: false }, lastResult.typed);
+    toast("Counted as a slip: the level holds. Type it again to fix it in.");
+  });
+
   $("btn-override").addEventListener("click", () => {
     if (!lastResult || lastResult.outcome === "correct") return;
     const typed = lastResult.typed;
@@ -3463,7 +3478,7 @@
      spoken, and shown too unless you chose to hear only, and you are given
      the English of what Sam says and answer in Spanish, typed or said. It is
      practice, like a drill: nothing levels up or down, but what you get
-     wrong can be gone over, and "I was right" remembers your way of saying
+     wrong can be gone over, and "Also right" remembers your way of saying
      it for next time. */
   const ME = "Sam";
   let talkHow = "read";

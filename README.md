@@ -652,7 +652,7 @@ Marking is fair to a whole sentence. Every alternative the item lists is
 right, the subject pronoun may come or go (Hablo inglés, Yo hablo inglés),
 accents, capitals and punctuation do not count, a near miss is amber with
 another go, and a miss shows the answer word by word against what you typed.
-I was right remembers what you typed as right for that sentence. Each
+Also right remembers what you typed as right for that sentence. Each
 sentence has its own row in `state.writing` with the same levels as
 everything else, so the ones you get wrong come back sooner.
 
@@ -736,7 +736,7 @@ spoken and, on **Read and hear**, shown; on **Hear only** they stay hidden
 until you tap Show it or answer. For each of Sam's lines you get its English
 and answer in Spanish, typed or with the microphone, marked like Write it.
 It is practice, like a drill: nothing levels up or down, misses can be gone
-over, and I was right remembers your way of saying it for next time.
+over, and Also right remembers your way of saying it for next time.
 
 Nothing is locked. The list suggests the first unit not finished, and so
 does the end of Today's session. Per unit, the saved state keeps when the
@@ -864,7 +864,16 @@ its accents.
 
 #### Overrides, and re-grading a card
 
-"I was right" appears on anything short of a clean pass. Grading always works
+A wrong answer offers two different claims, kept apart on purpose.
+**Just a slip** is for knowing it and typing it wrong: it counts as an
+almost, so the level holds rather than dropping, nothing is remembered, and
+Type it again is offered to fix it in. It earns no level either, so a slip
+neither costs a word nor carries it up. **Also right** is for an answer that
+is genuinely correct: it counts as right and is accepted for that word from
+then on. Because that changes what passes for good, it is the small
+underlined link by Next, not a button that is easy to tap out of habit.
+Also right appears on anything short of a clean pass, Just a slip only on a
+wrong one (an almost already holds the level). Grading always works
 from a snapshot of the word's progress taken when the card was drawn, so
 overriding, or fixing a near miss, lands on exactly the progress that answer
 would have produced first time — no doubled counts, and a streak the card
@@ -1508,7 +1517,7 @@ apart by sense: as a greeting there is no sense to tell apart.
 
 ### When the list is wrong
 
-It will be. No list of synonyms is ever complete, so **I was right** does not
+It will be. No list of synonyms is ever complete, so **Also right** does not
 just fix the card in front of you: what you typed is remembered as an accepted
 answer for that word, kept in its own map rather than in the Manage screen's
 edits, and merged across devices per word and per side, so two phones each
