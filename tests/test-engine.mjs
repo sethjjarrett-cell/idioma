@@ -54,9 +54,11 @@ ok('older outweighs recent, same level', w(5, 200) > w(5, 1), `${w(5,200)} vs ${
 ok('L10 seen recently still non-zero', w(10, 0) >= E.CONFIG.WEIGHT_FLOOR && w(10,0) > 0, String(w(10,0)));
 ok('a struggling word outranks a mastered one however stale', w(1, 0) > w(10, 5000), `${w(1,0)} vs ${w(10,5000)}`);
 ok('stale mastered beats fresh mastered by a lot', w(10, 400) > w(10, 0) * 3, `${w(10,400)} vs ${w(10,0)}`);
-// A fully stale mastered word draws level with a just-practised mid-level
-// word. That is the intended balance, so the assertion allows the tie.
-ok('stale mastered is competitive with recent mid-level', w(10, 400) >= w(5, 0), `${w(10,400)} vs ${w(5,0)}`);
+// From level 8 a word is drawn sparingly (and at 10 it retires, coming back
+// only as a check), so a stale mastered word now weighs about half a
+// just-practised mid-level one: still drawn, no longer level with it.
+ok('stale mastered is half a recent mid-level word', w(10, 400) >= w(5, 0) * E.CONFIG.SPARING_FACTOR
+  && w(10, 400) < w(5, 0), `${w(10,400)} vs ${w(5,0)}`);
 ok('recency orders within a level', w(4, 300) > w(4, 30) && w(4, 30) > w(4, 1));
 ok('never seen gets full recency', w(5, null) === w(5, 10000));
 
@@ -358,14 +360,14 @@ console.log('--- learnt words leave the rounds ---');
   // 10 at level 6, 20 learnt and seen yesterday, 5 learnt and unseen for a
   // month, 5 learnt but being missed.
   ws.forEach((w, i) => {
-    book[w.id] = { ...E.freshProgress(), timesSeen: 6, level: i < 10 ? 6 : 9,
+    book[w.id] = { ...E.freshProgress(), timesSeen: 6, level: i < 10 ? 6 : 10,
       lastSeen: i >= 25 && i < 30 ? ago(30 + i) : ago(1) };
     if (i >= 30) book[w.id].lapses = E.CONFIG.STICKY_LAPSES;
   });
   const pfx = (id) => book[id];
   const learnt = ws.slice(10, 30).map((w) => w.id), old = ws.slice(25, 30).map((w) => w.id);
   const sticky = ws.slice(30).map((w) => w.id);
-  ok('a learnt word still being missed is not retired', sticky.every((id) => book[id].level === 9 && !E.isRetiredAt(book[id])));
+  ok('a learnt word still being missed is not retired', sticky.every((id) => book[id].level === 10 && !E.isRetiredAt(book[id])));
   let leaked = 0, checks = 0, worst = 0;
   for (let i = 0; i < 30; i++) {
     const r = E.pickRound(ws, pfx, NOW, 15, { maxNew: 0 }).map((w) => w.id);
@@ -380,6 +382,11 @@ console.log('--- learnt words leave the rounds ---');
   const stepR = E.pickRound(ws, pfx, NOW, 15, { maxNew: 0, retireAt: 5, checks: 0 }).map((w) => w.id);
   ok('a step leaves out everything at its target, with no checks', stepR.every((id) => book[id].level < 5
     || !E.isRetiredAt(book[id], 5)));
+  ok(`retiring is at level ${E.CONFIG.RETIRE_LEVEL}, the top of the sentence stage`, E.CONFIG.RETIRE_LEVEL === 10
+    && !E.isRetiredAt({ timesSeen: 3, level: 9 }) && E.isRetiredAt({ timesSeen: 3, level: 10 }));
+  const w5 = E.selectionWeight({ ...E.freshProgress(), timesSeen: 3, level: 7, lastSeen: NOW }, NOW);
+  const w8 = E.selectionWeight({ ...E.freshProgress(), timesSeen: 3, level: 8, lastSeen: NOW }, NOW);
+  ok(`from level 8 a word is drawn more sparingly (${w5} at 7, ${w8} at 8)`, w8 <= (w5 - 1) * E.CONFIG.SPARING_FACTOR + 1e-9);
   ok('the level-6 words are still asked in an ordinary round', E.pickRound(ws, pfx, NOW, 15, { maxNew: 0 })
     .filter((w) => book[w.id].level === 6).length > 0);
 }

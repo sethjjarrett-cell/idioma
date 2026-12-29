@@ -55,15 +55,20 @@ const CONFIG = {
   LEARNING_SHARE: 0.5,
   LEARNING_CAP: 20,
 
-  /* Learnt words leave the rounds. At RETIRE_LEVEL a word has been got right
-     from Spanish, into Spanish, and in a sentence, and asking it again is
-     time not spent on what still needs work. It stops being drawn, except
+  /* Learnt words leave the rounds. At RETIRE_LEVEL (the top of the sentence
+     stage) a word has been got right from Spanish, into Spanish, and in a
+     sentence more than once, and asking it again is time not spent on what
+     still needs work. On the way there, from SPARING_LEVEL, it is drawn at
+     SPARING_FACTOR of its usual weight: still asked, enough to climb, but
+     not crowding out words that need the work. It stops being drawn, except
      as a check once it has gone RETIRE_CHECK_DAYS unseen, at most
      RETIRE_CHECKS_PER_ROUND to a round, so nothing is quietly forgotten. A
      check got wrong drops it a level and it is back in the rounds. A word
      still being missed never retires. The level tests are separate and ask
      whatever they ask. */
-  RETIRE_LEVEL: 8,
+  RETIRE_LEVEL: 10,
+  SPARING_LEVEL: 8,
+  SPARING_FACTOR: 0.5,
   RETIRE_CHECK_DAYS: 21,
   RETIRE_CHECKS_PER_ROUND: 2,
 
@@ -376,7 +381,8 @@ function selectionWeight(progress, now) {
   // A word you keep missing is pulled forward on top of whatever its level
   // says, because the level alone cannot tell "new" from "not going in".
   const sticky = isSticking(progress) ? CONFIG.STICKY_WEIGHT : 1;
-  return Math.max(CONFIG.WEIGHT_FLOOR, (levelPart + recencyPart) * sticky);
+  const sparing = progress.level >= CONFIG.SPARING_LEVEL && !isSticking(progress) ? CONFIG.SPARING_FACTOR : 1;
+  return Math.max(CONFIG.WEIGHT_FLOOR, (levelPart + recencyPart) * sticky * sparing);
 }
 
 /* Draw `count` distinct words by weight, without replacement so that one
