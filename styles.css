@@ -583,6 +583,13 @@ body.no-speech .say-hint { display: none; }
    width "Type it again" does not fit a third of the card. */
 .verdict-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .verdict-actions .btn { flex: 1 1 130px; }
+/* Also right is the claim that changes what is accepted for good, so it is
+   the quiet one: small, on its own line, never the easy tap. */
+.verdict-actions #btn-override {
+  flex: 0 0 auto; order: 10; margin-left: auto; align-self: center;
+  font: 700 12px var(--round); letter-spacing: 0.02em; text-transform: none;
+  text-decoration: underline; text-underline-offset: 3px; padding: 4px 6px;
+}
 .card.correct .verdict .btn.primary {
   background: var(--good); border-color: var(--good); box-shadow: 0 4px 0 var(--good-edge);
 }
