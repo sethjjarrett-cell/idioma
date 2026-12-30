@@ -440,10 +440,14 @@ enough to climb without crowding out words that need the work. At 10 it
 stops being drawn, except as a check
 once it has gone three weeks unseen, at most two checks a round, the longest
 unseen first. A check got wrong drops it a level and it is back in the
-rounds. A word still being missed never retires. A Levels words step goes
-further: its rounds leave out every word already at the step's target
-(level 5), with no checks, because those words have done their job for the
-step, and when all of them are there it says there is nothing left. The
+rounds. A word still being missed never retires. A Levels words step puts
+the words still short of its target (level 5) first, and fills the rest of
+the round with its words already there, drawn the ordinary way (seen least
+lately and lowest first, retiring at 10 with the usual checks). So the
+effort goes where the step needs it, and a step you have finished, or a
+level you have passed, still runs as a refresher to keep it from fading.
+Only when every word in it is fully learnt and seen lately is there nothing
+to do. A passed level's Practise buttons stay open for exactly this. The
 level tests are separate and still ask whatever they ask. The Practice
 screen says how many words are out. The numbers are `RETIRE_LEVEL` (10), `SPARING_LEVEL` (8), `SPARING_FACTOR` (0.5),
 `RETIRE_CHECK_DAYS` (21) and `RETIRE_CHECKS_PER_ROUND` (2) in `engine.js`;
